@@ -1,0 +1,176 @@
+/**
+ * Layer registry abstraction.
+ *
+ * The API says what a layer is and whether it may be drawn. This module turns
+ * that record into (a) an ordered list for the layer panel and (b) MapLibre
+ * sources and layers. It refuses anything it cannot draw instead of guessing a
+ * representation.
+ *
+ * A dataset is a scientific record. A layer is a derived publication artifact
+ * over one version of it. The registry only ever holds layers.
+ */
+
+import type { LayerSpecification, SourceSpecification } from "maplibre-gl";
+
+import type { MapLayer } from "../api";
+import { mapPalette } from "./style";
+import type { Theme } from "../../app/theme";
+
+export type LayerRuntime = { visible: boolean; opacity: number };
+
+export type LayerSpec = {
+  slug: string;
+  sourceId: string;
+  layerId: string;
+  source: SourceSpecification;
+  layer: LayerSpecification;
+};
+
+export const SUPPORTED_SOURCE_TYPES = ["geojson"] as const;
+
+export const UNAVAILABLE_REASONS: Record<string, string> = {
+  SERVING_NOT_IMPLEMENTED: "No serving pathway is implemented for this source type.",
+  RASTER_SERVING_NOT_IMPLEMENTED: "Raster (COG) serving is designed, not implemented.",
+  NO_TILESET: "The layer has no tileset record, so no archive exists to serve.",
+  SYNTHETIC_LOCAL_ONLY: "A synthetic development layer is served only in the local environment.",
+  CRS_NOT_SUPPORTED: "The source CRS cannot be drawn without a verified reprojection.",
+};
+
+export function reasonText(reason: string | null): string {
+  if (!reason) return "No reason recorded.";
+  return UNAVAILABLE_REASONS[reason] ?? reason;
+}
+
+export function isDrawable(layer: MapLayer): boolean {
+  return (
+    layer.renderable &&
+    (SUPPORTED_SOURCE_TYPES as readonly string[]).includes(layer.source.type) &&
+    Boolean(layer.source.url)
+  );
+}
+
+/** Draw order: lowest display_order first, so later layers sit on top. */
+export function sortLayers(layers: MapLayer[]): MapLayer[] {
+  return [...layers].sort(
+    (a, b) => a.display_order - b.display_order || a.title.localeCompare(b.title),
+  );
+}
+
+/** Panel order: topmost layer first, which is the reverse of the draw order. */
+export function panelOrder(layers: MapLayer[]): MapLayer[] {
+  return sortLayers(layers).reverse();
+}
+
+export function moveLayer(
+  layers: MapLayer[],
+  slug: string,
+  direction: "up" | "down",
+): MapLayer[] {
+  const ordered = panelOrder(layers);
+  const index = ordered.findIndex((layer) => layer.slug === slug);
+  if (index === -1) return layers;
+  const target = direction === "up" ? index - 1 : index + 1;
+  if (target < 0 || target >= ordered.length) return layers;
+  const swapped = [...ordered];
+  const moving = swapped[index];
+  const other = swapped[target];
+  if (!moving || !other) return layers;
+  swapped[index] = other;
+  swapped[target] = moving;
+  const size = swapped.length;
+  return swapped.map((layer, position) => ({
+    ...layer,
+    display_order: (size - position) * 10,
+  }));
+}
+
+export function geometryFamily(layer: MapLayer): "point" | "line" | "polygon" {
+  const type = (layer.geometry_type ?? "").toLowerCase();
+  if (type.includes("point")) return "point";
+  if (type.includes("line")) return "line";
+  return "polygon";
+}
+
+export function layerColor(layer: MapLayer, theme: Theme): string {
+  const entry = layer.legend?.entries?.[0];
+  if (entry?.color) return entry.color;
+  return mapPalette(theme).axis;
+}
+
+export function buildLayerSpecs(
+  layers: MapLayer[],
+  runtime: Record<string, LayerRuntime>,
+  theme: Theme,
+  data: Record<string, unknown> = {},
+): LayerSpec[] {
+  const specs: LayerSpec[] = [];
+  for (const layer of sortLayers(layers)) {
+    const state = runtime[layer.slug] ?? { visible: false, opacity: 100 };
+    if (!state.visible || !isDrawable(layer)) continue;
+    if (!layer.source.url) continue;
+    const payload = data[layer.slug];
+    if (!payload) continue;
+
+    const sourceId = `tm-src-${layer.slug}`;
+    const layerId = `tm-lyr-${layer.slug}`;
+    const opacity = Math.min(100, Math.max(0, state.opacity)) / 100;
+    const color = layerColor(layer, theme);
+    const family = geometryFamily(layer);
+
+    specs.push({
+      slug: layer.slug,
+      sourceId,
+      layerId,
+      source: { type: "geojson", data: payload as never },
+      layer:
+        family === "point"
+          ? {
+              id: layerId,
+              type: "circle",
+              source: sourceId,
+              paint: {
+                "circle-color": color,
+                "circle-opacity": opacity,
+                "circle-radius": 4,
+              },
+            }
+          : family === "line"
+            ? {
+                id: layerId,
+                type: "line",
+                source: sourceId,
+                paint: {
+                  "line-color": color,
+                  "line-opacity": opacity,
+                  "line-width": 1.5,
+                },
+              }
+            : {
+                id: layerId,
+                type: "fill",
+                source: sourceId,
+                paint: {
+                  "fill-color": color,
+                  "fill-opacity": opacity * 0.35,
+                  "fill-outline-color": color,
+                },
+              },
+    });
+  }
+  return specs;
+}
+
+export function defaultRuntime(layers: MapLayer[]): Record<string, LayerRuntime> {
+  const result: Record<string, LayerRuntime> = {};
+  for (const layer of layers) {
+    result[layer.slug] = { visible: isDrawable(layer), opacity: 100 };
+  }
+  return result;
+}
+
+export function formatCoordinate(lng: number, lat: number): string {
+  if (!Number.isFinite(lng) || !Number.isFinite(lat)) return "—";
+  const lon = `${Math.abs(lng).toFixed(5)}° ${lng < 0 ? "W" : "E"}`;
+  const la = `${Math.abs(lat).toFixed(5)}° ${lat < 0 ? "S" : "N"}`;
+  return `${lon}, ${la}`;
+}

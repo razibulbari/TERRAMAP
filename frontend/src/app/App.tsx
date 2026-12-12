@@ -4,6 +4,7 @@ import { AdminPage } from "../features/admin/AdminPage";
 import { LoginPage } from "../features/auth/LoginPage";
 import { CataloguePage } from "../features/catalogue/CataloguePage";
 import { CurationPage } from "../features/curation/CurationPage";
+import { MapWorkspace } from "../features/map/MapWorkspace";
 import { OverviewPage } from "../features/overview/OverviewPage";
 import { PlaceholderPage } from "../features/placeholder/PlaceholderPage";
 import { RegionsPage } from "../features/regions/RegionsPage";
@@ -142,19 +143,7 @@ function Shell() {
           {section === "regions" ? <RegionsPage /> : null}
           {section === "curation" ? <CurationPage /> : null}
           {section === "admin" ? <AdminPage /> : null}
-          {section === "map" ? (
-            <PlaceholderPage
-              title="Map Explorer"
-              lead="A map view of published layers. No map engine is installed in this build."
-              status="Placeholder. No MapLibre instance, no tiles, no layers."
-              items={[
-                "MapLibre GL JS is not installed.",
-                "No tile endpoint exists, because no layer is published.",
-                "Region boundaries are not loaded, so there is nothing to draw.",
-                "When layers exist, this page will show the layer tree, legend and feature inspector.",
-              ]}
-            />
-          ) : null}
+          {section === "map" ? <MapWorkspace /> : null}
           {section === "analysis" ? (
             <PlaceholderPage
               title="Analysis Studio"

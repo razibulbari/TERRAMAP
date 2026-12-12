@@ -167,6 +167,38 @@ export type DatasetList = {
   total_estimate: number | null;
 };
 
+export type MapSourceType = "geojson" | "pmtiles" | "mvt" | "cog";
+
+export type MapLayer = {
+  slug: string;
+  title: string;
+  kind: string;
+  geometry_type: string | null;
+  status: string;
+  display_order: number;
+  synthetic: boolean;
+  dataset: {
+    slug: string;
+    title: string;
+    licence: { code: string; name: string; attribution_required: boolean } | null;
+  };
+  version: { label: string; status: string; crs: string | null } | null;
+  tile: {
+    mode: string;
+    format: string | null;
+    cache_policy: string;
+    min_zoom: number;
+    max_zoom: number;
+  };
+  source: { type: MapSourceType; url: string | null };
+  renderable: boolean;
+  unavailable_reason: string | null;
+  extent: number[] | null;
+  extent_source: string | null;
+  legend: { kind?: string; entries?: { label: string; color: string }[] } | null;
+  attribution: string | null;
+};
+
 export type CuratorPermission = {
   action: string;
   allowed: boolean;
@@ -251,6 +283,8 @@ export const api = {
   datasets: (params: Record<string, string | number | undefined>) =>
     request<DatasetList>(`/datasets?${toQuery(params)}`),
   dataset: (slug: string) => request<DatasetDetail>(`/datasets/${slug}`),
+
+  layers: () => request<MapLayer[]>("/layers"),
 
   curatorLicences: () => request<CuratorLicence[]>("/curation/licences"),
   reviewLicence: (code: string, reviewStatus: string, note: string) =>

@@ -18,15 +18,23 @@ export function Button({
   type = "button",
   variant = "primary",
   disabled,
+  ariaLabel,
 }: {
   children: ReactNode;
   onClick?: () => void;
   type?: "button" | "submit";
   variant?: "primary" | "ghost";
   disabled?: boolean;
+  ariaLabel?: string;
 }) {
   return (
-    <button className={`button button--${variant}`} type={type} onClick={onClick} disabled={disabled}>
+    <button
+      className={`button button--${variant}`}
+      type={type}
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={ariaLabel}
+    >
       {children}
     </button>
   );
