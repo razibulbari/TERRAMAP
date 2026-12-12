@@ -1,0 +1,139 @@
+"""Typed configuration.
+
+Rules (Phase 0 architecture, section 9):
+- Settings come from environment variables with the prefix TERRAMAP_.
+- Validation runs at startup and fails fast.
+- No secret has a usable default outside the local environment.
+"""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import Field, field_validator, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+Environment = Literal["local", "ci", "staging", "production"]
+StorageBackend = Literal["filesystem", "s3", "minio"]
+
+MIN_SECRET_LENGTH = 32
+PLACEHOLDER_SECRET = "change-me-local-development-only"
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=(".env", "../.env"),
+        env_file_encoding="utf-8",
+        env_prefix="TERRAMAP_",
+        extra="forbid",
+        case_sensitive=False,
+    )
+
+    app_name: str = "TERRAMAP"
+    environment: Environment = "local"
+    debug: bool = False
+    api_v1_prefix: str = "/api/v1"
+
+    host: str = "127.0.0.1"
+    port: int = 8000
+
+    # Database
+    database_url: str = "postgresql+psycopg://terramap:terramap@127.0.0.1:5432/terramap"
+    database_pool_size: int = 5
+    database_echo: bool = False
+
+    # Storage (ADR-003)
+    storage_backend: StorageBackend = "filesystem"
+    storage_root: Path = Path("./data")
+
+    # Cache (ADR-002)
+    cache_max_bytes: int = Field(default=20 * 1024**3, gt=0)
+    cache_max_age_days: int = Field(default=30, gt=0)
+
+    # Catalogue behaviour (ADR-005)
+    vector_feature_threshold: int = Field(default=200_000, gt=0)
+    api_feature_page_cap: int = Field(default=5_000, gt=0)
+
+    # Security (ADR-004)
+    session_secret: str = PLACEHOLDER_SECRET
+    session_ttl_minutes: int = Field(default=720, gt=0)
+    password_min_length: int = Field(default=12, ge=8)
+    login_max_failures: int = Field(default=5, ge=1)
+    login_lockout_minutes: int = Field(default=15, ge=1)
+
+    # One-time bootstrap
+    bootstrap_enabled: bool = False
+    bootstrap_admin_email: str = "admin@terramap.local"
+
+    # HTTP
+    cors_origins: str = "http://127.0.0.1:5173,http://localhost:5173"
+
+    @field_validator("storage_root", mode="after")
+    @classmethod
+    def _normalise_storage_root(cls, value: Path) -> Path:
+        return value.expanduser()
+
+    @property
+    def is_production_like(self) -> bool:
+        return self.environment in ("staging", "production")
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [item.strip() for item in self.cors_origins.split(",") if item.strip()]
+
+    @model_validator(mode="after")
+    def _validate_security(self) -> "Settings":
+        if self.is_production_like:
+            if self.session_secret == PLACEHOLDER_SECRET:
+                raise ValueError(
+                    "TERRAMAP_SESSION_SECRET must be set outside the local environment"
+                )
+            if len(self.session_secret) < MIN_SECRET_LENGTH:
+                raise ValueError(
+                    f"TERRAMAP_SESSION_SECRET must be at least {MIN_SECRET_LENGTH} characters"
+                )
+            if self.debug:
+                raise ValueError("TERRAMAP_DEBUG must be false outside the local environment")
+            if self.bootstrap_enabled:
+                raise ValueError("TERRAMAP_BOOTSTRAP_ENABLED must be false outside local runs")
+        else:
+            if len(self.session_secret) < MIN_SECRET_LENGTH:
+                raise ValueError(
+                    "TERRAMAP_SESSION_SECRET is too short; use at least "
+                    f"{MIN_SECRET_LENGTH} characters even locally"
+                )
+        if self.storage_backend != "filesystem" and not self.storage_root:
+            raise ValueError("storage_root is required when a remote backend is configured")
+        return self
+
+    def describe(self) -> dict[str, object]:
+        """Non-secret view of the effective configuration."""
+        return {
+            "app_name": self.app_name,
+            "environment": self.environment,
+            "debug": self.debug,
+            "api_v1_prefix": self.api_v1_prefix,
+            "database_url": _redact_url(self.database_url),
+            "storage_backend": self.storage_backend,
+            "storage_root": str(self.storage_root),
+            "cache_max_bytes": self.cache_max_bytes,
+            "cache_max_age_days": self.cache_max_age_days,
+            "vector_feature_threshold": self.vector_feature_threshold,
+            "bootstrap_enabled": self.bootstrap_enabled,
+            "session_ttl_minutes": self.session_ttl_minutes,
+        }
+
+
+def _redact_url(url: str) -> str:
+    if "@" not in url:
+        return url
+    scheme, _, rest = url.partition("://")
+    _, _, host = rest.rpartition("@")
+    return f"{scheme}://***@{host}"
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    return Settings()
