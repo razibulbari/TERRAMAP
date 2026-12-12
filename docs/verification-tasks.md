@@ -1,6 +1,6 @@
 # TERRAMAP — Verification task register
 
-Updated after Mission 005 (2026-12-12). Statuses reflect evidence, not
+Updated after Mission 006 (2026-12-12). Statuses reflect evidence, not
 implementation intent.
 
 Legend: **Closed** = evidence recorded. **Open** = no evidence yet.
@@ -10,7 +10,7 @@ Legend: **Closed** = evidence recorded. **Open** = no evidence yet.
 
 | ID | Task | Status | Evidence |
 |---|---|---|---|
-| V-01 | Populate licence permissions for the nine seeded licences | **Open** | Register is deny-all by design. 45 permission rows exist, all `allowed = false` |
+| V-01 | Populate licence permissions for the nine seeded licences | **Partial** | The curation workflow exists and is tested, but no real licence was approved. All nine real licences keep `allowed = false`. Only the synthetic fixture licence has a decision: `internal_view` allowed, four actions denied. See `docs/licence-review.md` |
 | V-02 | PROJ grid inventory and vertical transform verification | **Open** | No grid registered; all vertical conversion refused |
 | V-03 | ADM-01 curator review | **Open** | Dataset seeded as draft; still quarantined |
 | V-04 | Resolve HDX `isopen: false` against CC BY 3.0 IGO | **Open** | Flag recorded in dataset description only |
@@ -52,13 +52,19 @@ Legend: **Closed** = evidence recorded. **Open** = no evidence yet.
 | V-25 | Session token never reaches the response body | **Closed 2026-12-12** | Test asserts no token, digest or `password` field in any auth response; the token is only in the `HttpOnly` cookie |
 | V-26 | Cookie hardening | **Closed 2026-12-12** | Test asserts `HttpOnly`, `SameSite=Lax`, `Path=/`, and that `Secure` is absent because the environment is local; `document.cookie` is empty in the browser |
 | V-27 | Failed login does not reveal whether an account exists | **Closed 2026-12-12** | Unknown email and wrong password return the same 401 status and the same `detail` text, and neither sets a cookie. Response time was not measured |
-| V-28 | Restricted dataset metadata never reaches the UI | **Partial** | Catalogue SQL filters by effective permission (Mission 004) and the UI renders only response rows, so nothing hidden can be drawn. Not exercised against an existing hidden dataset, because all nine licences are deny-all |
+| V-28 | Restricted dataset metadata never reaches the UI | **Closed 2026-12-12** | A published fixture record is visible to an authenticated viewer and returns 404 to an anonymous caller and to a viewer after a narrowing override. The public list and pagination exclude it. `test_curation_api.py` plus `LICENCE_NOT_APPROVED` and `OVERRIDE_WIDENS_LICENCE` refusals |
 | V-29 | No fabricated values in the dashboard | **Closed 2026-12-12** | Overview reads `/health/ready`, `/version`, dataset and region counts; missing fields render as `Unavailable`. Asserted in `App.test.tsx`; screenshots 01 and 06 |
 | V-30 | Honest empty and error states | **Closed 2026-12-12** | Empty catalogue explained in the UI and table; a failed regions request rendered the error state and a retry control (screenshot 08). Covered by `App.test.tsx` |
-| V-31 | Responsive desktop and tablet layout | **Partial** | Checked at 1440, 820 and 480 CSS px: no horizontal overflow at any width, the sidebar becomes a top bar below the desktop breakpoint, tables scroll inside their own container. Screenshot 07. No cross-browser testing |
-| V-32 | Accessibility baseline | **Partial** | Automated DOM checks pass: one `h1`, `header`/`nav`/`main`/`complementary` landmarks, skip link, every control labelled, table caption and `scope` on all headers, `role="status"` on loading text. No screen-reader session and no axe scan |
-| V-33 | Frontend test suite | **Closed 2026-12-12** | 8 UI tests (`App.test.tsx`) pass: auth gate, sign-in, unavailable-vs-zero, empty catalogue, error and empty states, theme toggle, and the dataset detail view. `tsc --noEmit` and `vite build` pass |
-| V-34 | Dataset detail view against a real record | **Open** | The panel renders versions, CRS, vertical datum, resolution, licence and a provenance note, but no record is visible to open: every licence is unreviewed and every version is a draft. Proven only with a mocked API payload in `App.test.tsx` |
+| V-31 | Responsive desktop and tablet layout | **Closed 2026-12-12** | No horizontal overflow at 1440 × 900 or 820 × 1000 in Chromium, Firefox and WebKit (`docs/quality/mission-006-browsers.json`). Sidebar becomes a top bar below the desktop breakpoint. Screenshot 07 |
+| V-32 | Accessibility baseline | **Partial** | axe-core reports 0 violations on seven sections in both themes and in all three engines; keyboard order starts at the skip link in Chromium and Firefox; every control is labelled. Five contrast failures were found and fixed. A human screen-reader session has not been run |
+| V-33 | Frontend test suite | **Closed 2026-12-12** | 10 UI tests (`App.test.tsx`) pass, including the curation gate and the review-note requirement. `tsc --noEmit` and `vite build` pass |
+| V-34 | Dataset detail view against a real record | **Closed 2026-12-12** | The published fixture opened in the browser: publication status, licence with review badge, version row with CRS, vertical datum and resolution, provenance note. Screenshot 14 |
+| V-35 | Curator endpoint contract and authority | **Closed 2026-12-12** | `GET /curation/licences`, `POST /curation/licences/{code}/review`, `PUT .../permissions/{action}`, `GET /curation/datasets`, `PUT .../versions/{label}/permissions/{action}`, `POST .../validate`, `POST .../publish`. Anonymous 401, viewer 403, curator allowed; the service applies `permission:decide`, `version:write` and `version:publish` |
+| V-36 | CSRF strategy for state-changing requests | **Closed 2026-12-12** | Double-submit cookie `terramap_csrf` (readable) plus `X-CSRF-Token`. Missing or wrong header → `403 CSRF_FAILED` and the session survives; tested on logout and on curation, and sign-out passes in all three browsers |
+| V-37 | Overrides cannot widen the licence | **Closed 2026-12-12** | Unit tests for `licence_ceiling`; SQL uses licence AND override; widening write refused with `409 OVERRIDE_WIDENS_LICENCE`; narrowing still works and hides the record again |
+| V-38 | Synthetic fixture cannot reach a non-local environment | **Closed 2026-12-12** | `seed_dev_fixture` raises `ConfigurationError` unless `TERRAMAP_ENVIRONMENT=local`; the record is labelled SYNTHETIC in title, description, licence name and publisher |
+| V-39 | Every curation decision is audited | **Closed 2026-12-12** | Audit rows `curation.license_reviewed`, `curation.license_permission_decided`, `curation.version_validated`, `curation.version_published`, `curation.version_permission_decided`, each with actor, before/after and the note |
+| V-40 | Current Chromium, Firefox and WebKit | **Closed 2026-12-12** | One scripted journey per engine: sign in, seven sections, axe, keyboard order, two viewport sizes, sign out. 0 violations, 0 failures in Chromium 160, Firefox 162, WebKit 27.2. See `docs/quality/` |
 
 ## E. Deferred by ruling
 
@@ -78,5 +84,10 @@ drill.
 ## Closed by Mission 005
 
 V-23 to V-27, V-29, V-30, V-33. Eight tasks, each with a named test, a live
-check, or a screenshot. V-28, V-31 and V-32 remain partial and are carried into
-Mission 006.
+check, or a screenshot.
+
+## Closed by Mission 006
+
+V-28, V-31, V-34 to V-40. V-01 is now partial: the workflow is proven, the real
+licences are still unreviewed. V-32 stays partial because no screen-reader
+session was run.

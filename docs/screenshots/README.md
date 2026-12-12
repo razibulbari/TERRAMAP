@@ -16,6 +16,21 @@ FastAPI on `127.0.0.1:8000`, Vite on `127.0.0.1:5173`. The account was
 | `08-error-state-dark.png` | Regions | Dark | 1440 × 900 | Simulated network failure for `/regions`; error state with retry |
 | `09-login-dark.png` | Sign in | Dark | 1440 × 900 | Unauthenticated entry |
 
+## Mission 006 additions
+
+Captured during the controlled publication run. The account was
+`analyst@terramap.local` with roles `curator, viewer`.
+
+| File | What it shows |
+|---|---|
+| `10-curation-unreviewed.png` | Curation page before any decision; every licence unreviewed, decisions disabled until a note is written |
+| `11-fixture-licence-approved.png` | `SYNTH-DEV-FIXTURE-1.0` approved with the review note; `internal_view` allowed, the other four actions denied |
+| `12-fixture-published.png` | Dataset and version table: four real datasets still draft with unreviewed licences, the fixture `dev-0001` published |
+| `13-catalogue-published-record.png` | Catalogue now shows one visible record, labelled SYNTHETIC |
+| `14-dataset-detail-published.png` | Detail view of the published record: status, licence and review badge, version with CRS, vertical datum, resolution, provenance |
+
+No real dataset was approved or published in this run.
+
 The Freebuff badge in the top-left corner is the preview panel's own overlay,
 not part of the application.
 

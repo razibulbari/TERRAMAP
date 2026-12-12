@@ -1,0 +1,75 @@
+# Licence review record (Mission 006)
+
+Status: one synthetic fixture licence reviewed. No real provider licence has been
+approved, and no real licence restriction has been weakened.
+
+## 1. What was approved
+
+| Field | Value |
+|---|---|
+| Licence code | `SYNTH-DEV-FIXTURE-1.0` |
+| Name | TERRAMAP synthetic development fixture licence (not a real licence) |
+| Source | Created by `app/seed.py` (`seed_dev_fixture`), local environment only |
+| Review status | approved |
+| Reviewer role | curator |
+| Decision recorded | `curation.license_reviewed`, note stored in the audit row |
+| Permissions granted | `internal_view` only |
+| Permissions denied | `internal_analysis`, `public_view`, `public_download`, `redistribution` |
+
+The licence is deliberately named "not a real licence". Its dataset
+(`syn-01-dev-fixture`) is titled `SYNTHETIC FIXTURE - curation pipeline test
+record (no geographic data)` and carries no geometry, no assets and no
+measurements. It exists to test the pipeline, not to describe Khulna District.
+
+## 2. Why a synthetic fixture (option B)
+
+Option A needed a real dataset whose licence and permissions were independently
+verified. None qualifies:
+
+- ADM-01 is quarantined (V-03) and its CRS is unverified.
+- HYD-06 is all rights reserved; redistribution and public download are not
+  granted in writing (V-06).
+- HWSD has an unresolved licence version conflict (V-05).
+- ENV-02 and HUM-03 look open (CC BY 4.0), but no one has reviewed them yet
+  (V-01), so approving them now would be an unverified approval.
+
+Mission 006 forbids unverified licence approvals and forbids weakening the
+permission model. A separate fixture licence meets both rules: the nine real
+licences keep their deny-all rows.
+
+## 3. Conditions recorded for the fixture
+
+| Condition | Text |
+|---|---|
+| Attribution | Not required; the record names its own publisher. |
+| Redistribution | Not granted. The dataset must not leave the platform. |
+| Public visibility | Not granted. Anonymous callers get 404. |
+| Internal view | Granted for authenticated accounts, as the test target. |
+
+## 4. Version-level overrides cannot weaken the licence
+
+The policy now applies the licence as a ceiling:
+
+- `resolve_data_permission` (read path) returns `licence_ceiling` with
+  `allowed = false` when an override tries to allow what the licence denies.
+- The catalogue SQL uses `licence_default AND (override is null OR override is
+  true)`, so listing, detail, version, asset and permission endpoints all agree.
+- The curation write path refuses a widening override with
+  `409 OVERRIDE_WIDENS_LICENCE`.
+
+Narrowing still works: a curator can deny an action on one version even when the
+licence allows it. The integration tests cover both directions.
+
+## 5. Process for a real licence (still open)
+
+1. Read the provider's own licence text, not a portal summary.
+2. Record the source URL, version and retrieval date in the review note.
+3. Decide the five actions one at a time; never grant `public_download` or
+   `redistribution` without written terms.
+4. Keep `internal_analysis` separate from `redistribution`: analysis inside the
+   platform is not publication.
+5. Record the decision through `POST /api/v1/curation/licences/{code}/review`;
+   the note and the reviewer land in `audit_log`.
+
+Until step 5 happens for a real licence, the catalogue stays empty for real
+datasets. That is the designed default, not a fault.

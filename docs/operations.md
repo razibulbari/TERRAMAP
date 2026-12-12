@@ -114,6 +114,40 @@ export TERRAMAP_DATABASE_URL="postgresql+psycopg://terramap@127.0.0.1:55432/terr
 The password is read from the terminal, or from stdin with `--password-stdin`
 for scripted local setup. No password is echoed or logged.
 
+### Synthetic fixture (local only)
+
+```bash
+cd backend
+export TERRAMAP_DATABASE_URL="postgresql+psycopg://terramap@127.0.0.1:55432/terramap"
+../.venv/Scripts/python -m app.seed --dev-fixture
+```
+
+Creates `syn-01-dev-fixture` with its own licence `SYNTH-DEV-FIXTURE-1.0`.
+The function refuses to run unless `TERRAMAP_ENVIRONMENT=local`. The record says
+SYNTHETIC in its title, description, publisher and licence name. It has no
+geometry and no assets.
+
+### Curation workflow
+
+1. `POST /api/v1/curation/licences/{code}/review` with a note of at least 10
+   characters. Approving records the review; it grants nothing.
+2. `PUT /api/v1/curation/licences/{code}/permissions/{action}` one action at a
+   time. `public_download` needs `public_view`; `redistribution` needs
+   `public_download`.
+3. `POST /api/v1/curation/datasets/{slug}/versions/{label}/validate` runs the
+   gates and writes `validation_report` rows.
+4. `POST /api/v1/curation/datasets/{slug}/versions/{label}/publish` needs a
+   `validated` version and an approved licence, else 409.
+
+Every call is curator-only and needs the CSRF header (see below).
+
+### CSRF protection
+
+State-changing requests send `X-CSRF-Token`, which must equal the readable
+`terramap_csrf` cookie that login sets. A mismatch is `403 CSRF_FAILED` and the
+session is untouched. The token grants no authority; it only proves the request
+came from the page.
+
 ### Session behaviour
 
 The session is an opaque random token in an `HttpOnly`, `SameSite=Lax` cookie
