@@ -1,0 +1,30 @@
+"""Request dependencies.
+
+The optional actor dependency returns None for anonymous visitors. It never
+raises: anonymous access is legitimate for public reads, and the services
+apply the licence gate.
+"""
+
+from __future__ import annotations
+
+from fastapi import Depends, Request
+from sqlalchemy.orm import Session
+
+from app.db.session import get_session
+from app.modules.iam.policy import Actor
+from app.modules.iam.service import resolve_session
+
+SESSION_COOKIE = "terramap_session"
+
+
+def get_optional_actor(
+    request: Request, session: Session = Depends(get_session)
+) -> Actor | None:
+    token = request.cookies.get(SESSION_COOKIE)
+    if token is None:
+        header = request.headers.get("Authorization", "")
+        if header.lower().startswith("bearer "):
+            token = header[7:].strip()
+    if not token:
+        return None
+    return resolve_session(session, token)
