@@ -15,7 +15,7 @@ frontend/coverage/
 *.tsbuildinfo
 
 # Local data and storage (never commit datasets or caches)
-data/
+data/*
 !data/.gitkeep
 
 # Secrets and local config
