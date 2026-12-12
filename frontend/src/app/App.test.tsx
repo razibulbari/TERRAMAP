@@ -1,53 +1,186 @@
-import { render, screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { App } from "./App";
 
-function mockFetch(handler: (url: string) => Response) {
-  vi.stubGlobal("fetch", vi.fn((input: string) => Promise.resolve(handler(input))));
+type Handler = (url: string, init?: RequestInit) => Response | undefined;
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
 }
+
+function mockApi(handler: Handler) {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((input: string, init?: RequestInit) => {
+      const url = String(input);
+      const response = handler(url, init);
+      if (response) return Promise.resolve(response);
+      if (url.endsWith("/auth/me")) {
+        return Promise.resolve(json({ detail: "authentication required", code: "UNAUTHENTICATED" }, 401));
+      }
+      return Promise.resolve(json({ detail: "not found", code: "NOT_FOUND" }, 404));
+    }),
+  );
+}
+
+const ACTOR = { id: "u1", email: "analyst@terramap.local", roles: ["analyst"], is_service: false };
+
+beforeEach(() => {
+  window.location.hash = "";
+  window.localStorage.clear();
+});
 
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
-describe("App", () => {
-  it("shows the scope statement and the not-built list", () => {
-    mockFetch(() => new Response("{}", { status: 500 }));
+describe("authentication gate", () => {
+  it("shows the sign-in form when there is no session", async () => {
+    mockApi(() => undefined);
     render(<App />);
-    expect(screen.getByText(/no geographic datasets and no published layers/i)).toBeInTheDocument();
-    expect(screen.getByText(/Map layers and tiles/)).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Sign in" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Email")).toBeInTheDocument();
+    expect(screen.getByText(/no self-registration/i)).toBeInTheDocument();
   });
 
-  it("reports a healthy backend", async () => {
-    mockFetch((url) => {
-      if (url.endsWith("/version")) {
-        return new Response(
-          JSON.stringify({ app: "0.1.0", environment: "local", api: "/api/v1" }),
-          { status: 200, headers: { "Content-Type": "application/json" } },
-        );
+  it("signs in and shows the dashboard", async () => {
+    let signedIn = false;
+    mockApi((url, init) => {
+      if (url.endsWith("/auth/login") && init?.method === "POST") {
+        signedIn = true;
+        return json({ actor: ACTOR, expires_at: "2026-12-12T12:00:00Z" });
       }
-      return new Response(
-        JSON.stringify({
-          db: true,
-          storage: true,
-          cache: true,
-          storage_range_test: true,
-          status: "ready",
-        }),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
+      if (url.endsWith("/auth/me")) {
+        return signedIn
+          ? json(ACTOR)
+          : json({ detail: "authentication required", code: "UNAUTHENTICATED" }, 401);
+      }
+      if (url.endsWith("/version")) return json({ app: "0.1.0", environment: "local", api: "/api/v1" });
+      if (url.endsWith("/ready")) {
+        return json({ db: true, storage: true, cache: true, storage_range_test: true, status: "ready" });
+      }
+      if (url.includes("/datasets")) return json({ items: [], next_cursor: null, total_estimate: 0 });
+      if (url.includes("/regions")) return json({ items: [], next_cursor: null, total_estimate: 17 });
+      return undefined;
     });
 
     render(<App />);
-    await waitFor(() => expect(screen.getByText("0.1.0")).toBeInTheDocument());
-    expect(screen.getByText(/byte range ok/)).toBeInTheDocument();
+    const email = await screen.findByLabelText("Email");
+    const password = screen.getByLabelText("Password");
+    fireEvent.change(email, { target: { value: "analyst@terramap.local" } });
+    fireEvent.change(password, { target: { value: "secret password" } });
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+
+    expect(await screen.findByRole("heading", { name: "Overview" })).toBeInTheDocument();
+    expect(await screen.findByText("0.1.0")).toBeInTheDocument();
+    expect(screen.getByText("17")).toBeInTheDocument();
+  });
+});
+
+describe("overview honesty", () => {
+  it("marks missing API values as unavailable, not zero", async () => {
+    mockApi((url) => {
+      if (url.endsWith("/auth/me")) return json(ACTOR);
+      return json({ detail: "boom", code: "INTERNAL_ERROR" }, 500);
+    });
+
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: "Overview" })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getAllByText("Unavailable").length).toBeGreaterThan(0));
+    expect(screen.getByText(/Partial failures/)).toBeInTheDocument();
   });
 
-  it("shows an offline message when the API fails", async () => {
-    mockFetch(() => new Response("boom", { status: 503 }));
+  it("explains an empty catalogue instead of showing a fake count", async () => {
+    mockApi((url) => {
+      if (url.endsWith("/auth/me")) return json(ACTOR);
+      if (url.endsWith("/version")) return json({ app: "0.1.0", environment: "local", api: "/api/v1" });
+      if (url.endsWith("/ready")) {
+        return json({ db: true, storage: true, cache: true, storage_range_test: true, status: "ready" });
+      }
+      if (url.includes("/datasets")) return json({ items: [], next_cursor: null, total_estimate: 0 });
+      if (url.includes("/regions")) return json({ items: [], next_cursor: null, total_estimate: 17 });
+      return undefined;
+    });
+
     render(<App />);
-    await waitFor(() => expect(screen.getByText(/API not reachable/)).toBeInTheDocument());
+    expect(await screen.findByText(/catalogue is empty for this account/i)).toBeInTheDocument();
+  });
+});
+
+describe("catalogue", () => {
+  it("renders rows from the API and an honest empty state", async () => {
+    window.location.hash = "#catalogue";
+    mockApi((url) => {
+      if (url.endsWith("/auth/me")) return json(ACTOR);
+      if (url.includes("/datasets")) {
+        return json({
+          items: [
+            {
+              slug: "env-02-esa-worldcover",
+              title: "ESA WorldCover 10 m land cover",
+              domain: "environmental",
+              legacy_code: "ENV-02",
+              publisher: { name: "European Space Agency", acronym: "ESA", url: null },
+              license: {
+                code: "CC-BY-4.0",
+                name: "Creative Commons Attribution 4.0",
+                url: null,
+                attribution_required: true,
+                review_status: "approved",
+              },
+              current_version: "2021-v200",
+              access_route: "open",
+              updated_at: "2026-12-12T00:00:00Z",
+            },
+          ],
+          next_cursor: null,
+          total_estimate: 1,
+        });
+      }
+      return undefined;
+    });
+
+    render(<App />);
+    expect(await screen.findByText("ESA WorldCover 10 m land cover")).toBeInTheDocument();
+    expect(screen.getByText("CC-BY-4.0")).toBeInTheDocument();
+    expect(screen.getAllByText("Open download").length).toBeGreaterThan(0);
+  });
+
+  it("shows the empty state when nothing is visible", async () => {
+    window.location.hash = "#catalogue";
+    mockApi((url) => {
+      if (url.endsWith("/auth/me")) return json(ACTOR);
+      if (url.includes("/datasets")) return json({ items: [], next_cursor: null, total_estimate: 0 });
+      return undefined;
+    });
+
+    render(<App />);
+    expect(await screen.findByText("No datasets are visible")).toBeInTheDocument();
+  });
+});
+
+describe("theme", () => {
+  it("toggles the document theme", async () => {
+    mockApi((url) => {
+      if (url.endsWith("/auth/me")) return json(ACTOR);
+      if (url.endsWith("/version")) return json({ app: "0.1.0", environment: "local", api: "/api/v1" });
+      if (url.endsWith("/ready")) {
+        return json({ db: true, storage: true, cache: true, storage_range_test: true, status: "ready" });
+      }
+      if (url.includes("/datasets")) return json({ items: [], next_cursor: null, total_estimate: 0 });
+      if (url.includes("/regions")) return json({ items: [], next_cursor: null, total_estimate: 17 });
+      return undefined;
+    });
+
+    render(<App />);
+    const toggle = await screen.findByRole("button", { name: /switch to (light|dark) theme/i });
+    const before = document.documentElement.dataset.theme;
+    toggle.click();
+    await waitFor(() => expect(document.documentElement.dataset.theme).not.toBe(before));
   });
 });

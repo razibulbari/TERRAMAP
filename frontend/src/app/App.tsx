@@ -1,86 +1,150 @@
 import { useEffect, useState } from "react";
 
-import { api, type ReadinessResponse, type VersionResponse } from "../lib/api";
+import { AdminPage } from "../features/admin/AdminPage";
+import { LoginPage } from "../features/auth/LoginPage";
+import { CataloguePage } from "../features/catalogue/CataloguePage";
+import { OverviewPage } from "../features/overview/OverviewPage";
+import { PlaceholderPage } from "../features/placeholder/PlaceholderPage";
+import { RegionsPage } from "../features/regions/RegionsPage";
+import { AuthProvider, useAuth } from "./AuthProvider";
+import { useTheme } from "./theme";
 
-type LoadState =
-  | { kind: "loading" }
-  | { kind: "ready"; version: VersionResponse; readiness: ReadinessResponse }
-  | { kind: "offline"; message: string };
+type SectionId = "overview" | "map" | "catalogue" | "regions" | "analysis" | "admin";
 
-const NOT_BUILT = [
-  "Datasets and versions — Phase 2",
-  "Ingestion and validation — Phase 2",
-  "Map layers and tiles — Phase 3",
-  "Analysis tools — Phase 4",
+const SECTIONS: { id: SectionId; label: string; group: string }[] = [
+  { id: "overview", label: "Overview", group: "Platform" },
+  { id: "map", label: "Map Explorer", group: "Platform" },
+  { id: "catalogue", label: "Data Catalogue", group: "Data" },
+  { id: "regions", label: "Regions", group: "Data" },
+  { id: "analysis", label: "Analysis Studio", group: "Work" },
+  { id: "admin", label: "Administration", group: "Work" },
 ];
 
+function currentSection(): SectionId {
+  const hash = window.location.hash.replace("#", "");
+  const found = SECTIONS.find((section) => section.id === hash);
+  return found ? found.id : "overview";
+}
+
 export function App() {
-  const [state, setState] = useState<LoadState>({ kind: "loading" });
+  return (
+    <AuthProvider>
+      <Shell />
+    </AuthProvider>
+  );
+}
+
+function Shell() {
+  const { state, logout } = useAuth();
+  const { theme, toggle } = useTheme();
+  const [section, setSection] = useState<SectionId>(currentSection);
 
   useEffect(() => {
-    const controller = new AbortController();
-    Promise.all([api.version(controller.signal), api.ready(controller.signal)])
-      .then(([version, readiness]) => setState({ kind: "ready", version, readiness }))
-      .catch((error: unknown) => {
-        if (controller.signal.aborted) return;
-        const message = error instanceof Error ? error.message : "unknown error";
-        setState({ kind: "offline", message });
-      });
-    return () => controller.abort();
+    const onHashChange = () => setSection(currentSection());
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
 
+  if (state.status === "loading") {
+    return (
+      <main className="splash" id="main">
+        <p className="brand__mark">TERRAMAP</p>
+        <p role="status" aria-live="polite">
+          Checking session…
+        </p>
+      </main>
+    );
+  }
+
+  if (state.status === "anonymous") {
+    return <LoginPage />;
+  }
+
   return (
-    <main className="shell">
-      <header>
-        <h1>TERRAMAP</h1>
-        <p className="subtitle">Scientific GIS for Khulna District, Bangladesh</p>
-      </header>
-
-      <section className="panel" aria-labelledby="status-heading">
-        <h2 id="status-heading">System status</h2>
-        {state.kind === "loading" && <p className="muted">Checking the API…</p>}
-        {state.kind === "offline" && (
-          <p className="warn">
-            API not reachable. Start the backend on 127.0.0.1:8000. ({state.message})
-          </p>
-        )}
-        {state.kind === "ready" && (
-          <dl className="facts">
-            <dt>API version</dt>
-            <dd>{state.version.app}</dd>
-            <dt>Environment</dt>
-            <dd>{state.version.environment}</dd>
-            <dt>Database</dt>
-            <dd>{state.readiness.db ? "reachable" : "unreachable"}</dd>
-            <dt>Storage</dt>
-            <dd>
-              {state.readiness.storage ? "mounted" : "missing"}
-              {state.readiness.storage_range_test ? " · byte range ok" : " · byte range FAILED"}
-            </dd>
-          </dl>
-        )}
-      </section>
-
-      <section className="panel" aria-labelledby="scope-heading">
-        <h2 id="scope-heading">Build scope</h2>
-        <p>
-          This build is the Mission 003 foundation. It contains no geographic datasets and no
-          published layers, by design.
-        </p>
-        <h3>Not built yet</h3>
-        <ul>
-          {NOT_BUILT.map((item) => (
-            <li key={item}>{item}</li>
+    <div className="shell">
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      <aside className="sidebar">
+        <div className="brand">
+          <p className="brand__mark">TERRAMAP</p>
+          <p className="brand__sub">Khulna District</p>
+        </div>
+        <nav aria-label="Main">
+          {["Platform", "Data", "Work"].map((group) => (
+            <div key={group} className="nav-group">
+              <p className="nav-group__label">{group}</p>
+              <ul>
+                {SECTIONS.filter((item) => item.group === group).map((item) => (
+                  <li key={item.id}>
+                    <a
+                      href={`#${item.id}`}
+                      aria-current={section === item.id ? "page" : undefined}
+                      className={section === item.id ? "is-active" : undefined}
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
-        </ul>
-      </section>
+        </nav>
+        <div className="sidebar__footer">
+          <p className="muted">{state.actor.email}</p>
+          <p className="muted">{state.actor.roles.join(", ") || "no role"}</p>
+        </div>
+      </aside>
 
-      <footer>
-        <p className="muted">
-          Datasets and layers are gated by licence review. Nothing is published until a curator
-          approves it.
-        </p>
-      </footer>
-    </main>
+      <div className="main-column">
+        <header className="topbar">
+          <p className="topbar__title">{SECTIONS.find((item) => item.id === section)?.label}</p>
+          <div className="topbar__actions">
+            <button
+              className="button button--ghost"
+              onClick={toggle}
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+            >
+              {theme === "dark" ? "Light" : "Dark"}
+            </button>
+            <button className="button button--ghost" onClick={() => void logout()}>
+              Sign out
+            </button>
+          </div>
+        </header>
+
+        <main id="main" className="content">
+          {section === "overview" ? <OverviewPage /> : null}
+          {section === "catalogue" ? <CataloguePage /> : null}
+          {section === "regions" ? <RegionsPage /> : null}
+          {section === "admin" ? <AdminPage /> : null}
+          {section === "map" ? (
+            <PlaceholderPage
+              title="Map Explorer"
+              lead="A map view of published layers. No map engine is installed in this build."
+              status="Placeholder. No MapLibre instance, no tiles, no layers."
+              items={[
+                "MapLibre GL JS is not installed.",
+                "No tile endpoint exists, because no layer is published.",
+                "Region boundaries are not loaded, so there is nothing to draw.",
+                "When layers exist, this page will show the layer tree, legend and feature inspector.",
+              ]}
+            />
+          ) : null}
+          {section === "analysis" ? (
+            <PlaceholderPage
+              title="Analysis Studio"
+              lead="Zonal statistics, area and length, and change detection in a named projected CRS."
+              status="Coming soon. The API contract exists; the endpoints are not implemented."
+              items={[
+                "Analysis must run in the region analysis CRS (EPSG:32645 for Khulna), never in WGS84.",
+                "Vertical datum conversion stays disabled until a PROJ grid is verified.",
+                "Results will state the CRS and datum used, and the delta-terrain caution flag.",
+              ]}
+            />
+          ) : null}
+        </main>
+      </div>
+    </div>
   );
 }
