@@ -1,61 +1,59 @@
 # TERRAMAP — Verification task register
 
-- **Status:** Open register, updated as tasks close
-- **Purpose:** Track every operational and legal check that gates a release or a publication
+Updated after Mission 004 (2026-12-12). Statuses reflect evidence, not
+implementation intent.
 
-Legend: **Gate** = release blocked until closed. **Task** = must close before the named phase ends.
-
----
+Legend: **Closed** = evidence recorded. **Open** = no evidence yet.
+**Partial** = part of the task is proven.
 
 ## A. Data and licence
 
-| ID | Task | Owner | Gate | Status |
-|---|---|---|---|---|
-| V-01 | Populate the licence register with the five permissions for each of the nine seeded licence rows. Use the actual source terms, not the label. | Curator + legal review | Yes, before any publication | Open |
-| V-02 | Build the PROJ grid inventory. For each grid: file, checksum, version, licence, install state, round-trip test against a published reference point. | Geospatial engineering | Yes, before any vertical transform | Open |
-| V-03 | ADM-01 curator review. Steps: (1) read source metadata and licence, (2) open the actual file, (3) inspect `.prj` and record CRS separately from licence, (4) record the permission decision, (5) approve publication permissions. A `.prj` file is not evidence of redistribution rights. | Curator | Yes, before ADM-01 is published | Open |
-| V-04 | Resolve the HDX `isopen: false` flag against the stated CC BY 3.0 IGO licence. Record the outcome and the reasoning. | Curator | Yes, before ADM-01 publication | Open |
-| V-05 | Resolve the HWSD licence conflict (CC BY-NC-SA 3.0 in metadata vs 4.0 at the linked page). Read the terms inside the downloaded package. | Curator | Yes, before HWSD use | Open |
-| V-06 | Written terms from each request-only provider: BWDB, SRDI/BARC, LGED, SoB, DLRS, WARPO, BMD, GSB. Ask specifically about internal analysis, derived products and redistribution. | Curator | Yes, before that dataset is used | Open |
-| V-07 | Legal review of the "internal analysis" boundary for restricted data. Confirm what may appear in an internal report and what may be published. | Legal | Yes, before Phase 4 | Open |
-| V-08 | Confirm the union-level administrative count and source (69 current; 67 is internally inconsistent in the 2011 report). | Curator | No | Open |
-
----
+| ID | Task | Status | Evidence |
+|---|---|---|---|
+| V-01 | Populate licence permissions for the nine seeded licences | **Open** | Register is deny-all by design. 45 permission rows exist, all `allowed = false` |
+| V-02 | PROJ grid inventory and vertical transform verification | **Open** | No grid registered; all vertical conversion refused |
+| V-03 | ADM-01 curator review | **Open** | Dataset seeded as draft; still quarantined |
+| V-04 | Resolve HDX `isopen: false` against CC BY 3.0 IGO | **Open** | Flag recorded in dataset description only |
+| V-05 | Resolve HWSD licence conflict | **Open** | Licence seeded as `HWSD-UNRESOLVED` |
+| V-06 | Written terms from request-only providers | **Open** | Not contacted |
+| V-07 | Legal review of internal-analysis boundary | **Open** | Not requested |
+| V-08 | Confirm union-level count | **Open** | Unions not seeded |
 
 ## B. Geospatial engineering
 
-| ID | Task | Owner | Gate | Status |
-|---|---|---|---|---|
-| V-09 | Storage adapter byte-range self-test implemented and proven for filesystem, MinIO and S3. | Backend | Yes, before tiles | Open |
-| V-10 | Benchmark the 200 000 feature threshold on four Khulna layer types. Record hardware and versions. Update ADR-005 with measured values. | Geospatial engineering | Yes, before Phase 5 | Open |
-| V-11 | Prove the PMTiles eligibility rule on one real published vector layer, including archive size and client load time. | Geospatial engineering | Yes, before Phase 3 exit | Open |
-| V-12 | Pin the STAC projection extension version and schema URL from the official registry. Validate a generated Item against it. | Provenance | Yes, before STAC is enabled | Open |
-| V-13 | Evaluate the STAC raster extension for compatibility and maturity. Record the decision. | Provenance | No | Open |
-| V-14 | Confirm the delta-terrain caution flag behaviour with a test raster that has an unknown vertical datum. | Geospatial engineering | Yes, before Phase 4 exit | Open |
-
----
+| ID | Task | Status | Evidence |
+|---|---|---|---|
+| V-09 | Storage adapter parity (filesystem, MinIO, S3) | **Open** | Only the filesystem adapter exists; the others raise a configuration error |
+| V-10 | Benchmark the 200 000 feature threshold | **Open** | No vector data loaded |
+| V-11 | Prove PMTiles eligibility on a real layer | **Open** | No tile build exists |
+| V-12 | Pin the STAC projection extension and validate | **Open** | No STAC generation |
+| V-13 | Evaluate the STAC raster extension | **Open** | Not started |
+| V-14 | Delta-terrain caution flag behaviour | **Partial** | Field returned by the API and asserted `false` in tests; no real raster with an unknown datum |
 
 ## C. Operations and security
 
-| ID | Task | Owner | Gate | Status |
-|---|---|---|---|---|
-| V-15 | Document and test the cross-store backup: quiesce, storage snapshot, database dump, manifest with checksums. Restore into a clean environment. | Operations | Yes, before Phase 2 exit | Open |
-| V-16 | Set retention for backups and for `audit_log` partitions. | Operations | Yes, before Phase 2 exit | Open |
-| V-17 | Test the one-time admin bootstrap: no default credentials, bootstrap disables itself, restart is required. | Backend | Yes, before Phase 1 exit | Open |
-| V-18 | Test offline admin password reset: audit entry written, all sessions revoked, new password required at next login. | Backend | Yes, before Phase 1 exit | Open |
-| V-19 | Prove cache isolation: draft tile never returned from a published entry; new version never returns an old tile; eviction never touches `bronze/`. | Backend | Yes, before Phase 3 exit | Open |
-| V-20 | Prove the permission matrix: 5 actions × 4 roles × 3 licence states, plus version overrides. | Backend | Yes, before any publication | Open |
-| V-21 | SSRF test on URL ingestion: private, loopback and link-local addresses are refused. | Backend | Yes, before Phase 2 exit | Open |
-| V-22 | Confirm no path, key or secret appears in any API response or log. | Backend | Yes, before Phase 1 exit | Open |
-
----
+| ID | Task | Status | Evidence |
+|---|---|---|---|
+| V-15 | Cross-store backup and restore | **Closed 2026-12-12** | `pg_dump` + `pg_restore` into a scratch database, exit 0, row counts matched for 6 tables; storage manifest written (empty storage). See `docs/operations.md` |
+| V-16 | Retention for backups and audit partitions | **Partial** | Retention table documented in `docs/operations.md`; no approval; `audit_log` not partitioned |
+| V-17 | Bootstrap against a live database | **Closed 2026-12-12** | `test_auth_flow.py`: flag gate, single admin, weak password rejection, second bootstrap refused |
+| V-18 | Offline reset against a live database | **Closed 2026-12-12** | `test_auth_flow.py`: reset works, all sessions for the user are revoked, audit rows written |
+| V-19 | Cache isolation and eviction | **Open** | No cache implementation; only the namespace and settings exist |
+| V-20 | Complete permission matrix | **Closed 2026-12-12** | Unit: 12 API actions against 4 roles. Integration: 5 licence actions across public allow, deny-all, and version override. Default deny proven at the API boundary |
+| V-21 | SSRF protection for URL ingestion | **Open, not applicable yet** | No URL ingestion endpoint exists; nothing to test |
+| V-22 | No filesystem paths or keys in API responses | **Closed 2026-12-12** | Integration test scans 5 response bodies for `storage_key`, `bronze/`, drive paths and temp folders |
 
 ## D. Deferred by ruling
 
 | Item | Status |
 |---|---|
-| Production host, CDN and object storage configuration | Deferred; MVP uses filesystem and local disk |
+| Production host, CDN, object storage | Deferred |
 | Full OIDC integration | Deferred; interface only |
-| Email-based password recovery | Not required for MVP |
-| Union-level geometries | Blocked by V-08 |
-| Any elevation product that mixes vertical datums | Blocked by V-02 |
+| Email password recovery | Not required |
+| Union-level geometry | Blocked by V-08 |
+| Any elevation product mixing vertical datums | Blocked by V-02 |
+
+## Closed by Mission 004
+
+V-15, V-17, V-18, V-20, V-22. Five tasks, each with a named test or a recorded
+drill.

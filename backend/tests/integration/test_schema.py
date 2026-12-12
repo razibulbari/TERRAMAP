@@ -97,20 +97,51 @@ def test_audit_log_rejects_update(connection):
         connection.execute("UPDATE audit_log SET action = 'tampered'")
 
 
-def test_pmtiles_layer_cannot_be_published_without_tileset(connection):
-    connection.execute(
-        """
-        INSERT INTO dataset (slug, title, domain)
-        VALUES ('test-gate', 'Gate test', 'admin')
-        """
-    )
-    with pytest.raises(Exception, match="tileset"):
+def test_bronze_asset_cannot_be_deleted(connection):
+    connection.execute("BEGIN")
+    try:
+        connection.execute(
+            "INSERT INTO dataset (slug, title, domain) VALUES ('test-bronze', 'Bronze', 'admin')"
+        )
         connection.execute(
             """
-            INSERT INTO layer (slug, title, dataset_id, kind, tile_mode, status, is_public,
-                               cache_policy)
-            SELECT 'test-layer', 'Gate test layer', id, 'vector', 'pmtiles',
-                   'published', true, 'public_immutable'
-            FROM dataset WHERE slug = 'test-gate'
+            INSERT INTO dataset_version (dataset_id, version_label, status, access_route)
+            SELECT id, 'v1', 'draft', 'open' FROM dataset WHERE slug = 'test-bronze'
             """
         )
+        connection.execute(
+            """
+            INSERT INTO asset (dataset_version_id, role, filename, format, size_bytes,
+                               sha256, storage_key)
+            SELECT dv.id, 'raw', 'a.zip', 'ZIP', 10, repeat('b', 64), 'bronze/test/a.zip'
+            FROM dataset_version dv JOIN dataset d ON d.id = dv.dataset_id
+            WHERE d.slug = 'test-bronze'
+            """
+        )
+        with pytest.raises(Exception, match="immutable"):
+            connection.execute("DELETE FROM asset WHERE storage_key = 'bronze/test/a.zip'")
+    finally:
+        connection.execute("ROLLBACK")
+
+
+def test_pmtiles_layer_cannot_be_published_without_tileset(connection):
+    connection.execute("BEGIN")
+    try:
+        connection.execute(
+            """
+            INSERT INTO dataset (slug, title, domain)
+            VALUES ('test-gate', 'Gate test', 'admin')
+            """
+        )
+        with pytest.raises(Exception, match="tileset"):
+            connection.execute(
+                """
+                INSERT INTO layer (slug, title, dataset_id, kind, tile_mode, status, is_public,
+                                   cache_policy)
+                SELECT 'test-layer', 'Gate test layer', id, 'vector', 'pmtiles',
+                       'published', true, 'public_immutable'
+                FROM dataset WHERE slug = 'test-gate'
+                """
+            )
+    finally:
+        connection.execute("ROLLBACK")

@@ -28,7 +28,7 @@
 | `geom` | geometry(MultiPolygon,4326) | **Nullable** until a boundary is attached |
 | `bbox` | geometry(Polygon,4326) | generated from geom |
 | `analysis_srid` | int | fk crs; Khulna District = 32645 |
-| `path` | ltree | materialised hierarchy |
+| `path` | text | materialised hierarchy (btree index). Changed from ltree after a live-database test: the ltree gist operator class rejects varchar |
 | `valid_from` | date | boundary validity start |
 | `valid_to` | date | null = current |
 | `boundary_status` | enum | `none`, `draft`, `verified` |

@@ -1,0 +1,82 @@
+# TERRAMAP — Operations: database and storage
+
+Mission 004 status. The local development database is a portable PostgreSQL 16.10
+with PostGIS 3.4.2, bound to `127.0.0.1` only.
+
+## 1. Verified environment
+
+| Item | Value |
+|---|---|
+| PostgreSQL | 16.10 (Visual C++ build 1944, 64-bit) |
+| PostGIS | 3.4.2 |
+| GEOS | 3.12.1 |
+| PROJ | 8.2.1 |
+| Schema head | `0012` |
+| Tables | 34 (32 application tables + `spatial_ref_sys` + `alembic_version`) |
+| Triggers | `trg_audit_log_immutable`, `trg_bronze_asset_guard`, `trg_layer_pmtiles_guard` |
+| Indexes | 72 |
+| Constraints | 113 |
+
+## 2. Migration lifecycle (tested 2026-12-12)
+
+1. `alembic upgrade head` on an empty database: all 12 revisions apply, head `0012`.
+2. `alembic downgrade base`: all revisions reverse cleanly. Two tables remain:
+   `spatial_ref_sys` (PostGIS-owned) and `alembic_version`.
+3. `alembic upgrade head` again: returns to `0012`.
+
+Extensions are never dropped by a downgrade. This is deliberate.
+
+## 3. Backup procedure
+
+A database dump alone is **not** a TERRAMAP backup. A valid set contains the
+dump, the storage tree for `bronze/ silver/ derived/ tiles/ stac/`, and a
+manifest with checksums.
+
+```bash
+# 1. Quiesce writes (stop the API and worker)
+# 2. Storage snapshot, excluding the rebuildable cache
+find data -type f -not -path '*/cache/*' -print0 | xargs -0 sha256sum > storage-manifest.txt
+# 3. Database dump
+pg_dump -Fc -f terramap.dump "$DATABASE_URL"
+# 4. Restore drill into a scratch database, then compare row counts
+createdb terramap_restore
+pg_restore -d terramap_restore terramap.dump
+```
+
+Verified on 2026-12-12: dump 88 kB, restore exit 0, row counts matched for
+`region` (17), `dataset` (4), `dataset_version` (4), `license` (9),
+`license_permission` (45), `settings` (4).
+
+## 4. Retention (proposed, needs approval)
+
+| Item | Proposed retention |
+|---|---|
+| Daily backup set | 14 days |
+| Weekly backup set | 8 weeks |
+| Quarterly backup set | 2 years |
+| `audit_log` | Never deleted; monthly partitions when volume needs it |
+| `cache/` | Evicted by age and size; never backed up |
+
+`audit_log` is currently a single table. Monthly partitioning is still open.
+
+## 5. Restore test schedule
+
+Run a restore drill at least monthly, and before every release. Record the
+date, the dump size, and the row-count comparison result. A failed drill is a
+release blocker.
+
+## 6. Local portable instance (development only)
+
+The Mission 004 machine had no Docker and no installed PostgreSQL. A portable
+instance was extracted into the system temp folder, initialised with trust
+authentication, and bound to localhost. It is not a production pattern.
+
+```bash
+# start
+pgsql/bin/pg_ctl -D data -o "-p 55432 -c listen_addresses=127.0.0.1" -l server.log start
+# stop
+pgsql/bin/pg_ctl -D data stop
+```
+
+Trust authentication is acceptable only because the server listens on
+loopback and holds no production data.
