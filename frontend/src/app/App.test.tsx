@@ -151,6 +151,76 @@ describe("catalogue", () => {
     expect(screen.getAllByText("Open download").length).toBeGreaterThan(0);
   });
 
+  it("opens a detail view with versions, CRS, licence and provenance", async () => {
+    window.location.hash = "#catalogue";
+    const summary = {
+      slug: "env-02-esa-worldcover",
+      title: "ESA WorldCover 10 m land cover",
+      domain: "environmental",
+      legacy_code: "ENV-02",
+      publisher: { name: "European Space Agency", acronym: "ESA", url: null },
+      license: {
+        code: "CC-BY-4.0",
+        name: "Creative Commons Attribution 4.0",
+        url: null,
+        attribution_required: true,
+        review_status: "approved",
+      },
+      current_version: "2021-v200",
+      access_route: "open",
+      updated_at: "2026-12-12T00:00:00Z",
+    };
+    mockApi((url) => {
+      if (url.endsWith("/auth/me")) return json(ACTOR);
+      if (url.includes("/datasets/")) {
+        return json({
+          ...summary,
+          description: "Global land cover at 10 m, 2021 epoch.",
+          status: "draft",
+          regions: ["Khulna District"],
+          versions: [
+            {
+              label: "2021-v200",
+              status: "validated",
+              observation_start: "2021-01-01",
+              observation_end: "2021-12-31",
+              observation_precision: "year",
+              publication_date: "2022-10-24",
+              publication_precision: "day",
+              crs: "EPSG:4326",
+              axis_order: "lat,lon",
+              vertical_datum: "not applicable",
+              resolution_text: "10 m",
+              native_resolution_m: 10,
+              access_route: "open",
+              delta_terrain_caution: false,
+              quality_summary: null,
+            },
+          ],
+        });
+      }
+      if (url.includes("/datasets")) {
+        return json({ items: [summary], next_cursor: null, total_estimate: 1 });
+      }
+      return undefined;
+    });
+
+    render(<App />);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "ESA WorldCover 10 m land cover" }),
+    );
+
+    expect(await screen.findByRole("heading", { name: "Dataset detail" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("table", { name: "Versions of ESA WorldCover 10 m land cover" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("validated")).toBeInTheDocument();
+    expect(screen.getByText("EPSG:4326")).toBeInTheDocument();
+    expect(screen.getByText("10 m")).toBeInTheDocument();
+    expect(screen.getByText("not applicable")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Provenance" })).toBeInTheDocument();
+  });
+
   it("shows the empty state when nothing is visible", async () => {
     window.location.hash = "#catalogue";
     mockApi((url) => {

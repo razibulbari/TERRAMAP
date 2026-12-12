@@ -57,7 +57,8 @@ Legend: **Closed** = evidence recorded. **Open** = no evidence yet.
 | V-30 | Honest empty and error states | **Closed 2026-12-12** | Empty catalogue explained in the UI and table; a failed regions request rendered the error state and a retry control (screenshot 08). Covered by `App.test.tsx` |
 | V-31 | Responsive desktop and tablet layout | **Partial** | Checked at 1440, 820 and 480 CSS px: no horizontal overflow at any width, the sidebar becomes a top bar below the desktop breakpoint, tables scroll inside their own container. Screenshot 07. No cross-browser testing |
 | V-32 | Accessibility baseline | **Partial** | Automated DOM checks pass: one `h1`, `header`/`nav`/`main`/`complementary` landmarks, skip link, every control labelled, table caption and `scope` on all headers, `role="status"` on loading text. No screen-reader session and no axe scan |
-| V-33 | Frontend test suite | **Closed 2026-12-12** | 7 UI tests (`App.test.tsx`) pass: auth gate, sign-in, unavailable-vs-zero, empty catalogue, error/empty states, theme toggle. `tsc --noEmit` and `vite build` pass |
+| V-33 | Frontend test suite | **Closed 2026-12-12** | 8 UI tests (`App.test.tsx`) pass: auth gate, sign-in, unavailable-vs-zero, empty catalogue, error and empty states, theme toggle, and the dataset detail view. `tsc --noEmit` and `vite build` pass |
+| V-34 | Dataset detail view against a real record | **Open** | The panel renders versions, CRS, vertical datum, resolution, licence and a provenance note, but no record is visible to open: every licence is unreviewed and every version is a draft. Proven only with a mocked API payload in `App.test.tsx` |
 
 ## E. Deferred by ruling
 
