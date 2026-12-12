@@ -27,7 +27,7 @@ def upgrade() -> None:
             geom            geometry(MultiPolygon, 4326),
             bbox            geometry(Polygon, 4326),
             analysis_srid   integer REFERENCES crs(srid),
-            path            varchar(400),
+            path            text,
             boundary_status varchar(16) NOT NULL DEFAULT 'none',
             valid_from      date,
             valid_to        date,
@@ -45,7 +45,9 @@ def upgrade() -> None:
     op.execute("CREATE INDEX ix_region_level ON region (level)")
     op.execute("CREATE UNIQUE INDEX uq_region_level_code ON region (level, code)")
     op.execute("CREATE INDEX ix_region_geom ON region USING gist (geom)")
-    op.execute("CREATE INDEX ix_region_path ON region USING gist (path gist_ltree_ops)")
+    # Materialised path as text with a btree index. An ltree gist operator class
+    # does not accept varchar, and the hierarchy is walked in the service layer.
+    op.execute("CREATE INDEX ix_region_path ON region (path)")
 
 
 def downgrade() -> None:

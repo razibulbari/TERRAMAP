@@ -12,8 +12,21 @@ import uuid
 from datetime import date, datetime
 
 from geoalchemy2 import Geometry
-from sqlalchemy import Boolean, CheckConstraint, Date, DateTime, ForeignKey, Index, Numeric, String, Text, func, text
-from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    Date,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    Numeric,
+    String,
+    Text,
+    func,
+    text,
+)
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base, Timestamps, UuidPk
@@ -166,7 +179,7 @@ class RasterProfile(Base):
     nodata: Mapped[float | None] = mapped_column()
     transform: Mapped[dict] = mapped_column(JSONB, nullable=False, server_default=text("'{}'::jsonb"))
     overview_levels: Mapped[list[int]] = mapped_column(
-        nullable=False, server_default=text("'{}'::integer[]")
+        ARRAY(Integer), nullable=False, server_default=text("'{}'::integer[]")
     )
     compression: Mapped[str | None] = mapped_column(String(32))
     tile_size: Mapped[int | None] = mapped_column()

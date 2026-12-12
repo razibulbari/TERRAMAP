@@ -11,7 +11,7 @@ from datetime import datetime
 
 from geoalchemy2 import Geometry
 from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Index, Integer, String, Text, func, text
-from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base, Timestamps, UuidPk
@@ -151,6 +151,6 @@ class StacItem(Base):
     )
     stac_version: Mapped[str] = mapped_column(String(12), nullable=False, server_default=text("'1.1.0'"))
     extensions: Mapped[list[str]] = mapped_column(
-        nullable=False, server_default=text("'{}'::text[]")
+        ARRAY(Text), nullable=False, server_default=text("'{}'::text[]")
     )
     warnings: Mapped[dict | None] = mapped_column(JSONB)

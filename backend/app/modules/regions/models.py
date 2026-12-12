@@ -6,7 +6,7 @@ import uuid
 from datetime import date, datetime
 
 from geoalchemy2 import Geometry
-from sqlalchemy import Boolean, CheckConstraint, Date, DateTime, ForeignKey, Index, String, func, text
+from sqlalchemy import Boolean, CheckConstraint, Date, DateTime, ForeignKey, Index, String, Text, func, text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -29,7 +29,7 @@ class Region(Base, UuidPk, Timestamps):
     geom: Mapped[object | None] = mapped_column(Geometry("MULTIPOLYGON", srid=4326, spatial_index=False))
     bbox: Mapped[object | None] = mapped_column(Geometry("POLYGON", srid=4326, spatial_index=False))
     analysis_srid: Mapped[int | None] = mapped_column(ForeignKey("crs.srid"))
-    path: Mapped[str | None] = mapped_column(String(400))
+    path: Mapped[str | None] = mapped_column(Text)
     boundary_status: Mapped[str] = mapped_column(
         String(16), nullable=False, server_default=text("'none'")
     )
