@@ -125,7 +125,16 @@ def _visibility_clause(action: DataAction):
     )
 
 
-def _latest_published_version(session: Session, dataset_id: uuid.UUID) -> DatasetVersion | None:
+def visible_dataset_clause(action: DataAction):
+    """Public wrapper over the licence gate, for other read modules.
+
+    `mapping` reuses it so a map layer cannot be discovered for a dataset the
+    catalogue hides.
+    """
+    return _visibility_clause(action)
+
+
+def latest_published_version(session: Session, dataset_id: uuid.UUID) -> DatasetVersion | None:
     return session.scalars(
         select(DatasetVersion)
         .where(DatasetVersion.dataset_id == dataset_id, DatasetVersion.status == "published")
@@ -271,7 +280,7 @@ def list_datasets(session: Session, query: DatasetQuery, actor: Actor | None) ->
 
     items: list[DatasetSummaryOut] = []
     for dataset in rows:
-        items.append(_summary(session, dataset, _latest_published_version(session, dataset.id)))
+        items.append(_summary(session, dataset, latest_published_version(session, dataset.id)))
 
     return DatasetListOut(items=items, next_cursor=next_cursor, total_estimate=total)
 
@@ -291,7 +300,7 @@ def _load_visible_dataset(session: Session, slug: str, actor: Actor | None) -> D
 
 def get_dataset(session: Session, slug: str, actor: Actor | None) -> DatasetDetailOut:
     dataset = _load_visible_dataset(session, slug, actor)
-    version = _latest_published_version(session, dataset.id)
+    version = latest_published_version(session, dataset.id)
     versions = list(
         session.scalars(
             select(DatasetVersion)
