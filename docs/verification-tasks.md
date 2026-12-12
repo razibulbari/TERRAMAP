@@ -66,7 +66,21 @@ Legend: **Closed** = evidence recorded. **Open** = no evidence yet.
 | V-39 | Every curation decision is audited | **Closed 2026-12-12** | Audit rows `curation.license_reviewed`, `curation.license_permission_decided`, `curation.version_validated`, `curation.version_published`, `curation.version_permission_decided`, each with actor, before/after and the note |
 | V-40 | Current Chromium, Firefox and WebKit | **Closed 2026-12-12** | One scripted journey per engine: sign in, seven sections, axe, keyboard order, two viewport sizes, sign out. 0 violations, 0 failures in Chromium 160, Firefox 162, WebKit 27.2. See `docs/quality/` |
 
-## E. Deferred by ruling
+## E. Map workspace (Mission 007)
+
+| ID | Task | Status | Evidence |
+|---|---|---|---|
+| V-41 | Map engine initialises and is destroyed cleanly | **Closed 2026-12-12** | `MapWorkspace.test.tsx` mounts the component, asserts one engine instance, and asserts `remove()` on unmount. The live run in three engines shows a WebGL canvas |
+| V-42 | Coordinate readout, zoom and scale | **Closed 2026-12-12** | Cursor readout formats WGS 84 with a hemisphere and shows `—` when the pointer leaves. Zoom readout follows the map. Scale bar from MapLibre in metres. Asserted in `MapWorkspace.test.tsx` and read from the live page in `docs/quality/mission-007-map-browsers.json` |
+| V-43 | Layer discovery obeys the licence gate | **Closed 2026-12-12** | `test_layers_api.py`: anonymous sees none, a viewer sees the permitted layers, an unreviewed licence hides its layer, draft layers and layers on draft versions are absent, a forbidden single request is 404. Uses the same `_visibility_clause` as the catalogue |
+| V-44 | Unsupported source types are never drawn | **Closed 2026-12-12** | Raster returns `cog` with `RASTER_SERVING_NOT_IMPLEMENTED`, pmtiles with a tileset returns `SERVING_NOT_IMPLEMENTED`, a non-EPSG:4326 version returns `CRS_NOT_SUPPORTED`, and every one is `renderable: false` with `source.url = null`. The client refuses any type other than `geojson` |
+| V-45 | Layer visibility, order and opacity | **Closed 2026-12-12** | Pure-function tests for order and renumbering, component tests for toggle and opacity paint values, and the live journey toggles and sets 40% in three engines |
+| V-46 | No basemap provider is contacted | **Closed 2026-12-12** | ADR-009 records the empty style. The browser check records every request and fails on any host other than `127.0.0.1`. Result: 0 external requests |
+| V-47 | The synthetic map fixture stays local and labelled | **Closed 2026-12-12** | `seed_dev_fixture` raises outside `TERRAMAP_ENVIRONMENT=local`; the API marks `synthetic: true` from the `SYNTH-` licence prefix and refuses the data route with `SYNTHETIC_LOCAL_ONLY` outside the local environment. Labelled in title, description, licence, publisher and the data note |
+| V-48 | Map workspace across browsers and viewports | **Closed 2026-12-12** | One scripted journey in Chromium, Firefox and WebKit; no horizontal overflow at 1440 × 900, 820 × 1000 and 390 × 844. See `docs/quality/mission-007-map-browsers.json` |
+| V-49 | Map accessibility | **Closed 2026-12-12** | axe-core reports 0 violations on the map workspace in both themes and all three engines. Every control has a name: the map region, the toolbar buttons, the layer checkbox, the opacity slider, the move buttons and the theme toggle. The map canvas is keyboard focusable and MapLibre's own keyboard handler moves it. A screen-reader session is still not run (see V-32) |
+
+## F. Deferred by ruling
 
 | Item | Status |
 |---|---|
@@ -91,3 +105,9 @@ check, or a screenshot.
 V-28, V-31, V-34 to V-40. V-01 is now partial: the workflow is proven, the real
 licences are still unreviewed. V-32 stays partial because no screen-reader
 session was run.
+
+## Closed by Mission 007
+
+V-41 to V-49. The map workspace is functional and honest: it draws only a
+published, permitted, EPSG:4326 layer, and it draws no basemap. V-11 (PMTiles
+eligibility on a real layer) and V-13 (STAC raster extension) stay open.

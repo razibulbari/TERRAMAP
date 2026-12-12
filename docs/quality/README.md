@@ -1,4 +1,18 @@
-# Quality evidence (Mission 006)
+# Quality evidence
+
+## Mission 007 — map workspace
+
+| File | What it records |
+|---|---|
+| `mission-007-map-browsers.json` | One run of `frontend/scripts/check-map.mjs` in Chromium, Firefox and WebKit |
+
+The map script signs in, opens Map Explorer, waits for the engine, zooms, reads
+the cursor and zoom readouts, toggles the fixture layer, sets opacity to 40%,
+scans both themes with axe, checks two smaller viewports, and records every
+request: any host other than `127.0.0.1` is a failure, which proves that no
+basemap provider is contacted.
+
+## Mission 006 — interface and sessions
 
 | File | What it records |
 |---|---|
@@ -29,3 +43,5 @@ focusable element in Chromium and Firefox.
 - axe-core checks structural rules, not meaning. A human screen-reader session
   has not been run.
 - No Safari on macOS, no mobile browsers, no zoom or text-resize pass.
+- Playwright headless uses a software WebGL renderer. A hardware GPU may behave
+  differently, and the map check does not compare rendered pixels.

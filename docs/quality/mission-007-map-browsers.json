@@ -1,0 +1,77 @@
+[
+  {
+    "engine": "chromium",
+    "browserVersion": "160.0.8195.19",
+    "failures": [],
+    "consoleErrors": [],
+    "mapReady": true,
+    "canvas": 1,
+    "controls": {
+      "navigation": 1,
+      "scaleBar": 1,
+      "attribution": 1
+    },
+    "layerListed": true,
+    "layerVisible": true,
+    "zoomReadout": "5.25",
+    "cursorReadout": "0.00000° E, 0.00874° N",
+    "opacityValue": "40%",
+    "themeDark": "dark",
+    "violationsDark": [],
+    "themeLight": "light",
+    "violationsLight": [],
+    "overflow_tablet": false,
+    "overflow_phone": false,
+    "externalRequests": []
+  },
+  {
+    "engine": "firefox",
+    "browserVersion": "162.0",
+    "failures": [],
+    "consoleErrors": [],
+    "mapReady": true,
+    "canvas": 1,
+    "controls": {
+      "navigation": 1,
+      "scaleBar": 1,
+      "attribution": 1
+    },
+    "layerListed": true,
+    "layerVisible": true,
+    "zoomReadout": "4.90",
+    "cursorReadout": "0.00000° E, 0.01134° N",
+    "opacityValue": "40%",
+    "themeDark": "dark",
+    "violationsDark": [],
+    "themeLight": "light",
+    "violationsLight": [],
+    "overflow_tablet": false,
+    "overflow_phone": false,
+    "externalRequests": []
+  },
+  {
+    "engine": "webkit",
+    "browserVersion": "27.2",
+    "failures": [],
+    "consoleErrors": [],
+    "mapReady": true,
+    "canvas": 1,
+    "controls": {
+      "navigation": 1,
+      "scaleBar": 1,
+      "attribution": 1
+    },
+    "layerListed": true,
+    "layerVisible": true,
+    "zoomReadout": "4.92",
+    "cursorReadout": "0.00000° E, 0.00974° N",
+    "opacityValue": "40%",
+    "themeDark": "dark",
+    "violationsDark": [],
+    "themeLight": "light",
+    "violationsLight": [],
+    "overflow_tablet": false,
+    "overflow_phone": false,
+    "externalRequests": []
+  }
+]

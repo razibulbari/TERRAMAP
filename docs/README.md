@@ -14,7 +14,9 @@
 | `openapi.yaml` | Machine-readable skeleton contract |
 | `phase-0-migration-plan.md` | 12 migrations, seeds, roles, exit criteria |
 | `verification-tasks.md` | Open operational and legal checks, with gates |
-| `adr/` | ADR-001 to ADR-008 |
+| `gis-architecture.md` | Dataset, version, layer and source contracts; map layer API (Mission 007) |
+| `licence-review.md` | How a licence is reviewed and decided |
+| `adr/` | ADR-001 to ADR-009 |
 
 ## ADR index
 
@@ -28,6 +30,7 @@
 | ADR-006 | STAC Core 1.1.0, pinned projection extension, raster extension under evaluation |
 | ADR-007 | PROJ transformations with strict vertical datum checks; unverified transforms disabled |
 | ADR-008 | Five-permission licence model with default deny and quarantine |
+| ADR-009 | No basemap provider: neutral background and a generated graticule |
 
 ## Reading order for a new development agent
 
