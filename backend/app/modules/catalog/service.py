@@ -13,7 +13,7 @@ from __future__ import annotations
 import uuid
 from dataclasses import dataclass
 
-from sqlalchemy import Select, exists, false, func, or_, select
+from sqlalchemy import Select, and_, exists, false, func, or_, select, true
 from sqlalchemy.orm import Session, aliased
 
 from app.core.errors import AppError, ErrorCode, NotFoundError, ValidationError
@@ -85,6 +85,7 @@ def _permission_subquery(action: DataAction):
             LicensePermission.action == action.value,
         )
         .limit(1)
+        .correlate(Dataset)
         .scalar_subquery()
     )
     return func.coalesce(override, default, false())
@@ -100,6 +101,7 @@ def _visibility_clause(action: DataAction):
             VersionPermission.action == action.value,
         )
         .limit(1)
+        .correlate(published)
         .scalar_subquery()
     )
     default = (
@@ -109,9 +111,11 @@ def _visibility_clause(action: DataAction):
             LicensePermission.action == action.value,
         )
         .limit(1)
+        .correlate(Dataset)
         .scalar_subquery()
     )
-    effective = func.coalesce(override, default, false())
+    # The licence is a ceiling: an override may narrow it, never widen it.
+    effective = and_(func.coalesce(default, false()), func.coalesce(override, true()))
     return exists(
         select(1).where(
             published.dataset_id == Dataset.id,

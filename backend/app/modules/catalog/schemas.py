@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import date, datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -91,6 +91,88 @@ class PermissionDecisionOut(BaseModel):
     allowed: bool
     source: str
     condition: str | None = None
+
+
+class LicencePermissionRowOut(BaseModel):
+    action: str
+    allowed: bool
+    condition_text: str | None = None
+    decided_at: datetime | None = None
+
+
+class LicenceCurationOut(BaseModel):
+    code: str
+    name: str
+    url: str | None
+    review_status: str
+    attribution_required: bool
+    share_alike: bool
+    reviewed_at: datetime | None
+    permissions: list[LicencePermissionRowOut]
+    datasets: int
+
+
+class LicenceReviewIn(BaseModel):
+    review_status: Literal["under_review", "approved", "rejected"]
+    note: str = Field(min_length=10, max_length=2000,
+                      description="Why the source licence supports this decision")
+
+
+class LicencePermissionIn(BaseModel):
+    allowed: bool
+    condition_text: str | None = Field(default=None, max_length=500)
+
+
+class VersionPermissionIn(BaseModel):
+    allowed: bool
+    reason: str = Field(min_length=5, max_length=500)
+
+
+class CurationVersionOut(BaseModel):
+    label: str
+    status: str
+    access_route: str
+    crs: str | None
+    vertical_datum: str
+    resolution_text: str | None
+    publication_date: date | None
+    observation_start: date | None
+
+
+class CurationDatasetOut(BaseModel):
+    slug: str
+    title: str
+    domain: str
+    legacy_code: str | None
+    dataset_status: str
+    licence_code: str | None
+    licence_review_status: str | None
+    versions: list[CurationVersionOut]
+
+
+class ValidationFindingOut(BaseModel):
+    rule_code: str
+    severity: str
+    passed: bool
+    message: str
+
+
+class ValidationResultOut(BaseModel):
+    dataset: str
+    version: str
+    status: str
+    passed: bool
+    blocking_failures: int
+    findings: list[ValidationFindingOut]
+
+
+class PublishResultOut(BaseModel):
+    dataset: str
+    version: str
+    status: str
+    publication_date: date | None
+    visible_to: dict[str, bool]
+    note: str
 
 
 class PermissionSetOut(BaseModel):

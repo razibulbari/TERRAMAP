@@ -106,7 +106,9 @@ def test_logout_revokes_the_session(client, session):
     client.post("/api/v1/auth/login", json={"email": EMAIL, "password": PASSWORD})
     assert client.get("/api/v1/auth/me").status_code == 200
 
-    logout = client.post("/api/v1/auth/logout")
+    logout = client.post(
+        "/api/v1/auth/logout", headers={"X-CSRF-Token": client.cookies.get("terramap_csrf")}
+    )
     assert logout.status_code == 204
     assert client.get("/api/v1/auth/me").status_code == 401
 
@@ -149,9 +151,27 @@ def test_revoked_session_is_rejected(client, session):
     assert response.status_code == 401
 
 
+def test_logout_without_csrf_is_refused(client):
+    client.post("/api/v1/auth/login", json={"email": EMAIL, "password": PASSWORD})
+    response = client.post("/api/v1/auth/logout")
+    assert response.status_code == 403
+    assert response.json()["code"] == "CSRF_FAILED"
+    # The session must survive a refused logout.
+    assert client.get("/api/v1/auth/me").status_code == 200
+
+
+def test_logout_with_a_wrong_csrf_token_is_refused(client):
+    client.post("/api/v1/auth/login", json={"email": EMAIL, "password": PASSWORD})
+    response = client.post("/api/v1/auth/logout", headers={"X-CSRF-Token": "wrong-token"})
+    assert response.status_code == 403
+    assert response.json()["code"] == "CSRF_FAILED"
+
+
 def test_login_and_logout_are_audited(client, session):
     client.post("/api/v1/auth/login", json={"email": EMAIL, "password": PASSWORD})
-    client.post("/api/v1/auth/logout")
+    client.post(
+        "/api/v1/auth/logout", headers={"X-CSRF-Token": client.cookies.get("terramap_csrf")}
+    )
     actions = [row.action for row in session.scalars(select(AuditLog)).all()]
     assert "iam.login_succeeded" in actions
     assert "iam.logout" in actions

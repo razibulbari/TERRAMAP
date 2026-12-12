@@ -110,19 +110,11 @@ def _implications(allowed: set[DataAction]) -> set[DataAction]:
     return result
 
 
-def resolve_data_permission(
-    action: DataAction,
-    *,
-    version_overrides: dict[str, bool] | None = None,
-    licence_defaults: dict[str, bool] | None = None,
+def licence_default_decision(
+    action: DataAction, licence_defaults: dict[str, bool] | None = None
 ) -> PermissionDecision:
-    """Resolution order: version override, licence default, deny."""
-    overrides = version_overrides or {}
+    """The licence ceiling for one action, before any version override."""
     defaults = licence_defaults or {}
-
-    if action.value in overrides:
-        return PermissionDecision(action=action, allowed=bool(overrides[action.value]),
-                                  source="version_override")
 
     # An explicit row always wins, including an explicit denial.
     if action.value in defaults:
@@ -145,6 +137,40 @@ def resolve_data_permission(
         )
     return PermissionDecision(action=action, allowed=False, source="default_deny",
                               condition="no permission row; default deny")
+
+
+def resolve_data_permission(
+    action: DataAction,
+    *,
+    version_overrides: dict[str, bool] | None = None,
+    licence_defaults: dict[str, bool] | None = None,
+) -> PermissionDecision:
+    """Resolution order: licence ceiling, version override, deny.
+
+    A version override may narrow a licence. It may never widen one: when the
+    override allows an action the licence denies, the licence wins.
+    """
+    overrides = version_overrides or {}
+    default = licence_default_decision(action, licence_defaults)
+
+    if action.value in overrides:
+        if not bool(overrides[action.value]):
+            return PermissionDecision(
+                action=action,
+                allowed=False,
+                source="version_override",
+                condition="denied by version override",
+            )
+        if not default.allowed:
+            return PermissionDecision(
+                action=action,
+                allowed=False,
+                source="licence_ceiling",
+                condition="a version override cannot widen the licence",
+            )
+        return PermissionDecision(action=action, allowed=True, source="version_override")
+
+    return default
 
 
 def effective_permissions(

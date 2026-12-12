@@ -86,6 +86,34 @@ def test_version_override_wins():
     assert decision.source == "version_override"
 
 
+def test_override_cannot_widen_the_licence():
+    decision = resolve_data_permission(
+        DataAction.PUBLIC_VIEW,
+        version_overrides={"public_view": True},
+        licence_defaults={"public_view": False},
+    )
+    assert decision.allowed is False
+    assert decision.source == "licence_ceiling"
+
+
+def test_override_cannot_widen_an_absent_licence_row():
+    decision = resolve_data_permission(
+        DataAction.PUBLIC_DOWNLOAD, version_overrides={"public_download": True}
+    )
+    assert decision.allowed is False
+    assert decision.source == "licence_ceiling"
+
+
+def test_override_applies_above_an_approving_licence():
+    decision = resolve_data_permission(
+        DataAction.INTERNAL_VIEW,
+        version_overrides={"internal_view": True},
+        licence_defaults={"internal_view": True},
+    )
+    assert decision.allowed is True
+    assert decision.source == "version_override"
+
+
 def test_redistribution_implies_public_download_only():
     decision = resolve_data_permission(
         DataAction.PUBLIC_DOWNLOAD, licence_defaults={"redistribution": True}

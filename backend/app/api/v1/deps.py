@@ -7,6 +7,8 @@ apply the licence gate.
 
 from __future__ import annotations
 
+import secrets
+
 from fastapi import Depends, Request
 from sqlalchemy.orm import Session
 
@@ -16,6 +18,25 @@ from app.modules.iam.policy import Actor
 from app.modules.iam.service import resolve_session
 
 SESSION_COOKIE = "terramap_session"
+CSRF_COOKIE = "terramap_csrf"
+CSRF_HEADER = "X-CSRF-Token"
+
+
+def require_csrf(request: Request) -> None:
+    """Double-submit CSRF check for state-changing requests.
+
+    The token is a random value in a cookie the script can read, so a cross-site
+    form cannot send the matching header. The value carries no authority: it is
+    not the session token.
+    """
+    cookie = request.cookies.get(CSRF_COOKIE)
+    header = request.headers.get(CSRF_HEADER)
+    if not cookie or not header or not secrets.compare_digest(cookie, header):
+        raise AppError(
+            code=ErrorCode.CSRF_FAILED,
+            message="csrf token missing or invalid",
+            status=403,
+        )
 
 
 def get_optional_actor(

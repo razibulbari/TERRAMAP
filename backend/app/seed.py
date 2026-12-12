@@ -19,6 +19,8 @@ from datetime import date
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
+from app.core.errors import ConfigurationError
 from app.db.session import get_session_factory
 from app.modules.catalog.models import Dataset, DatasetVersion
 from app.modules.reference.models import (
@@ -162,6 +164,20 @@ DATASETS = (
     },
 )
 
+# --------------------------------------------------------------------------
+# Synthetic development fixture (Mission 006, option B)
+#
+# This record exists to exercise the curation and publication pipeline. It is
+# labelled SYNTHETIC everywhere it appears, it carries no geometry and it has
+# its own licence code, so no real licence restriction is weakened. It is
+# created only when TERRAMAP_ENVIRONMENT=local.
+# --------------------------------------------------------------------------
+
+FIXTURE_LICENCE_CODE = "SYNTH-DEV-FIXTURE-1.0"
+FIXTURE_LICENCE_NAME = "TERRAMAP synthetic development fixture licence (not a real licence)"
+FIXTURE_PUBLISHER = "TERRAMAP development fixture"
+FIXTURE_SLUG = "syn-01-dev-fixture"
+
 SETTINGS = (
     ("vector_feature_threshold", {"value": 200000}),
     ("cache_max_bytes", {"value": 21474836480}),
@@ -294,10 +310,113 @@ def seed(session: Session) -> dict[str, int]:
     return counts
 
 
+def seed_dev_fixture(session: Session) -> dict[str, int]:
+    """Create the labelled synthetic development fixture. Local environment only."""
+    if get_settings().environment != "local":
+        raise ConfigurationError(
+            "the synthetic fixture is restricted to TERRAMAP_ENVIRONMENT=local"
+        )
+
+    counts = {"license": 0, "publisher": 0, "dataset": 0, "dataset_version": 0}
+
+    licence = session.scalars(
+        select(License).where(License.code == FIXTURE_LICENCE_CODE)
+    ).first()
+    if licence is None:
+        licence = License(
+            code=FIXTURE_LICENCE_CODE,
+            name=FIXTURE_LICENCE_NAME,
+            url=None,
+            attribution_required=False,
+            review_status="unreviewed",
+            notes=(
+                "Synthetic fixture for pipeline verification. Grants nothing until a "
+                "curator approves this record. Not a real licence."
+            ),
+        )
+        session.add(licence)
+        session.flush()
+        for action in PERMISSION_ACTIONS:
+            session.add(
+                LicensePermission(
+                    license_id=licence.id,
+                    action=action,
+                    allowed=False,
+                    condition_text="synthetic fixture; not reviewed",
+                )
+            )
+        counts["license"] += 1
+
+    publisher = session.scalars(
+        select(Publisher).where(Publisher.name == FIXTURE_PUBLISHER)
+    ).first()
+    if publisher is None:
+        publisher = Publisher(name=FIXTURE_PUBLISHER, acronym="SYNTH", url=None)
+        session.add(publisher)
+        session.flush()
+        counts["publisher"] += 1
+
+    dataset = session.scalars(select(Dataset).where(Dataset.slug == FIXTURE_SLUG)).first()
+    if dataset is None:
+        dataset = Dataset(
+            slug=FIXTURE_SLUG,
+            title="SYNTHETIC FIXTURE - curation pipeline test record (no geographic data)",
+            domain="physical",
+            publisher_id=publisher.id,
+            license_id=licence.id,
+            legacy_code="SYN-01",
+            description=(
+                "SYNTHETIC. This record exists only to test the curation, validation "
+                "and publication pipeline in a development environment. It contains no "
+                "geographic data, no geometry, no assets and no measurements. It must "
+                "never be presented as a real dataset or as Khulna District geography."
+            ),
+            status="active",
+        )
+        session.add(dataset)
+        session.flush()
+        counts["dataset"] += 1
+
+        session.add(
+            DatasetVersion(
+                dataset_id=dataset.id,
+                version_label="dev-0001",
+                status="draft",
+                observation_start=date(2026, 12, 1),
+                observation_end=date(2026, 12, 1),
+                observation_precision="day",
+                publication_date=date(2026, 12, 1),
+                publication_precision="day",
+                access_route="view_only",
+                crs_srid=32645,
+                vertical_datum="UNKNOWN",
+                resolution_text="Synthetic 1 m grid description; no raster exists",
+                native_resolution_m=None,
+                is_derived=False,
+            )
+        )
+        counts["dataset_version"] += 1
+
+    session.flush()
+    return counts
+
+
 def main() -> int:
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Load reference seed data")
+    parser.add_argument(
+        "--dev-fixture",
+        action="store_true",
+        help="also create the labelled synthetic fixture (local environment only)",
+    )
+    args = parser.parse_args()
+
     session = get_session_factory()()
     try:
         counts = seed(session)
+        if args.dev_fixture:
+            counts.update(seed_dev_fixture(session))
         session.commit()
     except Exception:
         session.rollback()

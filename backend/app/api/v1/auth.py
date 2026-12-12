@@ -6,10 +6,18 @@ digest, sent only in an HttpOnly cookie, and never logged.
 
 from __future__ import annotations
 
+import secrets
+
 from fastapi import APIRouter, Depends, Request, Response
 from sqlalchemy.orm import Session
 
-from app.api.v1.deps import SESSION_COOKIE, get_actor, get_optional_actor
+from app.api.v1.deps import (
+    CSRF_COOKIE,
+    SESSION_COOKIE,
+    get_actor,
+    get_optional_actor,
+    require_csrf,
+)
 from app.core.config import get_settings
 from app.db.session import get_session
 from app.modules.iam.policy import Actor
@@ -53,6 +61,16 @@ def login(
         samesite="lax",
         path="/",
     )
+    # CSRF token: readable by the script, carries no authority on its own.
+    response.set_cookie(
+        key=CSRF_COOKIE,
+        value=secrets.token_urlsafe(32),
+        max_age=settings.session_ttl_minutes * 60,
+        httponly=False,
+        secure=settings.is_production_like,
+        samesite="lax",
+        path="/",
+    )
     return SessionOut(actor=_actor_out(grant.actor), expires_at=grant.expires_at)
 
 
@@ -62,11 +80,13 @@ def logout(
     response: Response,
     actor: Actor | None = Depends(get_optional_actor),
     session: Session = Depends(get_session),
+    _csrf: None = Depends(require_csrf),
 ) -> Response:
     token = request.cookies.get(SESSION_COOKIE)
     if token:
         revoke_session_token(session, token, actor_id=actor.id if actor else None)
     response.delete_cookie(SESSION_COOKIE, path="/")
+    response.delete_cookie(CSRF_COOKIE, path="/")
     response.status_code = 204
     return response
 

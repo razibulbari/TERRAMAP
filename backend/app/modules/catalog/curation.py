@@ -1,0 +1,615 @@
+"""Curator workflows: licence review, permission decisions, validation, publication.
+
+Rules:
+- Every state change needs the matching API action: `permission:decide` for
+  licence and permission decisions, `version:write` to validate, and
+  `version:publish` to publish.
+- Deny stays the default. Approving a licence records a review; it grants
+  nothing. Permissions are granted one action at a time.
+- A version override may narrow the licence and never widen it.
+- Publication needs an approved licence, a passing validation run and a
+  validated status. Nothing is published implicitly.
+- Every decision is written to the append-only audit log.
+"""
+
+from __future__ import annotations
+
+import uuid
+from datetime import UTC, date, datetime
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.core.errors import AppError, ErrorCode, NotFoundError, ValidationError
+from app.modules.audit.service import record_audit
+from app.modules.catalog.models import (
+    Dataset,
+    DatasetVersion,
+    ValidationReport,
+    VersionPermission,
+)
+from app.modules.catalog.schemas import (
+    CurationDatasetOut,
+    CurationVersionOut,
+    LicenceCurationOut,
+    LicencePermissionRowOut,
+    PublishResultOut,
+    ValidationFindingOut,
+    ValidationResultOut,
+)
+from app.modules.iam.policy import (
+    Actor,
+    ApiAction,
+    DataAction,
+    effective_permissions,
+    licence_default_decision,
+    require,
+)
+from app.modules.reference.models import Crs, License, LicensePermission
+
+PERMISSION_ACTIONS = tuple(action.value for action in DataAction)
+
+_APPROVED = "approved"
+
+
+# --------------------------------------------------------------------------
+# helpers
+# --------------------------------------------------------------------------
+
+
+def _licence(session: Session, code: str) -> License:
+    row = session.scalars(select(License).where(License.code == code)).first()
+    if row is None:
+        raise NotFoundError("licence not found")
+    return row
+
+
+def _dataset(session: Session, slug: str) -> Dataset:
+    row = session.scalars(
+        select(Dataset).where(Dataset.slug == slug, Dataset.deleted_at.is_(None))
+    ).first()
+    if row is None:
+        raise NotFoundError("dataset not found")
+    return row
+
+
+def _version(session: Session, dataset: Dataset, label: str) -> DatasetVersion:
+    row = session.scalars(
+        select(DatasetVersion).where(
+            DatasetVersion.dataset_id == dataset.id, DatasetVersion.version_label == label
+        )
+    ).first()
+    if row is None:
+        raise NotFoundError("version not found")
+    return row
+
+
+def _licence_defaults(session: Session, license_id: uuid.UUID | None) -> dict[str, bool]:
+    if license_id is None:
+        return {}
+    return {
+        row.action: row.allowed
+        for row in session.scalars(
+            select(LicensePermission).where(LicensePermission.license_id == license_id)
+        ).all()
+    }
+
+
+def _version_overrides(session: Session, version_id: uuid.UUID) -> dict[str, bool]:
+    return {
+        row.action: row.allowed
+        for row in session.scalars(
+            select(VersionPermission).where(
+                VersionPermission.dataset_version_id == version_id
+            )
+        ).all()
+    }
+
+
+def _check_action(action: str) -> str:
+    if action not in PERMISSION_ACTIONS:
+        raise ValidationError(
+            "unknown permission action",
+            [
+                {
+                    "field": "action",
+                    "message": f"must be one of {', '.join(PERMISSION_ACTIONS)}",
+                }
+            ],
+        )
+    return action
+
+
+# --------------------------------------------------------------------------
+# licences
+# --------------------------------------------------------------------------
+
+
+def list_licences(session: Session) -> list[LicenceCurationOut]:
+    rows = list(session.scalars(select(License).order_by(License.code)).all())
+    result: list[LicenceCurationOut] = []
+    for licence in rows:
+        permissions = list(
+            session.scalars(
+                select(LicensePermission)
+                .where(LicensePermission.license_id == licence.id)
+                .order_by(LicensePermission.action)
+            ).all()
+        )
+        grant_count = session.scalar(
+            select(func.count())
+            .select_from(Dataset)
+            .where(Dataset.license_id == licence.id, Dataset.deleted_at.is_(None))
+        )
+        result.append(
+            LicenceCurationOut(
+                code=licence.code,
+                name=licence.name,
+                url=licence.url,
+                review_status=licence.review_status,
+                attribution_required=licence.attribution_required,
+                share_alike=licence.share_alike,
+                reviewed_at=licence.reviewed_at,
+                permissions=[
+                    LicencePermissionRowOut(
+                        action=row.action,
+                        allowed=row.allowed,
+                        condition_text=row.condition_text,
+                        decided_at=row.decided_at,
+                    )
+                    for row in permissions
+                ],
+                datasets=grant_count or 0,
+            )
+        )
+    return result
+
+
+def review_licence(
+    session: Session,
+    *,
+    code: str,
+    review_status: str,
+    note: str,
+    actor: Actor,
+    ip: str | None = None,
+) -> LicenceCurationOut:
+    require(actor, ApiAction.PERMISSION_DECIDE)
+    licence = _licence(session, code)
+    before = {"review_status": licence.review_status}
+
+    licence.review_status = review_status
+    if review_status in (_APPROVED, "rejected"):
+        licence.reviewed_by = uuid.UUID(actor.id) if _is_uuid(actor.id) else None
+        licence.reviewed_at = datetime.now(UTC)
+    session.flush()
+
+    record_audit(
+        session,
+        actor_id=actor.id,
+        action="curation.license_reviewed",
+        entity_type="license",
+        entity_id=str(licence.id),
+        before=before,
+        after={"review_status": review_status, "note": note, "code": licence.code},
+        ip=ip,
+    )
+    return next(item for item in list_licences(session) if item.code == code)
+
+
+def decide_licence_permission(
+    session: Session,
+    *,
+    code: str,
+    action: str,
+    allowed: bool,
+    condition_text: str | None,
+    actor: Actor,
+    ip: str | None = None,
+) -> LicenceCurationOut:
+    require(actor, ApiAction.PERMISSION_DECIDE)
+    _check_action(action)
+    licence = _licence(session, code)
+    if licence.review_status != _APPROVED:
+        raise AppError(
+            code=ErrorCode.LICENCE_NOT_APPROVED,
+            message="review and approve the licence before granting permissions",
+            status=409,
+        )
+
+    current = _licence_defaults(session, licence.id)
+    proposed = {**current, action: allowed}
+    _check_coherence(proposed)
+
+    row = session.get(LicensePermission, (licence.id, action))
+    before = None if row is None else {"allowed": row.allowed, "condition_text": row.condition_text}
+    if row is None:
+        row = LicensePermission(license_id=licence.id, action=action, allowed=allowed)
+        session.add(row)
+    row.allowed = allowed
+    row.condition_text = condition_text
+    row.decided_by = uuid.UUID(actor.id) if _is_uuid(actor.id) else None
+    row.decided_at = datetime.now(UTC)
+    session.flush()
+
+    record_audit(
+        session,
+        actor_id=actor.id,
+        action="curation.license_permission_decided",
+        entity_type="license",
+        entity_id=str(licence.id),
+        before=before,
+        after={
+            "action": action,
+            "allowed": allowed,
+            "condition_text": condition_text,
+            "code": licence.code,
+        },
+        ip=ip,
+    )
+    return next(item for item in list_licences(session) if item.code == code)
+
+
+def _check_coherence(permissions: dict[str, bool]) -> None:
+    """Refuse a permission set that contradicts the implication rules."""
+    if permissions.get("public_download") and not permissions.get("public_view"):
+        raise AppError(
+            code=ErrorCode.PERMISSION_INCOHERENT,
+            message="public_download needs public_view",
+            status=409,
+        )
+    if permissions.get("redistribution") and not permissions.get("public_download"):
+        raise AppError(
+            code=ErrorCode.PERMISSION_INCOHERENT,
+            message="redistribution needs public_download",
+            status=409,
+        )
+
+
+# --------------------------------------------------------------------------
+# version overrides
+# --------------------------------------------------------------------------
+
+
+def decide_version_permission(
+    session: Session,
+    *,
+    slug: str,
+    label: str,
+    action: str,
+    allowed: bool,
+    reason: str,
+    actor: Actor,
+    ip: str | None = None,
+) -> dict[str, object]:
+    require(actor, ApiAction.PERMISSION_DECIDE)
+    _check_action(action)
+    dataset = _dataset(session, slug)
+    version = _version(session, dataset, label)
+
+    defaults = _licence_defaults(session, dataset.license_id)
+    if allowed and not licence_default_decision(DataAction(action), defaults).allowed:
+        raise AppError(
+            code=ErrorCode.OVERRIDE_WIDENS_LICENCE,
+            message="a version override cannot grant an action the licence denies",
+            status=409,
+        )
+
+    row = session.get(VersionPermission, (version.id, action))
+    before = None if row is None else {"allowed": row.allowed, "reason": row.reason}
+    if row is None:
+        row = VersionPermission(dataset_version_id=version.id, action=action, allowed=allowed)
+        session.add(row)
+    row.allowed = allowed
+    row.reason = reason
+    row.decided_by = uuid.UUID(actor.id) if _is_uuid(actor.id) else None
+    row.decided_at = datetime.now(UTC)
+    session.flush()
+
+    record_audit(
+        session,
+        actor_id=actor.id,
+        action="curation.version_permission_decided",
+        entity_type="dataset_version",
+        entity_id=str(version.id),
+        before=before,
+        after={
+            "dataset": dataset.slug,
+            "version": version.version_label,
+            "action": action,
+            "allowed": allowed,
+            "reason": reason,
+        },
+        ip=ip,
+    )
+    return {
+        "dataset": dataset.slug,
+        "version": version.version_label,
+        "action": action,
+        "allowed": allowed,
+        "reason": reason,
+    }
+
+
+# --------------------------------------------------------------------------
+# datasets
+# --------------------------------------------------------------------------
+
+
+def list_datasets(session: Session) -> list[CurationDatasetOut]:
+    rows = list(
+        session.scalars(
+            select(Dataset)
+            .where(Dataset.deleted_at.is_(None))
+            .order_by(Dataset.title)
+        ).all()
+    )
+    licence_cache: dict[uuid.UUID, License | None] = {}
+    result: list[CurationDatasetOut] = []
+    for dataset in rows:
+        if dataset.license_id not in licence_cache:
+            licence_cache[dataset.license_id] = (
+                session.get(License, dataset.license_id) if dataset.license_id else None
+            )
+        licence = licence_cache[dataset.license_id]
+        versions = list(
+            session.scalars(
+                select(DatasetVersion)
+                .where(DatasetVersion.dataset_id == dataset.id)
+                .order_by(DatasetVersion.created_at)
+            ).all()
+        )
+        result.append(
+            CurationDatasetOut(
+                slug=dataset.slug,
+                title=dataset.title,
+                domain=dataset.domain,
+                legacy_code=dataset.legacy_code,
+                dataset_status=dataset.status,
+                licence_code=licence.code if licence else None,
+                licence_review_status=licence.review_status if licence else None,
+                versions=[
+                    CurationVersionOut(
+                        label=item.version_label,
+                        status=item.status,
+                        access_route=item.access_route,
+                        crs=f"EPSG:{item.crs_srid}" if item.crs_srid else None,
+                        vertical_datum=item.vertical_datum,
+                        resolution_text=item.resolution_text,
+                        publication_date=item.publication_date,
+                        observation_start=item.observation_start,
+                    )
+                    for item in versions
+                ],
+            )
+        )
+    return result
+
+
+# --------------------------------------------------------------------------
+# validation and publication
+# --------------------------------------------------------------------------
+
+
+def _rule(
+    code: str, severity: str, passed: bool, message: str
+) -> ValidationFindingOut:
+    return ValidationFindingOut(
+        rule_code=code, severity=severity, passed=passed, message=message
+    )
+
+
+def _evaluate(
+    session: Session, version: DatasetVersion, licence: License | None
+) -> list[ValidationFindingOut]:
+    """Run the gates. Rule codes are the fixed set from migration 0006."""
+    findings: list[ValidationFindingOut] = []
+
+    findings.append(
+        _rule(
+            "LICENCE_UNREVIEWED",
+            "blocking",
+            licence is not None and licence.review_status == _APPROVED,
+            (
+                f"licence {licence.code} is {licence.review_status}"
+                if licence
+                else "no licence is linked; the licence gate cannot resolve"
+            ),
+        )
+    )
+    findings.append(
+        _rule(
+            "CRS_MISSING",
+            "blocking",
+            version.crs_srid is not None,
+            (
+                f"crs is EPSG:{version.crs_srid}"
+                if version.crs_srid
+                else "no CRS is recorded for this version"
+            ),
+        )
+    )
+    srid_known = version.crs_srid is None or session.get(Crs, version.crs_srid) is not None
+    findings.append(
+        _rule(
+            "CRS_UNKNOWN_SRID",
+            "blocking",
+            srid_known,
+            (
+                f"EPSG:{version.crs_srid} is registered in the crs table"
+                if srid_known
+                else f"EPSG:{version.crs_srid} is not registered"
+            ),
+        )
+    )
+    findings.append(
+        _rule(
+            "VERT_DATUM_MISSING",
+            "warning",
+            version.vertical_datum != "UNKNOWN",
+            f"vertical datum is {version.vertical_datum}",
+        )
+    )
+    findings.append(
+        _rule(
+            "EXTENT_EMPTY",
+            "warning",
+            version.spatial_extent is not None,
+            "a spatial extent is recorded" if version.spatial_extent is not None else "no spatial extent is recorded",
+        )
+    )
+    return findings
+
+
+def validate_version(
+    session: Session,
+    *,
+    slug: str,
+    label: str,
+    actor: Actor,
+    ip: str | None = None,
+) -> ValidationResultOut:
+    require(actor, ApiAction.VERSION_WRITE)
+    dataset = _dataset(session, slug)
+    version = _version(session, dataset, label)
+    if version.status == "published":
+        raise AppError(
+            code=ErrorCode.VALIDATION_BLOCKED,
+            message="a published version is immutable; create a new version instead",
+            status=409,
+        )
+
+    licence = session.get(License, dataset.license_id) if dataset.license_id else None
+    findings = _evaluate(session, version, licence)
+    blocking = [item for item in findings if item.severity == "blocking" and not item.passed]
+    run_id = uuid.uuid4()
+
+    for finding in findings:
+        session.add(
+            ValidationReport(
+                dataset_version_id=version.id,
+                rule_code=finding.rule_code,
+                severity=finding.severity,
+                passed=finding.passed,
+                message=finding.message,
+                run_id=run_id,
+            )
+        )
+
+    passed = not blocking
+    previous = version.status
+    if passed:
+        version.status = "validated"
+    session.flush()
+
+    record_audit(
+        session,
+        actor_id=actor.id,
+        action="curation.version_validated",
+        entity_type="dataset_version",
+        entity_id=str(version.id),
+        before={"status": previous},
+        after={
+            "status": version.status,
+            "passed": passed,
+            "run_id": str(run_id),
+            "blocking_failures": len(blocking),
+        },
+        ip=ip,
+    )
+    return ValidationResultOut(
+        dataset=dataset.slug,
+        version=version.version_label,
+        status=version.status,
+        passed=passed,
+        blocking_failures=len(blocking),
+        findings=findings,
+    )
+
+
+def publish_version(
+    session: Session,
+    *,
+    slug: str,
+    label: str,
+    actor: Actor,
+    ip: str | None = None,
+) -> PublishResultOut:
+    require(actor, ApiAction.VERSION_PUBLISH)
+    dataset = _dataset(session, slug)
+    version = _version(session, dataset, label)
+
+    licence = session.get(License, dataset.license_id) if dataset.license_id else None
+    if licence is None or licence.review_status != _APPROVED:
+        raise AppError(
+            code=ErrorCode.LICENCE_UNREVIEWED,
+            message="the dataset licence is not approved; publication is refused",
+            status=409,
+        )
+    if version.status != "validated":
+        raise AppError(
+            code=ErrorCode.VERSION_NOT_VALIDATED,
+            message=f"version status is '{version.status}'; validate it first",
+            status=409,
+        )
+
+    failing = session.scalar(
+        select(func.count())
+        .select_from(ValidationReport)
+        .where(
+            ValidationReport.dataset_version_id == version.id,
+            ValidationReport.passed.is_(False),
+            ValidationReport.severity == "blocking",
+        )
+    )
+    if failing:
+        raise AppError(
+            code=ErrorCode.VALIDATION_BLOCKED,
+            message="a blocking validation finding exists for this version",
+            status=409,
+        )
+
+    previous = version.status
+    version.status = "published"
+    session.flush()
+
+    resolved = effective_permissions(
+        version_overrides=_version_overrides(session, version.id),
+        licence_defaults=_licence_defaults(session, dataset.license_id),
+    )
+    visible_to = {action: decision.allowed for action, decision in resolved.items()}
+
+    record_audit(
+        session,
+        actor_id=actor.id,
+        action="curation.version_published",
+        entity_type="dataset_version",
+        entity_id=str(version.id),
+        before={"status": previous},
+        after={
+            "status": version.status,
+            "dataset": dataset.slug,
+            "version": version.version_label,
+            "visible_to": visible_to,
+        },
+        ip=ip,
+    )
+    return PublishResultOut(
+        dataset=dataset.slug,
+        version=version.version_label,
+        status=version.status,
+        publication_date=version.publication_date,
+        visible_to=visible_to,
+        note=(
+            "Published. Visibility follows the licence and any version override; "
+            "an action that is still denied keeps the record hidden for that action."
+        ),
+    )
+
+
+def _is_uuid(value: str) -> bool:
+    try:
+        uuid.UUID(value)
+    except (ValueError, AttributeError):
+        return False
+    return True
