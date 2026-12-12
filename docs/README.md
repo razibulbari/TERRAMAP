@@ -15,6 +15,7 @@
 | `phase-0-migration-plan.md` | 12 migrations, seeds, roles, exit criteria |
 | `verification-tasks.md` | Open operational and legal checks, with gates |
 | `gis-architecture.md` | Dataset, version, layer and source contracts; map layer API (Mission 007) |
+| `source-qualification.md` | Candidate boundary sources, licence evidence and the ingestion specification (Mission 008) |
 | `licence-review.md` | How a licence is reviewed and decided |
 | `adr/` | ADR-001 to ADR-009 |
 

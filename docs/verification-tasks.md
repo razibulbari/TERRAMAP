@@ -1,6 +1,6 @@
 # TERRAMAP — Verification task register
 
-Updated after Mission 006 (2026-12-12). Statuses reflect evidence, not
+Updated after Mission 008 (2026-12-12). Statuses reflect evidence, not
 implementation intent.
 
 Legend: **Closed** = evidence recorded. **Open** = no evidence yet.
@@ -10,10 +10,10 @@ Legend: **Closed** = evidence recorded. **Open** = no evidence yet.
 
 | ID | Task | Status | Evidence |
 |---|---|---|---|
-| V-01 | Populate licence permissions for the nine seeded licences | **Partial** | The curation workflow exists and is tested, but no real licence was approved. All nine real licences keep `allowed = false`. Only the synthetic fixture licence has a decision: `internal_view` allowed, four actions denied. See `docs/licence-review.md` |
+| V-01 | Populate licence permissions for the nine seeded licences | **Partial** | The curation workflow exists and is tested, but no real licence was approved. All nine real licences keep `allowed = false`. Only the synthetic fixture licence has a decision: `internal_view` allowed, four actions denied. Mission 008 adds the first real licence evidence: six quoted SoB purchase terms, the HDX `license_id`/`license_title`/`license_url` for COD-AB, geoBoundaries `boundaryLicense`, the GADM non-commercial clause and the World Bank CC BY 4.0 statement, with a proposed matrix. No decision was recorded. See `docs/licence-review.md` and `docs/source-qualification.md` |
 | V-02 | PROJ grid inventory and vertical transform verification | **Open** | No grid registered; all vertical conversion refused |
 | V-03 | ADM-01 curator review | **Open** | Dataset seeded as draft; still quarantined |
-| V-04 | Resolve HDX `isopen: false` against CC BY 3.0 IGO | **Open** | Flag recorded in dataset description only |
+| V-04 | Resolve HDX `isopen: false` against CC BY 3.0 IGO | **Open** | The HDX API (`package_show`) returns `license_id = cc-by-igo`, `license_url` = CC BY 3.0 IGO legal code and `isopen = false`, while the page shows "Visibility: Public". `isopen` is not defined in the HDX metadata reference, so the flag is still unexplained. The licence field and its URL are the legal statement |
 | V-05 | Resolve HWSD licence conflict | **Open** | Licence seeded as `HWSD-UNRESOLVED` |
 | V-06 | Written terms from request-only providers | **Open** | Not contacted |
 | V-07 | Legal review of internal-analysis boundary | **Open** | Not requested |
@@ -25,7 +25,7 @@ Legend: **Closed** = evidence recorded. **Open** = no evidence yet.
 |---|---|---|---|
 | V-09 | Storage adapter parity (filesystem, MinIO, S3) | **Open** | Only the filesystem adapter exists; the others raise a configuration error |
 | V-10 | Benchmark the 200 000 feature threshold | **Open** | No vector data loaded |
-| V-11 | Prove PMTiles eligibility on a real layer | **Open** | No tile build exists |
+| V-11 | Prove PMTiles eligibility on a real layer | **Partial** | No tile build exists. Mission 008 assesses eligibility from published metadata: 64 districts, 16 621 vertices on average (maximum 33 145), about 1.06 million vertices nationally. That is inside the review threshold for a published, immutable vector layer, but no archive was built and no file was read |
 | V-12 | Pin the STAC projection extension and validate | **Open** | No STAC generation |
 | V-13 | Evaluate the STAC raster extension | **Open** | Not started |
 | V-14 | Delta-terrain caution flag behaviour | **Partial** | Field returned by the API and asserted `false` in tests; no real raster with an unknown datum |
@@ -90,6 +90,18 @@ Legend: **Closed** = evidence recorded. **Open** = no evidence yet.
 | Union-level geometry | Blocked by V-08 |
 | Any elevation product mixing vertical datums | Blocked by V-02 |
 
+## G. Source qualification (Mission 008)
+
+| ID | Task | Status | Evidence |
+|---|---|---|---|
+| V-50 | Candidate source inventory with provider identification | **Closed 2026-12-12** | Eight candidates assessed in `docs/source-qualification.md`. Each is identified as a dataset, a product or a portal, with URLs. SoB and NSDI are described as a product and a portal, not as downloads |
+| V-51 | Licence evidence quoted from the provider | **Closed 2026-12-12** | Six SoB purchase terms quoted; HDX licence fields read from `package_show`; geoBoundaries `boundaryLicense` and `licenseSource` read from the API; GADM, World Bank, OSM and GAUL terms quoted. Nothing approved |
+| V-52 | Khulna District and upazila presence in the candidate file | **Open** | No file was downloaded, so no feature was checked. District counts (64) support national coverage only. This is acceptance test 5 of the ingestion specification |
+| V-53 | CRS and geometry verified against the file | **Open** | No candidate states its CRS in machine-readable metadata. SoB states BUTM 2010 / WGS84 / Transverse Mercator, which has no verified PROJ pipeline and no `crs` row |
+| V-54 | Written terms from SoB or BBS | **Open** | Not requested. The purchase terms forbid reproduction, alteration and display, so a separate written agreement is the only authoritative route |
+| V-55 | World Bank boundary lineage | **Open** | The catalogue page states CC BY 4.0 and Admin 0–2 but no lineage. A secondary catalogue says SALB, then HDX, then national providers. Not verified |
+| V-56 | Ingestion specification approved before download | **Open** | A ten-step specification is proposed in `docs/source-qualification.md`; it is not approved and nothing was executed |
+
 ## Closed by Mission 004
 
 V-15, V-17, V-18, V-20, V-22. Five tasks, each with a named test or a recorded
@@ -111,3 +123,9 @@ session was run.
 V-41 to V-49. The map workspace is functional and honest: it draws only a
 published, permitted, EPSG:4326 layer, and it draws no basemap. V-11 (PMTiles
 eligibility on a real layer) and V-13 (STAC raster extension) stay open.
+
+## Mission 008 note
+
+No new licences, no data and no schema. V-01 and V-11 move to stronger partial
+states with cited evidence; V-04 is documented but unresolved. V-50 and V-51 are
+closed. V-52 to V-56 are open and block any download.
