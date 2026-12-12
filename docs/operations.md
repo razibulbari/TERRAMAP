@@ -80,3 +80,43 @@ pgsql/bin/pg_ctl -D data stop
 
 Trust authentication is acceptable only because the server listens on
 loopback and holds no production data.
+
+## 7. Running the application (Mission 005)
+
+Two processes, both bound to loopback:
+
+```bash
+# API on 127.0.0.1:8000
+cd backend
+TERRAMAP_DATABASE_URL="postgresql+psycopg://terramap@127.0.0.1:55432/terramap" \
+  ../.venv/Scripts/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+
+# Web client on 127.0.0.1:5173 (Vite proxies /api/v1 to the API)
+cd frontend
+npm install
+npm run dev
+```
+
+Frontend checks: `npm run typecheck`, `npm run test`, `npm run build`.
+
+### Local accounts
+
+The API's bootstrap flag is `false`, so accounts are created with the
+development utility. It refuses to run unless the environment is `local`.
+
+```bash
+cd backend
+export TERRAMAP_DATABASE_URL="postgresql+psycopg://terramap@127.0.0.1:55432/terramap"
+../.venv/Scripts/python scripts/dev_user.py \
+  --email analyst@terramap.local --roles viewer,curator
+```
+
+The password is read from the terminal, or from stdin with `--password-stdin`
+for scripted local setup. No password is echoed or logged.
+
+### Session behaviour
+
+The session is an opaque random token in an `HttpOnly`, `SameSite=Lax` cookie
+named `terramap_session`, valid for 720 minutes by default. `Secure` is added
+outside the local environment. Signing out revokes the token on the server, so
+replaying the cookie returns 401.

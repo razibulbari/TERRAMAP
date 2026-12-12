@@ -1,6 +1,6 @@
 # TERRAMAP — Verification task register
 
-Updated after Mission 004 (2026-12-12). Statuses reflect evidence, not
+Updated after Mission 005 (2026-12-12). Statuses reflect evidence, not
 implementation intent.
 
 Legend: **Closed** = evidence recorded. **Open** = no evidence yet.
@@ -43,7 +43,23 @@ Legend: **Closed** = evidence recorded. **Open** = no evidence yet.
 | V-21 | SSRF protection for URL ingestion | **Open, not applicable yet** | No URL ingestion endpoint exists; nothing to test |
 | V-22 | No filesystem paths or keys in API responses | **Closed 2026-12-12** | Integration test scans 5 response bodies for `storage_key`, `bronze/`, drive paths and temp folders |
 
-## D. Deferred by ruling
+## D. Application interface and sessions (Mission 005)
+
+| ID | Task | Status | Evidence |
+|---|---|---|---|
+| V-23 | Login, logout and session endpoint contract | **Closed 2026-12-12** | `test_auth_api.py`: 11 tests — login returns the actor, `/auth/me` returns 200 after login and 401 after logout or expiry, logout returns 204 and is idempotent |
+| V-24 | Logout revokes the session on the server | **Closed 2026-12-12** | Integration test re-uses the pre-logout cookie and gets 401; repeated in a live browser, where the old cookie returned 401 from `/auth/me` after signing out |
+| V-25 | Session token never reaches the response body | **Closed 2026-12-12** | Test asserts no token, digest or `password` field in any auth response; the token is only in the `HttpOnly` cookie |
+| V-26 | Cookie hardening | **Closed 2026-12-12** | Test asserts `HttpOnly`, `SameSite=Lax`, `Path=/`, and that `Secure` is absent because the environment is local; `document.cookie` is empty in the browser |
+| V-27 | Failed login does not reveal whether an account exists | **Closed 2026-12-12** | Unknown email and wrong password return the same 401 status and the same `detail` text, and neither sets a cookie. Response time was not measured |
+| V-28 | Restricted dataset metadata never reaches the UI | **Partial** | Catalogue SQL filters by effective permission (Mission 004) and the UI renders only response rows, so nothing hidden can be drawn. Not exercised against an existing hidden dataset, because all nine licences are deny-all |
+| V-29 | No fabricated values in the dashboard | **Closed 2026-12-12** | Overview reads `/health/ready`, `/version`, dataset and region counts; missing fields render as `Unavailable`. Asserted in `App.test.tsx`; screenshots 01 and 06 |
+| V-30 | Honest empty and error states | **Closed 2026-12-12** | Empty catalogue explained in the UI and table; a failed regions request rendered the error state and a retry control (screenshot 08). Covered by `App.test.tsx` |
+| V-31 | Responsive desktop and tablet layout | **Partial** | Checked at 1440, 820 and 480 CSS px: no horizontal overflow at any width, the sidebar becomes a top bar below the desktop breakpoint, tables scroll inside their own container. Screenshot 07. No cross-browser testing |
+| V-32 | Accessibility baseline | **Partial** | Automated DOM checks pass: one `h1`, `header`/`nav`/`main`/`complementary` landmarks, skip link, every control labelled, table caption and `scope` on all headers, `role="status"` on loading text. No screen-reader session and no axe scan |
+| V-33 | Frontend test suite | **Closed 2026-12-12** | 7 UI tests (`App.test.tsx`) pass: auth gate, sign-in, unavailable-vs-zero, empty catalogue, error/empty states, theme toggle. `tsc --noEmit` and `vite build` pass |
+
+## E. Deferred by ruling
 
 | Item | Status |
 |---|---|
@@ -57,3 +73,9 @@ Legend: **Closed** = evidence recorded. **Open** = no evidence yet.
 
 V-15, V-17, V-18, V-20, V-22. Five tasks, each with a named test or a recorded
 drill.
+
+## Closed by Mission 005
+
+V-23 to V-27, V-29, V-30, V-33. Eight tasks, each with a named test, a live
+check, or a screenshot. V-28, V-31 and V-32 remain partial and are carried into
+Mission 006.
