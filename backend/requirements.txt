@@ -1,0 +1,9 @@
+fastapi==0.168.0
+uvicorn[standard]==0.42.0
+SQLAlchemy==2.1.10
+alembic==1.20.1
+psycopg[binary]==3.2.12
+pydantic==2.13.0
+pydantic-settings==2.12.0
+GeoAlchemy2==0.18.1
+argon2-cffi==25.1.0

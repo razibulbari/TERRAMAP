@@ -1,0 +1,26 @@
+# Docker Compose for local development only.
+# Provides PostgreSQL 16 with PostGIS 3.4.
+# This file is documentation-grade: the Mission 003 machine had no Docker,
+# so the stack was validated with offline SQL generation instead.
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: terramap-db
+    environment:
+      POSTGRES_USER: terramap
+      POSTGRES_PASSWORD: terramap
+      POSTGRES_DB: terramap
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - terramap-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U terramap -d terramap"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  terramap-db-data:
