@@ -1,0 +1,607 @@
+openapi: 3.1.0
+info:
+  title: TERRAMAP API
+  version: 0.1.0-draft
+  description: >
+    Skeleton contract for Phase 0. Paths and schemas are stable in shape,
+    but response examples and most parameters are added during implementation.
+    The generated document becomes authoritative when the backend exists.
+servers:
+  - url: /api/v1
+security:
+  - sessionCookie: []
+  - apiKey: []
+tags:
+  - name: health
+  - name: regions
+  - name: catalog
+  - name: layers
+  - name: provenance
+  - name: jobs
+  - name: analysis
+  - name: admin
+paths:
+  /health:
+    get:
+      tags: [health]
+      security: []
+      summary: Liveness probe
+      responses:
+        "200":
+          description: Service is alive
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    enum: [ok]
+  /ready:
+    get:
+      tags: [health]
+      security: []
+      summary: Readiness probe including storage range self-test
+      responses:
+        "200":
+          description: Ready
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Readiness"
+        "503":
+          description: Not ready
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /regions:
+    get:
+      tags: [regions]
+      security: []
+      summary: List regions
+      parameters:
+        - name: level
+          in: query
+          schema:
+            $ref: "#/components/schemas/RegionLevel"
+        - name: parent_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: cursor
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+      responses:
+        "200":
+          description: Region page
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Region"
+                  next_cursor:
+                    type: [string, "null"]
+                  total_estimate:
+                    type: [integer, "null"]
+  /regions/{regionId}:
+    get:
+      tags: [regions]
+      security: []
+      summary: Region detail
+      parameters:
+        - $ref: "#/components/parameters/RegionId"
+      responses:
+        "200":
+          description: Region
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Region"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /datasets:
+    get:
+      tags: [catalog]
+      security: []
+      summary: List datasets
+      parameters:
+        - name: domain
+          in: query
+          schema:
+            $ref: "#/components/schemas/Domain"
+        - name: region_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: legacy_code
+          in: query
+          description: Mission 001 identifier, for example HYD-01
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, deprecated]
+        - name: cursor
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+      responses:
+        "200":
+          description: Dataset page
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/DatasetSummary"
+                  next_cursor:
+                    type: [string, "null"]
+                  total_estimate:
+                    type: [integer, "null"]
+  /datasets/{slug}/versions/{label}:
+    get:
+      tags: [catalog]
+      security: []
+      summary: Dataset version detail
+      parameters:
+        - $ref: "#/components/parameters/Slug"
+        - $ref: "#/components/parameters/VersionLabel"
+      responses:
+        "200":
+          description: Version
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DatasetVersion"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /datasets/{slug}/versions/{label}/permissions:
+    get:
+      tags: [catalog]
+      summary: Effective permissions for a version
+      parameters:
+        - $ref: "#/components/parameters/Slug"
+        - $ref: "#/components/parameters/VersionLabel"
+      responses:
+        "200":
+          description: Permissions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PermissionSet"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /datasets/{slug}/versions/{label}/stac:
+    get:
+      tags: [provenance]
+      security: []
+      summary: STAC Item for a version
+      parameters:
+        - $ref: "#/components/parameters/Slug"
+        - $ref: "#/components/parameters/VersionLabel"
+      responses:
+        "200":
+          description: STAC Item
+          content:
+            application/geo+json:
+              schema:
+                type: object
+        "409":
+          description: STAC cannot be generated, for example when CRS is unknown
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /layers/{slug}/tiles.json:
+    get:
+      tags: [layers]
+      security: []
+      summary: TileJSON for a layer
+      parameters:
+        - $ref: "#/components/parameters/Slug"
+      responses:
+        "200":
+          description: TileJSON
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [tilejson, tiles]
+                properties:
+                  tilejson:
+                    type: string
+                  tiles:
+                    type: array
+                    items:
+                      type: string
+                  minzoom:
+                    type: integer
+                  maxzoom:
+                    type: integer
+                  bounds:
+                    type: array
+                    items:
+                      type: number
+                  attribution:
+                    type: string
+                  cache_policy:
+                    type: string
+                    enum: [public_immutable, private_no_store]
+  /layers/{slug}/tiles/{z}/{x}/{y}.{fmt}:
+    get:
+      tags: [layers]
+      security: []
+      summary: Map tile
+      parameters:
+        - $ref: "#/components/parameters/Slug"
+        - $ref: "#/components/parameters/Z"
+        - $ref: "#/components/parameters/X"
+        - $ref: "#/components/parameters/Y"
+        - name: fmt
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [png, webp, mvt]
+      responses:
+        "200":
+          description: Tile bytes
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            X-Terramap-Version:
+              schema:
+                type: string
+                format: uuid
+          content:
+            image/png: {}
+            image/webp: {}
+            application/vnd.mapbox-vector-tile: {}
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /jobs:
+    post:
+      tags: [jobs]
+      summary: Queue a job
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JobRequest"
+      responses:
+        "202":
+          description: Job accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /analysis/area-length:
+    post:
+      tags: [analysis]
+      summary: Area and length in a named CRS
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [geojson, crs]
+              properties:
+                geojson:
+                  type: object
+                crs:
+                  type: string
+                  description: Target CRS, for example EPSG:32645
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysisResult"
+        "422":
+          description: CRS or datum not usable
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: terramap_session
+    apiKey:
+      type: http
+      scheme: bearer
+  parameters:
+    RegionId:
+      name: regionId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    Slug:
+      name: slug
+      in: path
+      required: true
+      schema:
+        type: string
+    VersionLabel:
+      name: label
+      in: path
+      required: true
+      schema:
+        type: string
+    Z:
+      name: z
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 0
+        maximum: 24
+    X:
+      name: x
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 0
+    Y:
+      name: y
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 0
+  responses:
+    NotFound:
+      description: Not found
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Forbidden:
+      description: Access denied
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+  schemas:
+    Problem:
+      type: object
+      required: [type, title, status, code]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+    Readiness:
+      type: object
+      required: [db, storage, cache]
+      properties:
+        db:
+          type: boolean
+        storage:
+          type: boolean
+        cache:
+          type: boolean
+        storage_range_test:
+          type: boolean
+    RegionLevel:
+      type: string
+      enum: [country, division, district, upazila, city_thana, union, ward]
+    Domain:
+      type: string
+      enum: [admin, physical, hydrology, environmental, human]
+    Region:
+      type: object
+      required: [id, name, level]
+      properties:
+        id:
+          type: string
+          format: uuid
+        parent_id:
+          type: [string, "null"]
+          format: uuid
+        level:
+          $ref: "#/components/schemas/RegionLevel"
+        code:
+          type: [string, "null"]
+        name:
+          type: string
+        name_local:
+          type: [string, "null"]
+        boundary_status:
+          type: string
+          enum: [none, draft, verified]
+        analysis_srid:
+          type: [integer, "null"]
+        bbox:
+          type: [array, "null"]
+          items:
+            type: number
+    DatasetSummary:
+      type: object
+      required: [slug, title, domain]
+      properties:
+        slug:
+          type: string
+        title:
+          type: string
+        domain:
+          $ref: "#/components/schemas/Domain"
+        legacy_code:
+          type: [string, "null"]
+        publisher:
+          type: string
+        license_code:
+          type: string
+        current_version:
+          type: [string, "null"]
+        access_route:
+          type: string
+          enum: [open, registration, request, paid, view_only]
+    DatasetVersion:
+      type: object
+      required: [label, status]
+      properties:
+        label:
+          type: string
+        status:
+          type: string
+          enum: [draft, validating, validated, published, deprecated, rejected]
+        observation_start:
+          type: [string, "null"]
+          format: date
+        observation_end:
+          type: [string, "null"]
+          format: date
+        observation_precision:
+          type: string
+          enum: [day, month, year, unknown]
+        publication_date:
+          type: [string, "null"]
+          format: date
+        publication_precision:
+          type: string
+          enum: [day, month, year, unknown]
+        crs:
+          type: [string, "null"]
+          description: EPSG code, for example EPSG:4326
+        vertical_datum:
+          type: string
+          enum: [EGM96, EGM2008, MSL, BTM, PWD_GAUGE, ELLIPSOIDAL, UNKNOWN]
+        resolution_text:
+          type: [string, "null"]
+        delta_terrain_caution:
+          type: boolean
+        quality_summary:
+          type: [object, "null"]
+    PermissionSet:
+      type: object
+      required: [internal_view, internal_analysis, public_view, public_download, redistribution]
+      properties:
+        internal_view:
+          $ref: "#/components/schemas/PermissionDecision"
+        internal_analysis:
+          $ref: "#/components/schemas/PermissionDecision"
+        public_view:
+          $ref: "#/components/schemas/PermissionDecision"
+        public_download:
+          $ref: "#/components/schemas/PermissionDecision"
+        redistribution:
+          $ref: "#/components/schemas/PermissionDecision"
+    PermissionDecision:
+      type: object
+      required: [allowed, source]
+      properties:
+        allowed:
+          type: boolean
+        source:
+          type: string
+          enum: [licence_default, version_override]
+        condition:
+          type: [string, "null"]
+    JobRequest:
+      type: object
+      required: [type, target_type, target_id]
+      properties:
+        type:
+          type: string
+          enum: [register, fetch, validate, transform, tile, publish, analysis, export]
+        target_type:
+          type: string
+        target_id:
+          type: string
+          format: uuid
+        params:
+          type: object
+    Job:
+      type: object
+      required: [id, status]
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [queued, running, succeeded, failed, cancelled]
+        links:
+          type: object
+    AnalysisResult:
+      type: object
+      required: [crs_used, vertical_datum_used, method, delta_terrain_caution, result]
+      properties:
+        crs_used:
+          type: string
+        vertical_datum_used:
+          type: string
+        method:
+          type: string
+        delta_terrain_caution:
+          type: boolean
+        result:
+          type: object
