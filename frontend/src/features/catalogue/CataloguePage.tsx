@@ -232,6 +232,19 @@ function DatasetDetailPanel({ slug, onClose }: { slug: string; onClose: () => vo
             <dd>{text(detail.publisher?.name)}</dd>
             <dt>Domain</dt>
             <dd>{domainLabel(detail.domain)}</dd>
+            <dt>Publication</dt>
+            <dd>
+              {detail.versions.length === 0 ? (
+                "No published version"
+              ) : (
+                <>
+                  {detail.versions.length} published version
+                  {detail.versions.length === 1 ? "" : "s"}{" "}
+                  <Badge tone="ok">published</Badge>
+                </>
+              )}{" "}
+              <span className="muted">Draft versions are never listed to readers.</span>
+            </dd>
             <dt>Access route</dt>
             <dd>{accessLabel(detail.access_route)}</dd>
             <dt>Licence</dt>

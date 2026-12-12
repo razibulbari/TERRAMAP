@@ -3,26 +3,39 @@ import { useEffect, useState } from "react";
 import { AdminPage } from "../features/admin/AdminPage";
 import { LoginPage } from "../features/auth/LoginPage";
 import { CataloguePage } from "../features/catalogue/CataloguePage";
+import { CurationPage } from "../features/curation/CurationPage";
 import { OverviewPage } from "../features/overview/OverviewPage";
 import { PlaceholderPage } from "../features/placeholder/PlaceholderPage";
 import { RegionsPage } from "../features/regions/RegionsPage";
 import { AuthProvider, useAuth } from "./AuthProvider";
 import { useTheme } from "./theme";
 
-type SectionId = "overview" | "map" | "catalogue" | "regions" | "analysis" | "admin";
+type SectionId =
+  | "overview"
+  | "map"
+  | "catalogue"
+  | "regions"
+  | "curation"
+  | "analysis"
+  | "admin";
 
-const SECTIONS: { id: SectionId; label: string; group: string }[] = [
+const SECTIONS: { id: SectionId; label: string; group: string; curatorOnly?: boolean }[] = [
   { id: "overview", label: "Overview", group: "Platform" },
   { id: "map", label: "Map Explorer", group: "Platform" },
   { id: "catalogue", label: "Data Catalogue", group: "Data" },
   { id: "regions", label: "Regions", group: "Data" },
+  { id: "curation", label: "Curation", group: "Work", curatorOnly: true },
   { id: "analysis", label: "Analysis Studio", group: "Work" },
   { id: "admin", label: "Administration", group: "Work" },
 ];
 
-function currentSection(): SectionId {
+function isCurator(roles: string[]): boolean {
+  return roles.includes("curator") || roles.includes("admin");
+}
+
+function currentSection(allowed: { id: SectionId }[]): SectionId {
   const hash = window.location.hash.replace("#", "");
-  const found = SECTIONS.find((section) => section.id === hash);
+  const found = allowed.find((section) => section.id === hash);
   return found ? found.id : "overview";
 }
 
@@ -37,13 +50,19 @@ export function App() {
 function Shell() {
   const { state, logout } = useAuth();
   const { theme, toggle } = useTheme();
-  const [section, setSection] = useState<SectionId>(currentSection);
+  const [section, setSection] = useState<SectionId>("overview");
+
+  const roles = state.status === "authenticated" ? state.actor.roles : [];
+  const visibleSections = SECTIONS.filter(
+    (item) => !item.curatorOnly || isCurator(roles),
+  );
 
   useEffect(() => {
-    const onHashChange = () => setSection(currentSection());
-    window.addEventListener("hashchange", onHashChange);
-    return () => window.removeEventListener("hashchange", onHashChange);
-  }, []);
+    const sync = () => setSection(currentSection(visibleSections));
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, [state.status, roles.join(",")]);
 
   if (state.status === "loading") {
     return (
@@ -75,17 +94,19 @@ function Shell() {
             <div key={group} className="nav-group">
               <p className="nav-group__label">{group}</p>
               <ul>
-                {SECTIONS.filter((item) => item.group === group).map((item) => (
-                  <li key={item.id}>
-                    <a
-                      href={`#${item.id}`}
-                      aria-current={section === item.id ? "page" : undefined}
-                      className={section === item.id ? "is-active" : undefined}
-                    >
-                      {item.label}
-                    </a>
-                  </li>
-                ))}
+                {visibleSections
+                  .filter((item) => item.group === group)
+                  .map((item) => (
+                    <li key={item.id}>
+                      <a
+                        href={`#${item.id}`}
+                        aria-current={section === item.id ? "page" : undefined}
+                        className={section === item.id ? "is-active" : undefined}
+                      >
+                        {item.label}
+                      </a>
+                    </li>
+                  ))}
               </ul>
             </div>
           ))}
@@ -98,7 +119,9 @@ function Shell() {
 
       <div className="main-column">
         <header className="topbar">
-          <p className="topbar__title">{SECTIONS.find((item) => item.id === section)?.label}</p>
+          <p className="topbar__title">
+            {visibleSections.find((item) => item.id === section)?.label}
+          </p>
           <div className="topbar__actions">
             <button
               className="button button--ghost"
@@ -117,6 +140,7 @@ function Shell() {
           {section === "overview" ? <OverviewPage /> : null}
           {section === "catalogue" ? <CataloguePage /> : null}
           {section === "regions" ? <RegionsPage /> : null}
+          {section === "curation" ? <CurationPage /> : null}
           {section === "admin" ? <AdminPage /> : null}
           {section === "map" ? (
             <PlaceholderPage

@@ -234,6 +234,96 @@ describe("catalogue", () => {
   });
 });
 
+describe("curation", () => {
+  const LICENCE = {
+    code: "SYNTH-DEV-FIXTURE-1.0",
+    name: "Synthetic fixture licence",
+    url: null,
+    review_status: "unreviewed",
+    attribution_required: false,
+    share_alike: false,
+    reviewed_at: null,
+    datasets: 1,
+    permissions: [
+      { action: "internal_view", allowed: false, condition_text: null, decided_at: null },
+      { action: "public_view", allowed: false, condition_text: null, decided_at: null },
+    ],
+  };
+
+  function curationMock() {
+    const calls: { url: string; init?: RequestInit }[] = [];
+    mockApi((url, init) => {
+      if (url.endsWith("/auth/me")) return json({ ...ACTOR, roles: ["curator"] });
+      if (url.endsWith("/curation/licences")) return json([LICENCE]);
+      if (url.endsWith("/curation/datasets")) {
+        return json([
+          {
+            slug: "syn-01-dev-fixture",
+            title: "SYNTHETIC FIXTURE - curation pipeline test record",
+            domain: "physical",
+            legacy_code: "SYN-01",
+            dataset_status: "active",
+            licence_code: LICENCE.code,
+            licence_review_status: "unreviewed",
+            versions: [
+              {
+                label: "dev-0001",
+                status: "draft",
+                access_route: "view_only",
+                crs: "EPSG:32645",
+                vertical_datum: "UNKNOWN",
+                resolution_text: null,
+                publication_date: null,
+                observation_start: null,
+              },
+            ],
+          },
+        ]);
+      }
+      calls.push({ url, init });
+      return undefined;
+    });
+    return calls;
+  }
+
+  it("is offered to a curator and not to a viewer", async () => {
+    window.location.hash = "#curation";
+    mockApi((url) => {
+      if (url.endsWith("/auth/me")) return json({ ...ACTOR, roles: ["viewer"] });
+      if (url.includes("/datasets")) return json({ items: [], next_cursor: null, total_estimate: 0 });
+      if (url.includes("/regions")) return json({ items: [], next_cursor: null, total_estimate: 0 });
+      return undefined;
+    });
+
+    render(<App />);
+    await screen.findByRole("heading", { name: "Overview" });
+    expect(screen.queryByRole("link", { name: "Curation" })).not.toBeInTheDocument();
+  });
+
+  it("lists licences and blocks a decision until a note is written", async () => {
+    window.location.hash = "#curation";
+    const calls = curationMock();
+
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: "Curation" })).toBeInTheDocument();
+    expect((await screen.findAllByText("SYNTH-DEV-FIXTURE-1.0")).length).toBeGreaterThan(0);
+
+    const approve = screen.getByRole("button", { name: "Approve" });
+    expect(approve).toBeDisabled();
+
+    fireEvent.change(screen.getByRole("textbox", { name: /^Note/i }), {
+      target: { value: "Fixture licence reviewed; internal use only." },
+    });
+    expect(screen.getByRole("button", { name: "Approve" })).toBeEnabled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Approve" }));
+    await waitFor(() =>
+      expect(calls.some((call) => call.url.includes("/curation/licences/"))).toBe(true),
+    );
+    expect(calls.at(-1)?.init?.method).toBe("POST");
+  });
+});
+
 describe("theme", () => {
   it("toggles the document theme", async () => {
     mockApi((url) => {

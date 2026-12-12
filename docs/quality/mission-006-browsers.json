@@ -1,0 +1,244 @@
+[
+  {
+    "engine": "chromium",
+    "browserVersion": "160.0.8195.19",
+    "sections": {
+      "overview": {
+        "heading": "Overview",
+        "overflow": false,
+        "violations": []
+      },
+      "map": {
+        "heading": "Map Explorer",
+        "overflow": false,
+        "violations": []
+      },
+      "catalogue": {
+        "heading": "Data catalogue",
+        "overflow": false,
+        "violations": []
+      },
+      "regions": {
+        "heading": "Regions",
+        "overflow": false,
+        "violations": []
+      },
+      "curation": {
+        "heading": "Curation",
+        "overflow": false,
+        "violations": []
+      },
+      "analysis": {
+        "heading": "Analysis Studio",
+        "overflow": false,
+        "violations": []
+      },
+      "admin": {
+        "heading": "Administration",
+        "overflow": false,
+        "violations": []
+      }
+    },
+    "failures": [],
+    "expectedProbe401": 2,
+    "keyboard": [
+      {
+        "tag": "a",
+        "name": "Skip to content"
+      },
+      {
+        "tag": "a",
+        "name": "Overview"
+      },
+      {
+        "tag": "a",
+        "name": "Map Explorer"
+      },
+      {
+        "tag": "a",
+        "name": "Data Catalogue"
+      },
+      {
+        "tag": "a",
+        "name": "Regions"
+      },
+      {
+        "tag": "a",
+        "name": "Curation"
+      },
+      {
+        "tag": "a",
+        "name": "Analysis Studio"
+      },
+      {
+        "tag": "a",
+        "name": "Administration"
+      }
+    ],
+    "overflow_desktop": false,
+    "overflow_tablet": false,
+    "signedOut": true,
+    "consoleErrors": []
+  },
+  {
+    "engine": "firefox",
+    "browserVersion": "162.0",
+    "sections": {
+      "overview": {
+        "heading": "Overview",
+        "overflow": false,
+        "violations": []
+      },
+      "map": {
+        "heading": "Map Explorer",
+        "overflow": false,
+        "violations": []
+      },
+      "catalogue": {
+        "heading": "Data catalogue",
+        "overflow": false,
+        "violations": []
+      },
+      "regions": {
+        "heading": "Regions",
+        "overflow": false,
+        "violations": []
+      },
+      "curation": {
+        "heading": "Curation",
+        "overflow": false,
+        "violations": []
+      },
+      "analysis": {
+        "heading": "Analysis Studio",
+        "overflow": false,
+        "violations": []
+      },
+      "admin": {
+        "heading": "Administration",
+        "overflow": false,
+        "violations": []
+      }
+    },
+    "failures": [],
+    "keyboard": [
+      {
+        "tag": "a",
+        "name": "Skip to content"
+      },
+      {
+        "tag": "a",
+        "name": "Overview"
+      },
+      {
+        "tag": "a",
+        "name": "Map Explorer"
+      },
+      {
+        "tag": "a",
+        "name": "Data Catalogue"
+      },
+      {
+        "tag": "a",
+        "name": "Regions"
+      },
+      {
+        "tag": "a",
+        "name": "Curation"
+      },
+      {
+        "tag": "a",
+        "name": "Analysis Studio"
+      },
+      {
+        "tag": "a",
+        "name": "Administration"
+      }
+    ],
+    "overflow_desktop": false,
+    "overflow_tablet": false,
+    "signedOut": true,
+    "consoleErrors": []
+  },
+  {
+    "engine": "webkit",
+    "browserVersion": "27.2",
+    "sections": {
+      "overview": {
+        "heading": "Overview",
+        "overflow": false,
+        "violations": []
+      },
+      "map": {
+        "heading": "Map Explorer",
+        "overflow": false,
+        "violations": []
+      },
+      "catalogue": {
+        "heading": "Data catalogue",
+        "overflow": false,
+        "violations": []
+      },
+      "regions": {
+        "heading": "Regions",
+        "overflow": false,
+        "violations": []
+      },
+      "curation": {
+        "heading": "Curation",
+        "overflow": false,
+        "violations": []
+      },
+      "analysis": {
+        "heading": "Analysis Studio",
+        "overflow": false,
+        "violations": []
+      },
+      "admin": {
+        "heading": "Administration",
+        "overflow": false,
+        "violations": []
+      }
+    },
+    "failures": [],
+    "expectedProbe401": 2,
+    "keyboard": [
+      {
+        "tag": "button",
+        "name": "Switch to dark theme"
+      },
+      {
+        "tag": "button",
+        "name": "Sign out"
+      },
+      {
+        "tag": "input",
+        "name": ""
+      },
+      {
+        "tag": "select",
+        "name": "All domainsAdministrativePhysicalHydrolo"
+      },
+      {
+        "tag": "select",
+        "name": "All routesOpen downloadRegistrationOn re"
+      },
+      {
+        "tag": "button",
+        "name": "SYNTHETIC FIXTURE - curation pipeline te"
+      },
+      {
+        "tag": "body",
+        "name": "Skip to contentTERRAMAPKhulna DistrictPl"
+      },
+      {
+        "tag": "button",
+        "name": "Switch to dark theme"
+      }
+    ],
+    "overflow_desktop": false,
+    "overflow_tablet": false,
+    "signedOut": true,
+    "consoleErrors": []
+  }
+]

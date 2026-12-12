@@ -24,12 +24,30 @@ type Problem = {
   code?: string;
 };
 
+/**
+ * Double-submit CSRF token. It comes from a cookie the server sets at login and
+ * is echoed in a header, which a cross-site form cannot do.
+ */
+function csrfToken(): string | null {
+  if (typeof document === "undefined") return null;
+  const match = document.cookie
+    .split("; ")
+    .find((part) => part.startsWith("terramap_csrf="));
+  return match ? decodeURIComponent(match.slice("terramap_csrf=".length)) : null;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const method = (init?.method ?? "GET").toUpperCase();
+  const token = method === "GET" ? null : csrfToken();
   let response: Response;
   try {
     response = await fetch(`${BASE}${path}`, {
       credentials: "include",
-      headers: { Accept: "application/json", ...(init?.body ? { "Content-Type": "application/json" } : {}) },
+      headers: {
+        Accept: "application/json",
+        ...(init?.body ? { "Content-Type": "application/json" } : {}),
+        ...(token ? { "X-CSRF-Token": token } : {}),
+      },
       ...init,
     });
   } catch {
@@ -149,6 +167,72 @@ export type DatasetList = {
   total_estimate: number | null;
 };
 
+export type CuratorPermission = {
+  action: string;
+  allowed: boolean;
+  condition_text: string | null;
+  decided_at: string | null;
+};
+
+export type CuratorLicence = {
+  code: string;
+  name: string;
+  url: string | null;
+  review_status: string;
+  attribution_required: boolean;
+  share_alike: boolean;
+  reviewed_at: string | null;
+  permissions: CuratorPermission[];
+  datasets: number;
+};
+
+export type CuratorVersion = {
+  label: string;
+  status: string;
+  access_route: string;
+  crs: string | null;
+  vertical_datum: string;
+  resolution_text: string | null;
+  publication_date: string | null;
+  observation_start: string | null;
+};
+
+export type CuratorDataset = {
+  slug: string;
+  title: string;
+  domain: string;
+  legacy_code: string | null;
+  dataset_status: string;
+  licence_code: string | null;
+  licence_review_status: string | null;
+  versions: CuratorVersion[];
+};
+
+export type ValidationFinding = {
+  rule_code: string;
+  severity: string;
+  passed: boolean;
+  message: string;
+};
+
+export type ValidationResult = {
+  dataset: string;
+  version: string;
+  status: string;
+  passed: boolean;
+  blocking_failures: number;
+  findings: ValidationFinding[];
+};
+
+export type PublishResult = {
+  dataset: string;
+  version: string;
+  status: string;
+  publication_date: string | null;
+  visible_to: Record<string, boolean>;
+  note: string;
+};
+
 export const api = {
   health: () => request<Health>("/health"),
   ready: () => request<Readiness>("/ready"),
@@ -167,6 +251,32 @@ export const api = {
   datasets: (params: Record<string, string | number | undefined>) =>
     request<DatasetList>(`/datasets?${toQuery(params)}`),
   dataset: (slug: string) => request<DatasetDetail>(`/datasets/${slug}`),
+
+  curatorLicences: () => request<CuratorLicence[]>("/curation/licences"),
+  reviewLicence: (code: string, reviewStatus: string, note: string) =>
+    request<CuratorLicence>(`/curation/licences/${code}/review`, {
+      method: "POST",
+      body: JSON.stringify({ review_status: reviewStatus, note }),
+    }),
+  decideLicencePermission: (
+    code: string,
+    action: string,
+    allowed: boolean,
+    conditionText: string | null,
+  ) =>
+    request<CuratorLicence>(`/curation/licences/${code}/permissions/${action}`, {
+      method: "PUT",
+      body: JSON.stringify({ allowed, condition_text: conditionText }),
+    }),
+  curatorDatasets: () => request<CuratorDataset[]>("/curation/datasets"),
+  validateVersion: (slug: string, label: string) =>
+    request<ValidationResult>(`/curation/datasets/${slug}/versions/${label}/validate`, {
+      method: "POST",
+    }),
+  publishVersion: (slug: string, label: string) =>
+    request<PublishResult>(`/curation/datasets/${slug}/versions/${label}/publish`, {
+      method: "POST",
+    }),
 };
 
 function toQuery(params: Record<string, string | number | undefined>): string {
