@@ -10,6 +10,7 @@ from __future__ import annotations
 from fastapi import Depends, Request
 from sqlalchemy.orm import Session
 
+from app.core.errors import AppError, ErrorCode
 from app.db.session import get_session
 from app.modules.iam.policy import Actor
 from app.modules.iam.service import resolve_session
@@ -28,3 +29,12 @@ def get_optional_actor(
     if not token:
         return None
     return resolve_session(session, token)
+
+
+def get_actor(actor: Actor | None = Depends(get_optional_actor)) -> Actor:
+    """Required actor. Raises 401 with a stable code when absent."""
+    if actor is None:
+        raise AppError(
+            code=ErrorCode.UNAUTHENTICATED, message="authentication required", status=401
+        )
+    return actor

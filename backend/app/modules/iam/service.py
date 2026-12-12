@@ -211,6 +211,26 @@ def revoke_sessions(session: Session, user_id, *, reason: str, actor_id: str | N
     return result.rowcount or 0
 
 
+def revoke_session_token(session: Session, token: str, *, actor_id: str | None = None) -> bool:
+    """Revoke one session by its raw token. Returns True when a session was revoked."""
+    digest = digest_token(token)
+    row = session.execute(
+        select(AuthSession).where(AuthSession.token_digest == digest)
+    ).scalar_one_or_none()
+    if row is None or row.revoked_at is not None:
+        return False
+    row.revoked_at = _now()
+    record_audit(
+        session,
+        actor_id=actor_id,
+        action="iam.logout",
+        entity_type="auth_session",
+        entity_id=str(row.id),
+    )
+    session.flush()
+    return True
+
+
 def admin_reset_password(
     session: Session,
     *,
