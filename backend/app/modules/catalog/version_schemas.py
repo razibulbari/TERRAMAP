@@ -1,0 +1,142 @@
+"""Request and response models for version management (Mission 014)."""
+
+from __future__ import annotations
+
+import uuid
+from datetime import date, datetime
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class VersionCreateIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    label: str = Field(min_length=1, max_length=40)
+    access_route: str = Field(default="open")
+    crs: str | None = Field(default=None, description="EPSG code, for example EPSG:32646")
+    vertical_datum: str = "UNKNOWN"
+    resolution_text: str | None = Field(default=None, max_length=120)
+    observation_start: date | None = None
+    observation_end: date | None = None
+    supersedes: str | None = Field(
+        default=None, max_length=40, description="label of the version this one supersedes"
+    )
+
+
+class AdoptIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    product_id: uuid.UUID
+    note: str | None = Field(default=None, max_length=500)
+
+
+class VersionAssetOut(BaseModel):
+    asset_id: str
+    role: str
+    filename: str
+    format: str
+    size_bytes: int
+    sha256: str
+    crs: str | None
+    band_count: int | None
+    derived: dict[str, Any] | None = None
+
+
+class VersionFindingOut(BaseModel):
+    rule_code: str
+    severity: str
+    passed: bool
+    message: str
+    asset_id: str | None = None
+    detail: dict[str, Any] | None = None
+
+
+class ValidationRunOut(BaseModel):
+    run_id: str | None
+    created_at: datetime | None
+    verdict: str
+    blocking_failures: int
+    warning_failures: int
+    findings: list[VersionFindingOut]
+
+
+class ReadinessCheckOut(BaseModel):
+    check: str
+    passed: bool
+    detail: str
+
+
+class VersionAdoptionOut(BaseModel):
+    adoption_id: str
+    product_id: str
+    asset_id: str
+    adopted_at: datetime
+    adopted_by: str | None
+    note: str | None
+    operation: str | None
+    operation_version: str | None
+    job_id: str | None
+    source_asset_id: str | None
+    source_version: str | None
+    backend: str | None
+    sha256: str
+    validation_passed: bool
+
+
+class VersionHistoryOut(BaseModel):
+    id: str
+    label: str
+    status: str
+    created_at: datetime
+    published: bool
+    supersedes: str | None
+
+
+class VersionDetailOut(BaseModel):
+    id: str
+    dataset: str
+    dataset_title: str
+    label: str
+    status: str
+    access_route: str
+    crs: str | None
+    vertical_datum: str
+    resolution_text: str | None
+    observation_start: date | None
+    observation_end: date | None
+    publication_date: date | None
+    created_at: datetime
+    updated_at: datetime
+    assets: list[VersionAssetOut]
+    adoptions: list[VersionAdoptionOut]
+    validation: ValidationRunOut | None
+    validation_history: list[dict[str, Any]]
+    readiness: list[ReadinessCheckOut]
+    publish_ready: bool
+    history: list[VersionHistoryOut]
+    note: str
+
+
+class AdoptResultOut(BaseModel):
+    adopted: bool
+    already_adopted: bool
+    version_id: str
+    version_label: str
+    asset: VersionAssetOut
+    adoption: VersionAdoptionOut
+    verdict: str
+
+
+__all__ = [
+    "AdoptIn",
+    "AdoptResultOut",
+    "ReadinessCheckOut",
+    "ValidationRunOut",
+    "VersionAdoptionOut",
+    "VersionAssetOut",
+    "VersionCreateIn",
+    "VersionDetailOut",
+    "VersionFindingOut",
+    "VersionHistoryOut",
+]
