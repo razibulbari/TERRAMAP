@@ -1,0 +1,195 @@
+{
+  "mission": "015",
+  "generated_at": "2026-12-14T04:33:49Z",
+  "machine": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 165 Stepping 3, GenuineIntel",
+    "cpu_count": 8,
+    "python": "3.14.5"
+  },
+  "database": {
+    "postgresql": "PostgreSQL 16.10, compiled by Visual C++ build 1944, 64-bit",
+    "postgis": "POSTGIS=\"3.7.0 3.7.0\" [EXTENSION] PGSQL=\"160\" GEOS=\"3.15.1-CAPI-1.21.2\" PROJ=\"9.8.1 NETWORK_ENABLED=OFF URL_ENDPOINT= USER_WRITABLE_DIRECTORY=C:\\Users\\Kitsune\\AppData\\Local/proj\" (compiled against PROJ 9.8.1) LIBXML=\"2.12.5\" LIBJSON=\"0.16\" LIBPROTOBUF=\"1.2.1\" WAGYU=\"0.5.0 (Internal)\"",
+    "settings": {
+      "maintenance_work_mem": "65536",
+      "max_parallel_workers_per_gather": "2",
+      "shared_buffers": "16384",
+      "work_mem": "4096"
+    },
+    "vector_footprint_100k": {
+      "table": "18 MB",
+      "indexes": "24 MB",
+      "total": "42 MB"
+    }
+  },
+  "config": {
+    "vector_staging_batch_size": 1000,
+    "vector_query_timeout_ms": 5000,
+    "vector_query_max_features": 1000,
+    "vector_join_max_pairs": 1000
+  },
+  "note": "Synthetic features near 20 E 60 N. No real dataset, licence or measurement is involved. The 200 000 feature threshold (V-10) is not closed by this run.",
+  "sizes": {
+    "1000": {
+      "payload_bytes": 144260,
+      "staging_ms": 430.55,
+      "staging_peak_python_bytes": 1581462,
+      "validation_ms": 9.02,
+      "bbox_query_ms": 4.59,
+      "attribute_query_ms": 3.52,
+      "join_ms": 33.56,
+      "join_outcome": "completed",
+      "join_count": 100,
+      "bbox_plan_nodes": [
+        {
+          "Node Type": "Index Scan",
+          "Index Name": "ix_vector_source_feature_geom",
+          "Relation Name": "vector_source_feature"
+        }
+      ],
+      "gist_index_in_plan": true
+    },
+    "10000": {
+      "payload_bytes": 1477564,
+      "staging_ms": 4702.28,
+      "staging_peak_python_bytes": 15023127,
+      "validation_ms": 26.7,
+      "bbox_query_ms": 2.93,
+      "attribute_query_ms": 14.64,
+      "join_ms": 576.65,
+      "join_outcome": "completed",
+      "join_count": 100,
+      "bbox_plan_nodes": [
+        {
+          "Node Type": "Index Scan",
+          "Index Name": "ix_vector_source_feature_geom",
+          "Relation Name": "vector_source_feature"
+        }
+      ],
+      "gist_index_in_plan": true
+    },
+    "100000": {
+      "payload_bytes": 14889604,
+      "staging_ms": 47443.97,
+      "staging_peak_python_bytes": 150511701,
+      "validation_ms": 254.45,
+      "bbox_query_ms": 49.66,
+      "attribute_query_ms": 130.58,
+      "join_ms": null,
+      "join_outcome": "VECTOR_QUERY_TIMEOUT",
+      "join_count": null,
+      "bbox_plan_nodes": [
+        {
+          "Node Type": "Bitmap Heap Scan",
+          "Relation Name": "vector_source_feature"
+        },
+        {
+          "Node Type": "Bitmap Index Scan",
+          "Index Name": "ix_vector_source_feature_geom"
+        }
+      ],
+      "gist_index_in_plan": true
+    }
+  },
+  "jobs": {
+    "parcel_count": 1000,
+    "staging_ms": 163.62,
+    "intersection": {
+      "status": "succeeded",
+      "duration_ms": 106.04,
+      "result": {
+        "crs": "EPSG:4326",
+        "output": {
+          "crs": "EPSG:4326",
+          "format": "GEOJSON",
+          "sha256": "c89f5a2daaca58edfbbbc0b8541244c128fb4eb5ae8729a2a323a54bcf938c27",
+          "size_bytes": 23817,
+          "feature_count": 121
+        },
+        "operation": "intersection",
+        "source_id": "89abcee0-d1fa-41f5-a566-3ffa972347b5",
+        "validation": {
+          "passed": true,
+          "reopened": true,
+          "geometry_valid": true,
+          "empty_geometries": 0,
+          "crs_member_present": true,
+          "feature_count_match": true,
+          "geometry_types_match": true
+        },
+        "features_in": 1000,
+        "features_out": 121,
+        "source_layer": null,
+        "dropped_empty": 0,
+        "geometry_types": {
+          "POINT": 1,
+          "POLYGON": 100,
+          "LINESTRING": 20
+        },
+        "operation_version": "1.0.0"
+      },
+      "output_bytes": 23817,
+      "output_features": 121
+    },
+    "buffer_geodesic": {
+      "status": "succeeded",
+      "duration_ms": 1165.92,
+      "result": {
+        "crs": "EPSG:4326",
+        "output": {
+          "crs": "EPSG:4326",
+          "format": "GEOJSON",
+          "sha256": "86a2a3fe1e98c46c9be2d2340416028ab9550c1a1133352300b710353e499629",
+          "size_bytes": 1052136,
+          "feature_count": 1000
+        },
+        "operation": "buffer_geodesic",
+        "source_id": "4329fa5e-b3bf-465f-a856-aa3ad4d47ec4",
+        "validation": {
+          "passed": true,
+          "reopened": true,
+          "geometry_valid": true,
+          "empty_geometries": 0,
+          "crs_member_present": true,
+          "feature_count_match": true,
+          "geometry_types_match": true
+        },
+        "features_in": 1000,
+        "features_out": 1000,
+        "source_layer": null,
+        "dropped_empty": 0,
+        "geometry_types": {
+          "POLYGON": 1000
+        },
+        "operation_version": "1.0.0"
+      },
+      "output_bytes": 1052136,
+      "output_features": 1000
+    },
+    "area": {
+      "duration_ms": 36.76,
+      "feature_count": 1000,
+      "total": 3977274.1809999943,
+      "measurement": {
+        "crs": "EPSG:4326",
+        "mode": "geodesic",
+        "note": "geodesic measurement on the WGS 84 ellipsoid through PostGIS geography; distances and lengths are metres, areas are square metres",
+        "crs_name": "WGS 84",
+        "area_unit": "square_metre",
+        "linear_unit": "metre"
+      }
+    },
+    "length": {
+      "duration_ms": 17.19,
+      "feature_count": 16,
+      "measurement": {
+        "crs": "EPSG:4326",
+        "mode": "geodesic",
+        "note": "geodesic measurement on the WGS 84 ellipsoid through PostGIS geography; distances and lengths are metres, areas are square metres",
+        "crs_name": "WGS 84",
+        "area_unit": "square_metre",
+        "linear_unit": "metre"
+      }
+    }
+  }
+}

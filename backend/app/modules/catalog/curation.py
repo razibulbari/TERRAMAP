@@ -22,7 +22,12 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import AppError, ErrorCode, NotFoundError, ValidationError
 from app.modules.audit.service import record_audit
+from app.modules.catalog.derived_validation import (
+    product_for_asset,
+    validate_derived_product,
+)
 from app.modules.catalog.models import (
+    Asset,
     Dataset,
     DatasetVersion,
     ValidationReport,
@@ -46,6 +51,7 @@ from app.modules.iam.policy import (
     require,
 )
 from app.modules.reference.models import Crs, License, LicensePermission
+from app.modules.storage.factory import get_storage
 
 PERMISSION_ACTIONS = tuple(action.value for action in DataAction)
 
@@ -286,6 +292,12 @@ def decide_version_permission(
     _check_action(action)
     dataset = _dataset(session, slug)
     version = _version(session, dataset, label)
+    if version.status == "published":
+        raise AppError(
+            code=ErrorCode.VERSION_IMMUTABLE,
+            message="a published version is immutable; create a new version instead",
+            status=409,
+        )
 
     defaults = _licence_defaults(session, dataset.license_id)
     if allowed and not licence_default_decision(DataAction(action), defaults).allowed:
@@ -370,6 +382,7 @@ def list_datasets(session: Session) -> list[CurationDatasetOut]:
                 licence_review_status=licence.review_status if licence else None,
                 versions=[
                     CurationVersionOut(
+                        id=str(item.id),
                         label=item.version_label,
                         status=item.status,
                         access_route=item.access_route,
@@ -392,11 +405,107 @@ def list_datasets(session: Session) -> list[CurationDatasetOut]:
 
 
 def _rule(
-    code: str, severity: str, passed: bool, message: str
+    code: str,
+    severity: str,
+    passed: bool,
+    message: str,
+    *,
+    asset_id: uuid.UUID | None = None,
+    detail: dict | None = None,
 ) -> ValidationFindingOut:
     return ValidationFindingOut(
-        rule_code=code, severity=severity, passed=passed, message=message
+        rule_code=code,
+        severity=severity,
+        passed=passed,
+        message=message,
+        asset_id=str(asset_id) if asset_id else None,
+        detail=detail,
     )
+
+
+def _asset_findings(session: Session, version: DatasetVersion) -> list[ValidationFindingOut]:
+    """Check every asset's artifact, and deeply validate adopted derived assets."""
+    assets = list(
+        session.scalars(select(Asset).where(Asset.dataset_version_id == version.id)).all()
+    )
+    if not assets:
+        return [
+            _rule(
+                "PIPELINE_ASSET_MEMBERSHIP",
+                "info",
+                True,
+                "no asset is registered; version metadata is validated on its own",
+            )
+        ]
+    findings: list[ValidationFindingOut] = []
+    storage = get_storage()
+    for asset in assets:
+        try:
+            metadata = storage.head(asset.storage_key)
+        except Exception as error:  # noqa: BLE001 - a storage fault is reported, not raised
+            findings.append(
+                _rule(
+                    "PIPELINE_ASSET_PRESENT",
+                    "blocking",
+                    False,
+                    f"asset {asset.id} could not be checked: {type(error).__name__}",
+                    asset_id=asset.id,
+                    detail={"status": "unable_to_verify"},
+                )
+            )
+            continue
+        findings.append(
+            _rule(
+                "PIPELINE_ASSET_PRESENT",
+                "blocking",
+                metadata is not None,
+                f"asset {asset.id} artifact is present"
+                if metadata is not None
+                else f"asset {asset.id} artifact is missing from storage",
+                asset_id=asset.id,
+            )
+        )
+        if metadata is not None:
+            findings.append(
+                _rule(
+                    "PIPELINE_ASSET_CHECKSUM_MATCH",
+                    "blocking",
+                    metadata.sha256 == asset.sha256,
+                    f"asset {asset.id} SHA-256 matches the stored artifact"
+                    if metadata.sha256 == asset.sha256
+                    else f"asset {asset.id} SHA-256 does not match the stored artifact",
+                    asset_id=asset.id,
+                )
+            )
+        if asset.role != "derived":
+            continue
+        product = product_for_asset(session, asset.id)
+        if product is None:
+            findings.append(
+                _rule(
+                    "DERIVED_ADOPTION_MISSING",
+                    "blocking",
+                    False,
+                    f"derived asset {asset.id} has no adoption record",
+                    asset_id=asset.id,
+                )
+            )
+            continue
+        report = validate_derived_product(
+            session, product, storage=storage, asset_id=asset.id
+        )
+        findings.extend(
+            ValidationFindingOut(
+                rule_code=item.rule_code,
+                severity=item.severity,
+                passed=item.passed,
+                message=item.message,
+                asset_id=str(asset.id),
+                detail=item.detail,
+            )
+            for item in report.findings
+        )
+    return findings
 
 
 def _evaluate(
@@ -458,6 +567,7 @@ def _evaluate(
             "a spatial extent is recorded" if version.spatial_extent is not None else "no spatial extent is recorded",
         )
     )
+    findings.extend(_asset_findings(session, version))
     return findings
 
 
@@ -488,10 +598,12 @@ def validate_version(
         session.add(
             ValidationReport(
                 dataset_version_id=version.id,
+                asset_id=uuid.UUID(finding.asset_id) if finding.asset_id else None,
                 rule_code=finding.rule_code,
                 severity=finding.severity,
                 passed=finding.passed,
                 message=finding.message,
+                detail=finding.detail,
                 run_id=run_id,
             )
         )
@@ -553,11 +665,21 @@ def publish_version(
             status=409,
         )
 
+    latest_run = session.scalar(
+        select(ValidationReport.run_id)
+        .where(
+            ValidationReport.dataset_version_id == version.id,
+            ValidationReport.run_id.is_not(None),
+        )
+        .order_by(ValidationReport.created_at.desc(), ValidationReport.rule_code)
+        .limit(1)
+    )
     failing = session.scalar(
         select(func.count())
         .select_from(ValidationReport)
         .where(
             ValidationReport.dataset_version_id == version.id,
+            ValidationReport.run_id == latest_run,
             ValidationReport.passed.is_(False),
             ValidationReport.severity == "blocking",
         )

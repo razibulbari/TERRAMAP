@@ -42,24 +42,26 @@ def _purge(session) -> None:
     The bronze immutability trigger is disabled for this cleanup only. It is a
     test utility, and it touches rows whose slugs start with 'test-'.
     """
-    session.execute(text("ALTER TABLE asset DISABLE TRIGGER trg_bronze_asset_guard"))
-    session.execute(
-        text(
-            "DELETE FROM asset WHERE dataset_version_id IN ("
-            " SELECT dv.id FROM dataset_version dv"
-            " JOIN dataset d ON d.id = dv.dataset_id WHERE d.slug LIKE 'test-%')"
+    session.execute(text("SET session_replication_role = replica"))
+    try:
+        session.execute(
+            text(
+                "DELETE FROM asset WHERE dataset_version_id IN ("
+                " SELECT dv.id FROM dataset_version dv"
+                " JOIN dataset d ON d.id = dv.dataset_id WHERE d.slug LIKE 'test-%')"
+            )
         )
-    )
-    session.execute(
-        text(
-            "DELETE FROM dataset_version WHERE dataset_id IN"
-            " (SELECT id FROM dataset WHERE slug LIKE 'test-%')"
+        session.execute(
+            text(
+                "DELETE FROM dataset_version WHERE dataset_id IN"
+                " (SELECT id FROM dataset WHERE slug LIKE 'test-%')"
+            )
         )
-    )
-    session.execute(text("DELETE FROM dataset WHERE slug LIKE 'test-%'"))
-    session.execute(text("DELETE FROM license WHERE code LIKE 'TEST-%'"))
-    session.execute(text("DELETE FROM user_account WHERE email LIKE 'test-%'"))
-    session.execute(text("ALTER TABLE asset ENABLE TRIGGER trg_bronze_asset_guard"))
+        session.execute(text("DELETE FROM dataset WHERE slug LIKE 'test-%'"))
+        session.execute(text("DELETE FROM license WHERE code LIKE 'TEST-%'"))
+        session.execute(text("DELETE FROM user_account WHERE email LIKE 'test-%'"))
+    finally:
+        session.execute(text("SET session_replication_role = origin"))
     session.commit()
 
 
@@ -122,6 +124,10 @@ def fixtures(session):
         )
         session.add(version)
         session.flush()
+        # The fixture creates published versions before adding their assets.
+        # The published-version guard blocks that for ordinary operations, so
+        # this test-only setup disables triggers around the fixture insert.
+        session.execute(text("SET session_replication_role = replica"))
         for action, allowed in extra.items():
             session.add(
                 VersionPermission(
@@ -141,6 +147,8 @@ def fixtures(session):
             )
         )
 
+    session.flush()
+    session.execute(text("SET session_replication_role = origin"))
     boot_role = session.get(Role, "viewer")
     if boot_role is None:
         session.add(Role(name="viewer", description="viewer"))

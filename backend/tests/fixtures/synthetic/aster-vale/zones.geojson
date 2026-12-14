@@ -1,0 +1,168 @@
+{
+ "crs": {
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::4326"
+  },
+  "type": "name"
+ },
+ "features": [
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.0,
+       60.02
+      ],
+      [
+       20.02,
+       60.02
+      ],
+      [
+       20.02,
+       60.040000000000006
+      ],
+      [
+       20.0,
+       60.040000000000006
+      ],
+      [
+       20.0,
+       60.02
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "id": "av-a",
+   "properties": {
+    "code": "AV-A",
+    "designated": null,
+    "habitat": "meadow",
+    "population": 1420,
+    "synthetic": true,
+    "zone": "Northwest"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.02,
+       60.02
+      ],
+      [
+       20.04,
+       60.02
+      ],
+      [
+       20.04,
+       60.040000000000006
+      ],
+      [
+       20.02,
+       60.040000000000006
+      ],
+      [
+       20.02,
+       60.02
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "id": "av-b",
+   "properties": {
+    "code": "AV-B",
+    "designated": "2026-03-14",
+    "habitat": "woodland",
+    "population": 980,
+    "synthetic": true,
+    "zone": "Northeast"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.0,
+       60.0
+      ],
+      [
+       20.02,
+       60.0
+      ],
+      [
+       20.02,
+       60.02
+      ],
+      [
+       20.0,
+       60.02
+      ],
+      [
+       20.0,
+       60.0
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "id": "av-c",
+   "properties": {
+    "code": "AV-C",
+    "designated": null,
+    "habitat": "wetland",
+    "population": 610,
+    "synthetic": true,
+    "zone": "Southwest"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.02,
+       60.0
+      ],
+      [
+       20.04,
+       60.0
+      ],
+      [
+       20.04,
+       60.02
+      ],
+      [
+       20.02,
+       60.02
+      ],
+      [
+       20.02,
+       60.0
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "id": "av-d",
+   "properties": {
+    "code": "AV-D",
+    "designated": "2026-05-02",
+    "habitat": "meadow",
+    "population": 1750,
+    "synthetic": true,
+    "zone": "Southeast"
+   },
+   "type": "Feature"
+  }
+ ],
+ "name": "SYNTHETIC Aster Vale demonstration",
+ "type": "FeatureCollection"
+}

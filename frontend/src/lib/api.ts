@@ -190,13 +190,61 @@ export type MapLayer = {
     min_zoom: number;
     max_zoom: number;
   };
-  source: { type: MapSourceType; url: string | null };
+  source: { type: MapSourceType; url: string | null; layer?: string | null };
   renderable: boolean;
   unavailable_reason: string | null;
   extent: number[] | null;
   extent_source: string | null;
   legend: { kind?: string; entries?: { label: string; color: string }[] } | null;
   attribution: string | null;
+  origin?: "source" | "derived" | null;
+  operation?: string | null;
+  feature_count?: number | null;
+  validation_status?: string | null;
+  asset_format?: string | null;
+  asset_sha256?: string | null;
+};
+
+export type LayerFeatureItem = {
+  feature_ref: string;
+  properties: Record<string, unknown>;
+  authoritative: boolean;
+};
+
+export type LayerFeatureList = {
+  layer: string;
+  title: string;
+  crs: string;
+  delivery: MapSourceType;
+  feature_count: number | null;
+  count: number;
+  truncated: boolean;
+  items: LayerFeatureItem[];
+};
+
+export type LayerFeature = {
+  layer: string;
+  feature_ref: string;
+  properties: Record<string, unknown>;
+  geometry: { type: string; coordinates: unknown } | null;
+  geometry_type: string | null;
+  crs: string;
+  authoritative: boolean;
+  origin: "staged" | "derived_artifact";
+  note: string;
+};
+
+export type MapLayerData = {
+  layer: string;
+  synthetic: boolean;
+  crs: string;
+  note: string;
+  data: { type: string; features: unknown[] };
+  feature_count: number;
+  truncated: boolean;
+  origin: "source" | "derived" | null;
+  operation: string | null;
+  validation: Record<string, unknown> | null;
 };
 
 export type CuratorPermission = {
@@ -219,6 +267,7 @@ export type CuratorLicence = {
 };
 
 export type CuratorVersion = {
+  id: string;
   label: string;
   status: string;
   access_route: string;
@@ -265,6 +314,209 @@ export type PublishResult = {
   note: string;
 };
 
+export type ProcessingOperation = {
+  name: string;
+  version: string;
+  title: string;
+  description: string;
+  output: { kind: "result" | "raster"; dtype: string | null; bands: number | null };
+  parameters: Record<string, string>;
+  crs: string;
+  nodata: string;
+  memory: string;
+  precision: string;
+  failures: string[];
+};
+
+export type ProcessingDerived = {
+  id: string;
+  operation: string;
+  operation_version: string;
+  format: string;
+  sha256: string;
+  size_bytes: number;
+  width?: number | null;
+  height?: number | null;
+  bands?: number | null;
+  dtype?: string | null;
+  feature_count?: number | null;
+  geometry_types?: Record<string, number> | null;
+  crs: string;
+  nodata: number | null;
+  backend: string;
+  validation_passed: boolean;
+  status: string;
+  unpublished: boolean;
+  created_at: string;
+};
+
+export type ProcessingJob = {
+  id: string;
+  status: "queued" | "running" | "cancelling" | "succeeded" | "failed" | "cancelled";
+  operation: string | null;
+  asset_id: string | null;
+  parameters: Record<string, unknown>;
+  backend: string;
+  progress: number;
+  attempts: number;
+  max_attempts: number;
+  created_at: string;
+  started_at: string | null;
+  finished_at: string | null;
+  cancel_requested_at: string | null;
+  error: { code: string | null; detail: string | null } | null;
+  result: Record<string, unknown> | null;
+  derived: ProcessingDerived | null;
+  can_cancel: boolean;
+};
+
+export type ProcessingJobList = { items: ProcessingJob[]; count: number };
+
+export type ProcessingJobCreate = {
+  asset_id: string;
+  operation: string;
+  parameters: Record<string, unknown>;
+  backend?: "numpy" | "rust";
+  idempotency_key?: string;
+};
+
+export type VectorOperation = {
+  name: string;
+  version: string;
+  title?: string;
+  description?: string;
+  output_kind?: "features" | "result";
+  parameters?: Record<string, string>;
+};
+
+export type VectorSource = {
+  id: string;
+  asset_id: string;
+  layer: string | null;
+  format: string;
+  crs: string;
+  crs_srid: number;
+  feature_count: number;
+  geometry_types: Record<string, number>;
+  attribute_schema: { name: string; types: string[] }[];
+  dimensions: Record<string, unknown>;
+  source_sha256: string;
+  spatial_index: boolean;
+  created_at: string;
+  validation?: Record<string, unknown> | null;
+};
+
+export type VectorJob = ProcessingJob & { source_id: string | null };
+export type VectorJobList = { items: VectorJob[]; count: number };
+
+export type VectorJobCreate = {
+  source_id: string;
+  operation: string;
+  parameters?: Record<string, unknown>;
+  overlay_crs?: string | null;
+  idempotency_key?: string;
+};
+
+export type VersionAsset = {
+  asset_id: string;
+  role: string;
+  filename: string;
+  format: string;
+  size_bytes: number;
+  sha256: string;
+  crs: string | null;
+  band_count: number | null;
+  derived: {
+    product_id: string;
+    job_id: string;
+    operation: string;
+    operation_version: string;
+    parameters: Record<string, unknown>;
+    backend: string;
+    software_versions: Record<string, unknown>;
+    source_asset_id: string;
+    source: Record<string, unknown>;
+    source_checksum: string | null;
+    output_checksum: string;
+    crs: string;
+    nodata: number | null;
+    created_at: string;
+    validation_passed: boolean;
+    adopted_at: string | null;
+    job_status: string | null;
+  } | null;
+};
+
+export type VersionFinding = {
+  rule_code: string;
+  severity: string;
+  passed: boolean;
+  message: string;
+  asset_id: string | null;
+  detail: Record<string, unknown> | null;
+};
+
+export type VersionValidation = {
+  run_id: string | null;
+  created_at: string | null;
+  verdict: string;
+  blocking_failures: number;
+  warning_failures: number;
+  findings: VersionFinding[];
+};
+
+export type VersionAdoption = {
+  adoption_id: string;
+  product_id: string;
+  asset_id: string;
+  adopted_at: string;
+  adopted_by: string | null;
+  note: string | null;
+  operation: string | null;
+  operation_version: string | null;
+  job_id: string | null;
+  source_asset_id: string | null;
+  source_version: string | null;
+  backend: string | null;
+  sha256: string;
+  validation_passed: boolean;
+};
+
+export type VersionDetail = {
+  id: string;
+  dataset: string;
+  dataset_title: string;
+  label: string;
+  status: string;
+  access_route: string;
+  crs: string | null;
+  vertical_datum: string;
+  resolution_text: string | null;
+  observation_start: string | null;
+  observation_end: string | null;
+  publication_date: string | null;
+  created_at: string;
+  updated_at: string;
+  assets: VersionAsset[];
+  adoptions: VersionAdoption[];
+  validation: VersionValidation | null;
+  validation_history: { run_id: string; created_at: string | null; blocking_failures: number }[];
+  readiness: { check: string; passed: boolean; detail: string }[];
+  publish_ready: boolean;
+  history: { id: string; label: string; status: string; created_at: string; published: boolean; supersedes: string | null }[];
+  note: string;
+};
+
+export type AdoptResult = {
+  adopted: boolean;
+  already_adopted: boolean;
+  version_id: string;
+  version_label: string;
+  asset: VersionAsset;
+  adoption: VersionAdoption;
+  verdict: string;
+};
+
 export const api = {
   health: () => request<Health>("/health"),
   ready: () => request<Readiness>("/ready"),
@@ -285,6 +537,53 @@ export const api = {
   dataset: (slug: string) => request<DatasetDetail>(`/datasets/${slug}`),
 
   layers: () => request<MapLayer[]>("/layers"),
+  layerData: (slug: string) => request<MapLayerData>(`/layers/${slug}/data`),
+  layerFeatures: (slug: string, bbox: number[] | null, limit = 50) =>
+    request<LayerFeatureList>(
+      `/layers/${slug}/features?${toQuery({
+        bbox: bbox ? bbox.map((value) => value.toFixed(6)).join(",") : undefined,
+        limit,
+      })}`,
+    ),
+  layerFeature: (slug: string, featureRef: string) =>
+    request<LayerFeature>(`/layers/${slug}/features/${encodeURIComponent(featureRef)}`),
+
+  processingOperations: () => request<ProcessingOperation[]>("/processing/operations"),
+  processingJobs: (status?: string) =>
+    request<ProcessingJobList>(`/processing/jobs?${toQuery({ status })}`),
+  processingJob: (id: string) => request<ProcessingJob>(`/processing/jobs/${id}`),
+  createProcessingJob: (payload: ProcessingJobCreate) =>
+    request<ProcessingJob>("/processing/jobs", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  cancelProcessingJob: (id: string) =>
+    request<ProcessingJob>(`/processing/jobs/${id}/cancel`, { method: "POST" }),
+
+  vectorOperations: () => request<VectorOperation[]>("/vector/operations"),
+  vectorSources: (limit = 50) =>
+    request<{ items: VectorSource[]; count: number }>(`/vector/sources?limit=${limit}`),
+  vectorSource: (id: string) => request<VectorSource>(`/vector/sources/${id}`),
+  stageVectorSource: (payload: { asset_id: string; layer?: string | null }) =>
+    request<VectorSource>("/vector/sources", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  vectorJobs: (status?: string, limit = 50) =>
+    request<VectorJobList>(`/vector/jobs?${toQuery({ status, limit })}`),
+  vectorJob: (id: string) => request<VectorJob>(`/vector/jobs/${id}`),
+  createVectorJob: (payload: VectorJobCreate) =>
+    request<VectorJob>("/vector/jobs", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  cancelVectorJob: (id: string) =>
+    request<VectorJob>(`/vector/jobs/${id}/cancel`, { method: "POST" }),
+  validateVectorSource: (sourceId: string) =>
+    request<Record<string, unknown>>("/vector/validation", {
+      method: "POST",
+      body: JSON.stringify({ source_id: sourceId }),
+    }),
 
   curatorLicences: () => request<CuratorLicence[]>("/curation/licences"),
   reviewLicence: (code: string, reviewStatus: string, note: string) =>
@@ -303,6 +602,33 @@ export const api = {
       body: JSON.stringify({ allowed, condition_text: conditionText }),
     }),
   curatorDatasets: () => request<CuratorDataset[]>("/curation/datasets"),
+  createVersion: (
+    slug: string,
+    payload: {
+      label: string;
+      crs?: string | null;
+      access_route?: string;
+      vertical_datum?: string;
+      resolution_text?: string | null;
+      supersedes?: string | null;
+    },
+  ) =>
+    request<VersionDetail>(`/curation/datasets/${slug}/versions`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  versionDetail: (id: string) => request<VersionDetail>(`/versions/${id}`),
+  adoptProduct: (versionId: string, productId: string, note: string | null) =>
+    request<AdoptResult>(`/versions/${versionId}/assets/adopt`, {
+      method: "POST",
+      body: JSON.stringify({ product_id: productId, note }),
+    }),
+  validateVersionById: (id: string) =>
+    request<ValidationResult>(`/versions/${id}/validate`, { method: "POST" }),
+  versionValidation: (id: string) =>
+    request<{ version_id: string; validation: VersionValidation | null }>(
+      `/versions/${id}/validation`,
+    ),
   validateVersion: (slug: string, label: string) =>
     request<ValidationResult>(`/curation/datasets/${slug}/versions/${label}/validate`, {
       method: "POST",

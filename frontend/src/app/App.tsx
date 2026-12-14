@@ -5,27 +5,39 @@ import { LoginPage } from "../features/auth/LoginPage";
 import { CataloguePage } from "../features/catalogue/CataloguePage";
 import { CurationPage } from "../features/curation/CurationPage";
 import { MapWorkspace } from "../features/map/MapWorkspace";
+import { DemoPage } from "../features/demo/DemoPage";
 import { OverviewPage } from "../features/overview/OverviewPage";
 import { PlaceholderPage } from "../features/placeholder/PlaceholderPage";
+import { ProcessingPage } from "../features/processing/ProcessingPage";
 import { RegionsPage } from "../features/regions/RegionsPage";
+import { VersionsPage } from "../features/versions/VersionsPage";
+import { VectorPage } from "../features/vector/VectorPage";
 import { AuthProvider, useAuth } from "./AuthProvider";
 import { useTheme } from "./theme";
 
 type SectionId =
   | "overview"
   | "map"
+  | "demo"
   | "catalogue"
   | "regions"
   | "curation"
+  | "processing"
+  | "vector"
+  | "versions"
   | "analysis"
   | "admin";
 
 const SECTIONS: { id: SectionId; label: string; group: string; curatorOnly?: boolean }[] = [
   { id: "overview", label: "Overview", group: "Platform" },
   { id: "map", label: "Map Explorer", group: "Platform" },
+  { id: "demo", label: "Synthetic GIS Demo", group: "Platform" },
   { id: "catalogue", label: "Data Catalogue", group: "Data" },
   { id: "regions", label: "Regions", group: "Data" },
   { id: "curation", label: "Curation", group: "Work", curatorOnly: true },
+  { id: "processing", label: "Processing", group: "Work" },
+  { id: "vector", label: "Vector Processing", group: "Work" },
+  { id: "versions", label: "Versions", group: "Work", curatorOnly: true },
   { id: "analysis", label: "Analysis Studio", group: "Work" },
   { id: "admin", label: "Administration", group: "Work" },
 ];
@@ -142,8 +154,12 @@ function Shell() {
           {section === "catalogue" ? <CataloguePage /> : null}
           {section === "regions" ? <RegionsPage /> : null}
           {section === "curation" ? <CurationPage /> : null}
+          {section === "processing" ? <ProcessingPage /> : null}
+          {section === "vector" ? <VectorPage /> : null}
+          {section === "versions" ? <VersionsPage /> : null}
           {section === "admin" ? <AdminPage /> : null}
           {section === "map" ? <MapWorkspace /> : null}
+          {section === "demo" ? <DemoPage /> : null}
           {section === "analysis" ? (
             <PlaceholderPage
               title="Analysis Studio"

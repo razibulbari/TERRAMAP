@@ -11,18 +11,26 @@ with PostGIS 3.4.2, bound to `127.0.0.1` only.
 | PostGIS | 3.4.2 |
 | GEOS | 3.12.1 |
 | PROJ | 8.2.1 |
-| Schema head | `0012` |
-| Tables | 34 (32 application tables + `spatial_ref_sys` + `alembic_version`) |
+| Schema head | `0014` |
+| Tables | 36 (34 application tables + `spatial_ref_sys` + `alembic_version`) |
 | Triggers | `trg_audit_log_immutable`, `trg_bronze_asset_guard`, `trg_layer_pmtiles_guard` |
-| Indexes | 72 |
+| Indexes | 73 |
 | Constraints | 113 |
 
 ## 2. Migration lifecycle (tested 2026-12-12)
 
-1. `alembic upgrade head` on an empty database: all 12 revisions apply, head `0012`.
+1. `alembic upgrade head` on an empty database: all 14 revisions apply, head `0014`.
 2. `alembic downgrade base`: all revisions reverse cleanly. Two tables remain:
    `spatial_ref_sys` (PostGIS-owned) and `alembic_version`.
-3. `alembic upgrade head` again: returns to `0012`.
+3. `alembic upgrade head` again: returns to `0014`.
+
+Revisions `0013` and `0014` (Missions 009 and 010) are forward migrations only on
+a live database: they widen the `validation_report.rule_code` vocabulary. `0014`
+keeps the known list and adds the pipeline namespace pattern, so a new rule in a
+pipeline namespace does not need a migration, while a typo still fails the
+application test suite. Test cleanup that must delete a bronze asset row switches
+`session_replication_role` to `replica` inside one transaction; the trigger is
+restored at the end of that transaction.
 
 Extensions are never dropped by a downgrade. This is deliberate.
 

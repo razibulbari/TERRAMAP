@@ -56,6 +56,32 @@ class Settings(BaseSettings):
     vector_feature_threshold: int = Field(default=200_000, gt=0)
     api_feature_page_cap: int = Field(default=5_000, gt=0)
 
+    # Raster statistics backend (ADR-013). `rust` requires the compiled
+    # extension; a missing extension is an error, never a silent fallback.
+    raster_statistics_backend: Literal["numpy", "rust"] = "numpy"
+
+    # Processing pipeline (ADR-014)
+    processing_window_size: int = Field(default=512, ge=16, le=4096)
+    processing_memory_budget_mb: int = Field(default=256, ge=4, le=16_384)
+    processing_max_concurrent_jobs: int = Field(default=2, ge=1, le=8)
+    processing_max_attempts: int = Field(default=3, ge=1, le=9)
+    processing_lock_timeout_seconds: int = Field(default=300, ge=30, le=86_400)
+
+    # Vector processing (ADR-016)
+    vector_staging_batch_size: int = Field(default=1_000, ge=1, le=10_000)
+    vector_query_timeout_ms: int = Field(default=5_000, ge=100, le=120_000)
+    vector_query_max_features: int = Field(default=1_000, ge=1, le=5_000)
+    vector_join_max_pairs: int = Field(default=1_000, ge=1, le=10_000)
+    # Candidate-pair budget for a spatial join. It bounds the work a join may do
+    # before it is refused with a named limit, independently of the timeout.
+    vector_join_max_candidates: int = Field(default=2_000_000, ge=1, le=100_000_000)
+
+    # Vector tiles (ADR-017)
+    vector_tile_extent: int = Field(default=4096, ge=256, le=8192)
+    vector_tile_buffer: int = Field(default=64, ge=0, le=512)
+    vector_tile_max_features: int = Field(default=20_000, ge=1, le=200_000)
+    vector_tile_public_max_age_seconds: int = Field(default=3600, ge=0, le=86_400)
+
     # Security (ADR-004)
     session_secret: str = PLACEHOLDER_SECRET
     session_ttl_minutes: int = Field(default=720, gt=0)
@@ -121,6 +147,10 @@ class Settings(BaseSettings):
             "cache_max_bytes": self.cache_max_bytes,
             "cache_max_age_days": self.cache_max_age_days,
             "vector_feature_threshold": self.vector_feature_threshold,
+            "vector_query_max_features": self.vector_query_max_features,
+            "vector_join_max_pairs": self.vector_join_max_pairs,
+            "vector_join_max_candidates": self.vector_join_max_candidates,
+            "vector_tile_max_features": self.vector_tile_max_features,
             "bootstrap_enabled": self.bootstrap_enabled,
             "session_ttl_minutes": self.session_ttl_minutes,
         }

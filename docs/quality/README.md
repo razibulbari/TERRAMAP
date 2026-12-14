@@ -1,5 +1,59 @@
 # Quality evidence
 
+## Mission 016 — vector performance and scalable map delivery
+
+| File | What it records |
+|---|---|
+| `mission-016-report.md` | Deliverables, decisions, before/after measurements, verification and remaining limits |
+| `mission-016-plans.json` | The 100 000-feature join plans: before/after `EXPLAIN (ANALYZE, BUFFERS)`, plus the controlled no-statistics reproduction and the service timings |
+| `mission-016-bench.json` | Machine-readable benchmark: five profiles at five sizes, staging, validation, queries, joins, tiles, plans, buffers, memory, versions and ceiling checks |
+| `mission-016-bench-report.md` | The generated human-readable benchmark tables and method |
+| `mission-016-demo.json` | The extended Aster Vale run: eight sources including 20 000 points, five jobs, twelve layers, published version and tile modes |
+| `mission-016-fixtures.json` | Deterministic fixture manifest for the extended demonstration, with SHA-256 and counts |
+| `mission-016-browser.json` | One `check-demo.mjs` run: twelve layers, tile requests, the text feature list, keyboard selection, axe, no external request |
+| `mission-016-demo-map.png` | The demonstration map with tiled layers drawn by MapLibre |
+| `mission-016-demo-source-only.png` | The same view with every derived layer hidden |
+| `mission-016-layer-panel.png` | Twelve layer rows with source type badges (`geojson` / `mvt`) |
+| `mission-016-feature-list.png` | The text feature list that replaces the map for selection |
+| `mission-016-feature-inspector.png` | An authoritative feature record opened from the list or a click |
+| `mission-016-delivery.png` | Measured tile request count and latency, and the zoom readout |
+| `mission-016-provenance.png` | Per-layer source/derived provenance panel |
+| `mission-016-derived-provenance.png` | Adopted derived assets with job, source and output checksums |
+| `mission-016-adoption.png` | The Versions page for the published demonstration version |
+| `mission-016-validation-findings.png` | Version-validation findings for the extended demonstration |
+| `mission-016-vector-jobs.png` | The Vector workspace listing the five succeeded synthetic jobs |
+
+## Mission 015 — vector processing and the synthetic demonstration
+
+| File | What it records |
+|---|---|
+| `mission-015-report.md` | Deliverables, verification, defects, limits and acceptance evidence |
+| `mission-015-bench.json` | 1 000, 10 000 and 100 000 synthetic features: staging, validation, queries, join, overlay, buffer, measurement, artifact size, memory, PostgreSQL/PostGIS versions and query plans |
+| `mission-015-demo.json` | The Aster Vale run: five validated sources, five succeeded jobs, five adopted products, published version and nine layers, with checksums and validation verdicts |
+| `mission-015-fixtures.json` | Deterministic fixture manifest with SHA-256, sizes and geometry types |
+| `mission-015-browser.json` | One `frontend/scripts/check-demo.mjs` run in Chromium: nine layers, toggles, opacity, feature inspection, axe, no external request |
+| `mission-015-demo-map.png` | The demonstration map with source and derived layers drawn by MapLibre from the API |
+| `mission-015-demo-source-only.png` | The same view with every derived layer hidden |
+| `mission-015-layer-panel.png` | Layer panel with independent toggles, opacity and provenance rows |
+| `mission-015-feature-inspector.png` | Feature attributes read from the clicked backend layer |
+| `mission-015-provenance.png` | Per-layer source/derived provenance panel |
+| `mission-015-derived-provenance.png` | The adopted derived assets with job, source and output checksums |
+| `mission-015-adoption.png` | The Versions page for the published demonstration version |
+| `mission-015-validation-findings.png` | 125 version-validation findings, 0 blocking |
+| `mission-015-vector-jobs.png` | The Vector workspace listing the five succeeded synthetic jobs |
+
+## Mission 014 — version integration and publication readiness
+
+| File | What it records |
+|---|---|
+| `mission-014-report.md` | Deliverables, verification, defects, limits and acceptance evidence |
+| `mission-014-load.json` | 14 jobs at the configured concurrency limit, with memory, storage, lock, recovery and API timings |
+| `mission-014-writer-interop.json` | Five writer outputs read by Rasterio 1.5.2 / GDAL 3.12.2, plus the reverse read |
+| `mission-014-versions-page.png` | The Versions page signed in against the live API, showing a real adopted asset and findings |
+
+
+## Mission 007 — map workspace
+
 ## Mission 007 — map workspace
 
 | File | What it records |

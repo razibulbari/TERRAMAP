@@ -1,0 +1,788 @@
+{
+  "tooling": {
+    "rasterio": "1.5.2",
+    "gdal": "3.12.2",
+    "geos": "3.14.1",
+    "rio_cogeo": "7.0.4",
+    "python": "3.14.5",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "method": "Our reader parsed the whole file in the application environment. GDAL opened the file through rasterio in a separate virtual environment and rio-cogeo validated it against the COG requirements.",
+  "files": [
+    {
+      "name": "byte.tif",
+      "size": 736,
+      "ours": {
+        "width": 20,
+        "height": 20,
+        "band_count": 1,
+        "dtype": "uint8",
+        "compression": "NONE",
+        "byte_order": "little",
+        "tiled": false,
+        "block_shape": null,
+        "overview_count": 0,
+        "overview_source": "none",
+        "nodata": null,
+        "crs_srid": 26711,
+        "origin": [
+          440720.0,
+          3751320.0
+        ],
+        "pixel_size": [
+          60.0,
+          60.0
+        ],
+        "header_before_data": false,
+        "cog_indicators": {
+          "tiled": false,
+          "compressed": false,
+          "compression_allowed": false,
+          "has_overviews": false,
+          "header_before_data": false,
+          "bigtiff": false
+        },
+        "notes": []
+      },
+      "our_reader": {
+        "elapsed_ms": 0.83,
+        "peak_traced_kib": 6.2,
+        "reads_whole_file": true
+      },
+      "gdal": {
+        "opened": true,
+        "driver": "GTiff",
+        "width": 20,
+        "height": 20,
+        "band_count": 1,
+        "dtype": "uint8",
+        "compression": "none",
+        "tiled": false,
+        "block_shape": [
+          20,
+          20
+        ],
+        "overview_count": 0,
+        "crs_srid": 26711,
+        "bounds": [
+          440720.0,
+          3750120.0,
+          441920.0,
+          3751320.0
+        ],
+        "nodata": null,
+        "is_bigtiff": false,
+        "open_ms": 24.63,
+        "peak_traced_kib": 19.2
+      },
+      "cog_validate": {
+        "is_cog": false,
+        "errors": [
+          "The offset of the main IFD should be < 300. It is 408 instead",
+          "The offset of the first block of the image should be after its IFD"
+        ],
+        "warnings": [],
+        "info": {}
+      },
+      "disagreements": []
+    },
+    {
+      "name": "float32.tif",
+      "size": 1936,
+      "ours": {
+        "width": 20,
+        "height": 20,
+        "band_count": 1,
+        "dtype": "float32",
+        "compression": "NONE",
+        "byte_order": "little",
+        "tiled": false,
+        "block_shape": null,
+        "overview_count": 0,
+        "overview_source": "none",
+        "nodata": null,
+        "crs_srid": 26711,
+        "origin": [
+          440720.0,
+          3751320.0
+        ],
+        "pixel_size": [
+          60.0,
+          60.0
+        ],
+        "header_before_data": false,
+        "cog_indicators": {
+          "tiled": false,
+          "compressed": false,
+          "compression_allowed": false,
+          "has_overviews": false,
+          "header_before_data": false,
+          "bigtiff": false
+        },
+        "notes": []
+      },
+      "our_reader": {
+        "elapsed_ms": 0.53,
+        "peak_traced_kib": 6.6,
+        "reads_whole_file": true
+      },
+      "gdal": {
+        "opened": true,
+        "driver": "GTiff",
+        "width": 20,
+        "height": 20,
+        "band_count": 1,
+        "dtype": "float32",
+        "compression": "none",
+        "tiled": false,
+        "block_shape": [
+          20,
+          20
+        ],
+        "overview_count": 0,
+        "crs_srid": 26711,
+        "bounds": [
+          440720.0,
+          3750120.0,
+          441920.0,
+          3751320.0
+        ],
+        "nodata": null,
+        "is_bigtiff": false,
+        "open_ms": 2.83,
+        "peak_traced_kib": 5.0
+      },
+      "cog_validate": {
+        "is_cog": false,
+        "errors": [
+          "The offset of the main IFD should be < 300. It is 1608 instead",
+          "The offset of the first block of the image should be after its IFD"
+        ],
+        "warnings": [],
+        "info": {}
+      },
+      "disagreements": []
+    },
+    {
+      "name": "int16.tif",
+      "size": 1136,
+      "ours": {
+        "width": 20,
+        "height": 20,
+        "band_count": 1,
+        "dtype": "int16",
+        "compression": "NONE",
+        "byte_order": "little",
+        "tiled": false,
+        "block_shape": null,
+        "overview_count": 0,
+        "overview_source": "none",
+        "nodata": null,
+        "crs_srid": 26711,
+        "origin": [
+          440720.0,
+          3751320.0
+        ],
+        "pixel_size": [
+          60.0,
+          60.0
+        ],
+        "header_before_data": false,
+        "cog_indicators": {
+          "tiled": false,
+          "compressed": false,
+          "compression_allowed": false,
+          "has_overviews": false,
+          "header_before_data": false,
+          "bigtiff": false
+        },
+        "notes": []
+      },
+      "our_reader": {
+        "elapsed_ms": 0.48,
+        "peak_traced_kib": 5.5,
+        "reads_whole_file": true
+      },
+      "gdal": {
+        "opened": true,
+        "driver": "GTiff",
+        "width": 20,
+        "height": 20,
+        "band_count": 1,
+        "dtype": "int16",
+        "compression": "none",
+        "tiled": false,
+        "block_shape": [
+          20,
+          20
+        ],
+        "overview_count": 0,
+        "crs_srid": 26711,
+        "bounds": [
+          440720.0,
+          3750120.0,
+          441920.0,
+          3751320.0
+        ],
+        "nodata": null,
+        "is_bigtiff": false,
+        "open_ms": 2.21,
+        "peak_traced_kib": 4.8
+      },
+      "cog_validate": {
+        "is_cog": false,
+        "errors": [
+          "The offset of the main IFD should be < 300. It is 808 instead",
+          "The offset of the first block of the image should be after its IFD"
+        ],
+        "warnings": [],
+        "info": {}
+      },
+      "disagreements": []
+    },
+    {
+      "name": "rgbsmall.tif",
+      "size": 5544,
+      "ours": {
+        "width": 50,
+        "height": 50,
+        "band_count": 3,
+        "dtype": "uint8",
+        "compression": "DEFLATE",
+        "byte_order": "little",
+        "tiled": false,
+        "block_shape": null,
+        "overview_count": 0,
+        "overview_source": "none",
+        "nodata": null,
+        "crs_srid": 4326,
+        "origin": [
+          -44.84032,
+          -22.932584
+        ],
+        "pixel_size": [
+          0.003432,
+          0.003432
+        ],
+        "header_before_data": false,
+        "cog_indicators": {
+          "tiled": false,
+          "compressed": true,
+          "compression_allowed": true,
+          "has_overviews": false,
+          "header_before_data": false,
+          "bigtiff": false
+        },
+        "notes": []
+      },
+      "our_reader": {
+        "elapsed_ms": 0.51,
+        "peak_traced_kib": 10.3,
+        "reads_whole_file": true
+      },
+      "gdal": {
+        "opened": true,
+        "driver": "GTiff",
+        "width": 50,
+        "height": 50,
+        "band_count": 3,
+        "dtype": "uint8",
+        "compression": "deflate",
+        "tiled": false,
+        "block_shape": [
+          50,
+          50
+        ],
+        "overview_count": 0,
+        "crs_srid": 4326,
+        "bounds": [
+          -44.84032,
+          -23.104184,
+          -44.66872,
+          -22.932584
+        ],
+        "nodata": null,
+        "is_bigtiff": false,
+        "open_ms": 1.77,
+        "peak_traced_kib": 4.8
+      },
+      "cog_validate": {
+        "is_cog": false,
+        "errors": [
+          "The offset of the main IFD should be < 300. It is 5202 instead",
+          "The offset of the first block of the image should be after its IFD"
+        ],
+        "warnings": [],
+        "info": {}
+      },
+      "disagreements": []
+    },
+    {
+      "name": "cog_strile_arrays_zeroified_when_possible.tif",
+      "size": 1262,
+      "ours": {
+        "width": 20,
+        "height": 20,
+        "band_count": 3,
+        "dtype": "uint8",
+        "compression": "LZW",
+        "byte_order": "little",
+        "tiled": true,
+        "block_shape": [
+          16,
+          16
+        ],
+        "overview_count": 0,
+        "overview_source": "ifd_chain",
+        "nodata": null,
+        "crs_srid": 32631,
+        "origin": [
+          500000.0,
+          4500000.0
+        ],
+        "pixel_size": [
+          10.0,
+          10.0
+        ],
+        "header_before_data": true,
+        "cog_indicators": {
+          "tiled": true,
+          "compressed": true,
+          "compression_allowed": true,
+          "has_overviews": false,
+          "header_before_data": true,
+          "bigtiff": false
+        },
+        "notes": [
+          "1 internal image(s) are transparency masks, not overviews"
+        ]
+      },
+      "our_reader": {
+        "elapsed_ms": 0.76,
+        "peak_traced_kib": 11.9,
+        "reads_whole_file": true
+      },
+      "gdal": {
+        "opened": true,
+        "driver": "GTiff",
+        "width": 20,
+        "height": 20,
+        "band_count": 3,
+        "dtype": "uint8",
+        "compression": "lzw",
+        "tiled": true,
+        "block_shape": [
+          16,
+          16
+        ],
+        "overview_count": 0,
+        "crs_srid": 32631,
+        "bounds": [
+          500000.0,
+          4499800.0,
+          500200.0,
+          4500000.0
+        ],
+        "nodata": null,
+        "is_bigtiff": false,
+        "open_ms": 5.09,
+        "peak_traced_kib": 4.7
+      },
+      "cog_validate": {
+        "is_cog": true,
+        "errors": [],
+        "warnings": [],
+        "info": {}
+      },
+      "disagreements": []
+    },
+    {
+      "name": "empty_nodata.tif",
+      "size": 159,
+      "ours": {
+        "width": 1,
+        "height": 1,
+        "band_count": 1,
+        "dtype": "uint8",
+        "compression": "NONE",
+        "byte_order": "little",
+        "tiled": false,
+        "block_shape": null,
+        "overview_count": 0,
+        "overview_source": "none",
+        "nodata": null,
+        "crs_srid": null,
+        "origin": null,
+        "pixel_size": null,
+        "header_before_data": true,
+        "cog_indicators": {
+          "tiled": false,
+          "compressed": false,
+          "compression_allowed": false,
+          "has_overviews": false,
+          "header_before_data": true,
+          "bigtiff": false
+        },
+        "notes": [
+          "the GDAL_NODATA tag is present but empty; no nodata value is used",
+          "no GeoKey directory: the file carries no CRS key"
+        ]
+      },
+      "our_reader": {
+        "elapsed_ms": 0.39,
+        "peak_traced_kib": 3.9,
+        "reads_whole_file": true
+      },
+      "gdal": {
+        "opened": true,
+        "driver": "GTiff",
+        "width": 1,
+        "height": 1,
+        "band_count": 1,
+        "dtype": "uint8",
+        "compression": "none",
+        "tiled": false,
+        "block_shape": [
+          1,
+          1
+        ],
+        "overview_count": 0,
+        "crs_srid": null,
+        "bounds": [
+          0.0,
+          1.0,
+          1.0,
+          0.0
+        ],
+        "nodata": null,
+        "is_bigtiff": false,
+        "open_ms": 2.04,
+        "peak_traced_kib": 179.9
+      },
+      "cog_validate": {
+        "is_cog": true,
+        "errors": [],
+        "warnings": [],
+        "info": {}
+      },
+      "disagreements": []
+    },
+    {
+      "name": "synthetic-cog.tif",
+      "size": 685,
+      "ours": {
+        "width": 32,
+        "height": 32,
+        "band_count": 1,
+        "dtype": "uint8",
+        "compression": "DEFLATE_ADOBE",
+        "byte_order": "little",
+        "tiled": true,
+        "block_shape": [
+          32,
+          32
+        ],
+        "overview_count": 1,
+        "overview_source": "ifd_chain",
+        "nodata": "255",
+        "crs_srid": 32631,
+        "origin": [
+          400000.0,
+          5000000.0
+        ],
+        "pixel_size": [
+          10.0,
+          10.0
+        ],
+        "header_before_data": true,
+        "cog_indicators": {
+          "tiled": true,
+          "compressed": true,
+          "compression_allowed": true,
+          "has_overviews": true,
+          "header_before_data": true,
+          "bigtiff": false
+        },
+        "notes": []
+      },
+      "our_reader": {
+        "elapsed_ms": 1.26,
+        "peak_traced_kib": 5.6,
+        "reads_whole_file": true
+      },
+      "gdal": {
+        "opened": true,
+        "driver": "GTiff",
+        "width": 32,
+        "height": 32,
+        "band_count": 1,
+        "dtype": "uint8",
+        "compression": "deflate",
+        "tiled": false,
+        "block_shape": [
+          32,
+          32
+        ],
+        "overview_count": 1,
+        "crs_srid": 32631,
+        "bounds": [
+          400000.0,
+          4999680.0,
+          400320.0,
+          5000000.0
+        ],
+        "nodata": 255.0,
+        "is_bigtiff": false,
+        "open_ms": 2.77,
+        "peak_traced_kib": 5.3
+      },
+      "cog_validate": {
+        "is_cog": true,
+        "errors": [],
+        "warnings": [],
+        "info": {}
+      },
+      "disagreements": []
+    },
+    {
+      "name": "tifffile-subifd-pyramid.tif",
+      "size": 1323,
+      "ours": {
+        "width": 64,
+        "height": 64,
+        "band_count": 1,
+        "dtype": "uint8",
+        "compression": "DEFLATE",
+        "byte_order": "little",
+        "tiled": true,
+        "block_shape": [
+          16,
+          16
+        ],
+        "overview_count": 2,
+        "overview_source": "subifd",
+        "nodata": null,
+        "crs_srid": 32631,
+        "origin": [
+          500000.0,
+          4500000.0
+        ],
+        "pixel_size": [
+          10.0,
+          10.0
+        ],
+        "header_before_data": false,
+        "cog_indicators": {
+          "tiled": true,
+          "compressed": true,
+          "compression_allowed": true,
+          "has_overviews": true,
+          "header_before_data": false,
+          "bigtiff": false
+        },
+        "notes": []
+      },
+      "our_reader": {
+        "elapsed_ms": 7.08,
+        "peak_traced_kib": 10.5,
+        "reads_whole_file": true
+      },
+      "gdal": {
+        "opened": true,
+        "driver": "GTiff",
+        "width": 64,
+        "height": 64,
+        "band_count": 1,
+        "dtype": "uint8",
+        "compression": "deflate",
+        "tiled": true,
+        "block_shape": [
+          16,
+          16
+        ],
+        "overview_count": 2,
+        "crs_srid": 32631,
+        "bounds": [
+          500000.0,
+          4499360.0,
+          500640.0,
+          4500000.0
+        ],
+        "nodata": null,
+        "is_bigtiff": false,
+        "open_ms": 2.84,
+        "peak_traced_kib": 4.1
+      },
+      "cog_validate": {
+        "is_cog": false,
+        "errors": [
+          "The offset of the first block of overview of index 0 should be after the one of the overview of index 1",
+          "The offset of the first block of the main resolution image should be after the one of the overview of index 1"
+        ],
+        "warnings": [],
+        "info": {}
+      },
+      "disagreements": []
+    },
+    {
+      "name": "synthetic-2048.tif",
+      "size": 24372,
+      "ours": {
+        "width": 2048,
+        "height": 2048,
+        "band_count": 1,
+        "dtype": "uint8",
+        "compression": "DEFLATE_ADOBE",
+        "byte_order": "little",
+        "tiled": true,
+        "block_shape": [
+          2048,
+          2048
+        ],
+        "overview_count": 1,
+        "overview_source": "ifd_chain",
+        "nodata": "255",
+        "crs_srid": 32631,
+        "origin": [
+          400000.0,
+          5000000.0
+        ],
+        "pixel_size": [
+          10.0,
+          10.0
+        ],
+        "header_before_data": true,
+        "cog_indicators": {
+          "tiled": true,
+          "compressed": true,
+          "compression_allowed": true,
+          "has_overviews": true,
+          "header_before_data": true,
+          "bigtiff": false
+        },
+        "notes": []
+      },
+      "our_reader": {
+        "elapsed_ms": 4.63,
+        "peak_traced_kib": 28.0,
+        "reads_whole_file": true
+      },
+      "gdal": {
+        "opened": true,
+        "driver": "GTiff",
+        "width": 2048,
+        "height": 2048,
+        "band_count": 1,
+        "dtype": "uint8",
+        "compression": "deflate",
+        "tiled": false,
+        "block_shape": [
+          2048,
+          2048
+        ],
+        "overview_count": 1,
+        "crs_srid": 32631,
+        "bounds": [
+          400000.0,
+          4979520.0,
+          420480.0,
+          5000000.0
+        ],
+        "nodata": 255.0,
+        "is_bigtiff": false,
+        "open_ms": 2.58,
+        "peak_traced_kib": 4.9
+      },
+      "cog_validate": {
+        "is_cog": false,
+        "errors": [
+          "The file is greater than 512xH or 512xW, but is not tiled",
+          "Overview of index 0 is not tiled"
+        ],
+        "warnings": [],
+        "info": {}
+      },
+      "disagreements": []
+    },
+    {
+      "name": "synthetic-4096-raw.tif",
+      "size": 20972000,
+      "ours": {
+        "width": 4096,
+        "height": 4096,
+        "band_count": 1,
+        "dtype": "uint8",
+        "compression": "NONE",
+        "byte_order": "little",
+        "tiled": true,
+        "block_shape": [
+          4096,
+          4096
+        ],
+        "overview_count": 1,
+        "overview_source": "ifd_chain",
+        "nodata": "255",
+        "crs_srid": 32631,
+        "origin": [
+          400000.0,
+          5000000.0
+        ],
+        "pixel_size": [
+          10.0,
+          10.0
+        ],
+        "header_before_data": true,
+        "cog_indicators": {
+          "tiled": true,
+          "compressed": false,
+          "compression_allowed": false,
+          "has_overviews": true,
+          "header_before_data": true,
+          "bigtiff": false
+        },
+        "notes": []
+      },
+      "our_reader": {
+        "elapsed_ms": 13.58,
+        "peak_traced_kib": 20484.9,
+        "reads_whole_file": true
+      },
+      "gdal": {
+        "opened": true,
+        "driver": "GTiff",
+        "width": 4096,
+        "height": 4096,
+        "band_count": 1,
+        "dtype": "uint8",
+        "compression": "none",
+        "tiled": false,
+        "block_shape": [
+          4096,
+          4096
+        ],
+        "overview_count": 1,
+        "crs_srid": 32631,
+        "bounds": [
+          400000.0,
+          4959040.0,
+          440960.0,
+          5000000.0
+        ],
+        "nodata": 255.0,
+        "is_bigtiff": false,
+        "open_ms": 2.51,
+        "peak_traced_kib": 4.7
+      },
+      "cog_validate": {
+        "is_cog": false,
+        "errors": [
+          "The file is greater than 512xH or 512xW, but is not tiled",
+          "Overview of index 0 is not tiled"
+        ],
+        "warnings": [],
+        "info": {}
+      },
+      "disagreements": []
+    }
+  ]
+}

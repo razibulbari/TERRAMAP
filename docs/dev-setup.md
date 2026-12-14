@@ -19,6 +19,28 @@ source .venv/Scripts/activate        # Windows Git Bash
 pip install -r backend/requirements-dev.txt
 ```
 
+`numpy` is direct from Mission 011 (the pixel decoder); shapely already installed
+it. The generated raster fixtures are produced by `backend/scripts/
+mission011_fixtures.py` with GDAL available; they are committed, so a normal
+development machine does not need GDAL.
+
+`shapely` and `pyproj` are required from Mission 009. pyproj ships its own PROJ
+build and PROJ data; the raster reader does not need GDAL. `tifffile` and
+`imagecodecs` come from `requirements-dev.txt` only: they write files with an
+independent encoder for the interoperability tests, and the application never
+imports them. A machine without them skips those tests.
+
+The Rust accelerator is optional and off by default. A plain checkout needs no
+Rust: `test_rust_engine.py` skips when the extension is absent. To build it, see
+`docs/rust-engine.md` §7.
+
+Check the PROJ version and the grid inventory with:
+
+```bash
+python -c "from pyproj import __proj_version__; print(__proj_version__)"
+python -m app.cli show-config   # from backend/, prints non-secret settings
+```
+
 ## 2. Configuration
 
 ```bash
@@ -144,6 +166,18 @@ cd backend && python -m app.cli check-storage
 | `alembic` says no such command | Run it from `backend/`, with the venv active |
 | Frontend shows "API not reachable" | Backend is not on 127.0.0.1:8000 |
 | Bootstrap refused | Already completed, or the flag is false |
+
+## 9b. Docker (authored, not yet verified on this machine)
+
+```bash
+docker compose up --build               # integration profile
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up   # hot reload
+```
+
+Services: `db` (PostGIS 16-3.4), `backend`, `worker`, `frontend`. Data is kept
+in the named volumes `terramap-db-data` and `terramap-storage`. No Docker
+runtime was available on the machine that produced this repository, so the
+images were not built or run; see `docs/quality/mission-017-report.md`.
 
 ## 10. Windows notes
 

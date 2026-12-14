@@ -1,10 +1,53 @@
 # TERRAMAP
 
-Scientific GIS and spatial analysis platform. Initial region: Khulna District, Bangladesh.
+Scientific GIS and spatial analysis platform. Current demonstration data is the
+synthetic **Aster Vale** dataset (a fictional 4 km × 4 km area at 20° E,
+60° N). TERRAMAP does not ship with real geographic data, and no real dataset
+has been approved for use.
 
-Phase 0 architecture is in `docs/`. Mission 003 builds the foundation only: no datasets, no published layers.
+## Architecture
 
-## Quick start
+TERRAMAP is a modular monolith:
+
+- **FastAPI** backend with typed configuration, error codes, structured logging
+  and opaque session tokens.
+- **PostgreSQL 16 + PostGIS 3.4** as the authoritative geometry engine. All
+  spatial operations run in the database; no other geometry engine exists.
+- **Filesystem storage** behind an object-storage abstraction (`bronze/`,
+  `silver/`, `derived/`, `tiles/`, `stac/`, `logs/`, `cache/`). Bronze is
+  write-once and immutable.
+- **React + TypeScript** frontend with MapLibre GL for vector tiles.
+- **Background worker** that claims jobs from the same PostgreSQL table
+  (`FOR UPDATE SKIP LOCKED`), so several workers can run without a separate
+  queue.
+- **Optional Rust accelerator** (PyO3) for window statistics. Off by default;
+  a missing extension is an error, never a silent fallback.
+
+## Current capabilities
+
+See `docs/capability-matrix.md` for the full matrix. In short:
+
+- Implemented and verified: authentication, catalogue and region browsing,
+  licence-gated layer discovery, raster processing pipeline with derived
+  products and adoption, vector processing on PostGIS (staging, validation,
+  repair, queries, joins, jobs, provenance), on-demand MVT vector tiles, and
+  the synthetic Aster Vale demonstration map.
+- Deferred: PMTiles archive delivery (ADR-018), S3/MinIO storage adapters,
+  STAC generation, rasterio/GDAL adoption.
+- Blocked: real datasets and licence approval (V-01 to V-08).
+
+## Technology stack
+
+| Layer | Technology |
+|---|---|
+| Backend | Python 3.12+, FastAPI, SQLAlchemy 2, Alembic, psycopg |
+| Database | PostgreSQL 16 + PostGIS 3.4 (+ pgcrypto, ltree, pg_trgm) |
+| Frontend | React 19, TypeScript 5.6, Vite 6, MapLibre GL 5 |
+| Geospatial | Shapely 2, pyproj 3 (bundled PROJ), NumPy |
+| Optional | Rust (PyO3) accelerator, nginx (container image) |
+| Tests | pytest, Vitest, Playwright, axe-core |
+
+## Installation
 
 ```bash
 # 1. Python environment
@@ -14,32 +57,106 @@ pip install -r backend/requirements-dev.txt
 
 # 2. Configuration
 cp .env.example .env               # then edit the session secret
+# Generate one with: python -c "import secrets; print(secrets.token_urlsafe(48))"
 
-# 3. Database (needs Docker)
-docker compose up -d
-cd backend && alembic upgrade head
+# 3. Database
+docker compose up -d db
+cd backend && alembic upgrade head && python -m app.seed
 
-# 4. One-time admin bootstrap
-cd backend && python -m app.cli bootstrap-admin --email admin@terramap.local
+# 4. First administrator (once)
+cd backend
+# .env: TERRAMAP_BOOTSTRAP_ENABLED=true
+python -m app.cli bootstrap-admin --email admin@terramap.local
+# then set TERRAMAP_BOOTSTRAP_ENABLED=false and restart
 
 # 5. API
 cd backend && uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+# 5b. Processing worker (separate process)
+cd backend && python -m app.modules.processing.worker --poll 2
 
 # 6. Frontend
 cd frontend && npm install && npm run dev
 ```
 
-Full setup notes: `docs/dev-setup.md`.
-Ownership and contracts: `docs/agent-ownership.md`.
+Full notes: `docs/dev-setup.md`. Ownership and contracts: `docs/agent-ownership.md`.
 
-## Status
+## Docker
 
-| Item | State |
-|---|---|
-| Repository and CI | done |
-| Configuration and validation | done |
-| Database migrations (12) | written, offline SQL verified |
-| Storage abstraction + filesystem adapter | done |
-| Authentication bootstrap and policy | done |
-| Frontend shell | done |
-| Datasets, layers, tiling | not started, not authorised |
+A clean checkout can be built and started with Docker Compose:
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+This starts PostgreSQL + PostGIS, the API, the worker and the frontend. Data is
+kept in named volumes (`terramap-db-data`, `terramap-storage`). For local
+development with hot reload use `docker compose -f docker-compose.yml -f
+docker-compose.dev.yml up`. See `docs/dev-setup.md` and the Docker section of
+`docs/operations.md`.
+
+Docker images were authored but could not be built on the machine that
+produced this repository (no Docker runtime); the compose file is validated
+structurally only. See `docs/quality/mission-017-report.md`.
+
+## Database configuration
+
+- `TERRAMAP_DATABASE_URL` points at PostgreSQL 16 + PostGIS 3.4.
+- Migrations live in `backend/migrations/versions/` (head `0018`).
+- `alembic upgrade head` applies all migrations; `alembic upgrade head --sql`
+  emits the SQL without applying it.
+- The migrations expect the `postgis`, `pgcrypto`, `ltree` and `pg_trgm`
+  extensions to be installable by the connecting role.
+
+## Testing
+
+```bash
+cd backend
+python -m pytest -q                 # unit tests, no database needed
+python -m pytest -q -m integration  # needs TERRAMAP_DATABASE_URL
+alembic upgrade head --sql > /dev/null
+
+cd frontend
+npm run typecheck
+npm run test
+npm run build
+```
+
+The CI workflow (`.github/workflows/ci.yml`) runs backend unit tests, the
+migration chain and integration tests against a PostGIS service, the Rust
+extension, a writer interoperability check and the frontend checks. It has not
+been executed on a GitHub runner from this repository yet; the local run
+equivalents are recorded in `docs/quality/mission-017-report.md`.
+
+## Current limitations
+
+- No real datasets and no approved licences. All real sources stay quarantined
+  (ADM-01) or unresolved.
+- Synthetic data only (Aster Vale). It is not Khulna, not Bangladesh and not
+  a real place.
+- PMTiles archive delivery is deferred (ADR-018).
+- S3 and MinIO storage adapters are not implemented.
+- STAC generation is not implemented.
+- The 200 000-feature threshold is provisional and varies by operation
+  (see `docs/vector-processing.md`).
+- A human screen-reader audit has not been performed.
+
+## Licensing and publication safeguards
+
+- Default deny on every licence action. Quarantine is the default for an
+  unreviewed source.
+- Publication needs a resolved licence permission. Internal viewing and
+  analysis, public visualisation, download and redistribution are separate
+  permissions.
+- Bronze objects are immutable and cannot be overwritten or deleted.
+- No real geographic data is published by this repository. Synthetic data is
+  labelled synthetic in the licence code, dataset title and every layer title.
+- Demo accounts use a generated or user-supplied password; no credential is
+  committed.
+
+## Documentation
+
+- `docs/README.md` — architecture package index and ADR index.
+- `docs/quality/` — per-mission reports and benchmark evidence.
+- `docs/verification-tasks.md` — verification register (V-01 …).
+- `docs/capability-matrix.md` — implemented / partial / deferred / blocked.

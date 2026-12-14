@@ -113,6 +113,14 @@ Indexes: GIST(`geom`), GIN(`properties`), btree(`layer_id`). Partition by `layer
 ### `validation_report`
 `id`, `dataset_version_id`, `asset_id`, `rule_code`, `severity` enum(`blocking`,`warning`,`info`), `passed`, `message`, `detail` jsonb, `run_id`, `created_at`.
 
+`rule_code` is a constrained vocabulary. Migration 0013 replaced the original
+nine codes with the nine plus the ingestion pipeline codes; migration 0014 keeps
+that list and also accepts any new code that matches the pipeline namespace
+pattern `^(VECTOR|RASTER|INGEST|INTEGRITY|PIPELINE)_[A-Z][A-Z0-9_]{2,57}$`. The
+exact vocabulary stays in `app/modules/ingestion/checks.py::RULE_CODES`, and a
+unit test compares it with the migration, so a new rule is still reviewed in
+code even though it no longer needs a migration.
+
 ---
 
 ## 5. Publication

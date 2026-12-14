@@ -1,0 +1,412 @@
+{
+  "mission": "016",
+  "generated_at": "2026-12-14T04:47:26Z",
+  "machine": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.14.5",
+    "cpu_count": 8
+  },
+  "config": {
+    "vector_query_timeout_ms": 5000,
+    "vector_join_max_pairs": 1000
+  },
+  "database": {
+    "postgresql": "PostgreSQL 16.10, compiled by Visual C++ build 1944, 64-bit",
+    "postgis": "POSTGIS=\"3.7.0 3.7.0\" [EXTENSION] PGSQL=\"160\" GEOS=\"3.15.1-CAPI-1.21.2\" PROJ=\"9.8.1 NETWORK_ENABLED=OFF URL_ENDPOINT= USER_WRITABLE_DIRECTORY=C:\\Users\\Kitsune\\AppData\\Local/proj\" (compiled against PROJ 9.8.1) LIBXML=\"2.12.5\" LIBJSON=\"0.16\" LIBPROTOBUF=\"1.2.1\" WAGYU=\"0.5.0 (Internal)\"",
+    "settings": {
+      "maintenance_work_mem": "65536",
+      "max_parallel_workers_per_gather": "2",
+      "shared_buffers": "16384",
+      "work_mem": "4096"
+    }
+  },
+  "sources": {
+    "points": {
+      "id": "474fbb6d-f96f-4fb4-b586-e0b88b4c9086",
+      "features": 100000
+    },
+    "polygons": {
+      "id": "8aa3357c-b19c-451c-a64e-78b4f76b8103",
+      "features": 30
+    }
+  },
+  "plans": {
+    "before_analyze": {
+      "count_exact": {
+        "sql": "SELECT count(*) FROM vector_source_feature s JOIN vector_source_feature t ON t.source_id = :target AND ST_Intersects(t.geom, s.geom) WHERE s.source_id = :source",
+        "wall_ms": 15.51,
+        "planning_ms": 3.502,
+        "execution_ms": 10.982,
+        "nodes": [
+          {
+            "Node Type": "Aggregate",
+            "Plan Rows": 1,
+            "Plan Width": 8,
+            "Actual Rows": 1,
+            "Actual Loops": 1,
+            "Actual Total Time": 10.696
+          },
+          {
+            "Node Type": "Nested Loop",
+            "Join Type": "Inner",
+            "Plan Rows": 436,
+            "Plan Width": 0,
+            "Actual Rows": 7568,
+            "Actual Loops": 1,
+            "Actual Total Time": 10.383
+          },
+          {
+            "Node Type": "Index Scan",
+            "Relation Name": "vector_source_feature",
+            "Index Name": "ix_vector_source_feature_source",
+            "Index Cond": "(source_id = '8aa3357c-b19c-451c-a64e-78b4f76b8103'::uuid)",
+            "Plan Rows": 12,
+            "Plan Width": 32,
+            "Actual Rows": 30,
+            "Actual Loops": 1,
+            "Actual Total Time": 0.031
+          },
+          {
+            "Node Type": "Index Scan",
+            "Relation Name": "vector_source_feature",
+            "Index Name": "ix_vector_source_feature_geom",
+            "Index Cond": "(geom && t.geom)",
+            "Filter": "((source_id = '474fbb6d-f96f-4fb4-b586-e0b88b4c9086'::uuid) AND st_intersects(t.geom, geom))",
+            "Plan Rows": 10,
+            "Plan Width": 32,
+            "Actual Rows": 252,
+            "Actual Loops": 30,
+            "Actual Total Time": 0.331,
+            "Rows Removed by Filter": 58
+          }
+        ],
+        "seq_scan": false,
+        "gist_index": true
+      },
+      "page": {
+        "sql": "SELECT s.feature_ref, t.feature_ref FROM vector_source_feature s JOIN vector_source_feature t ON t.source_id = :target AND ST_Intersects(t.geom, s.geom) WHERE s.source_id = :source ORDER BY s.id, t.id LIMIT 100 OFFSET 0",
+        "wall_ms": 11.7,
+        "planning_ms": 1.369,
+        "execution_ms": 9.41,
+        "nodes": [
+          {
+            "Node Type": "Limit",
+            "Plan Rows": 100,
+            "Plan Width": 30,
+            "Actual Rows": 100,
+            "Actual Loops": 1,
+            "Actual Total Time": 9.323
+          },
+          {
+            "Node Type": "Sort",
+            "Plan Rows": 436,
+            "Plan Width": 30,
+            "Actual Rows": 100,
+            "Actual Loops": 1,
+            "Actual Total Time": 9.317,
+            "Sort Method": "top-N heapsort",
+            "Sort Key": [
+              "s.id",
+              "t.id"
+            ],
+            "Sort Space Used": 39
+          },
+          {
+            "Node Type": "Nested Loop",
+            "Join Type": "Inner",
+            "Plan Rows": 436,
+            "Plan Width": 30,
+            "Actual Rows": 7568,
+            "Actual Loops": 1,
+            "Actual Total Time": 8.347
+          },
+          {
+            "Node Type": "Index Scan",
+            "Relation Name": "vector_source_feature",
+            "Index Name": "ix_vector_source_feature_source",
+            "Index Cond": "(source_id = '8aa3357c-b19c-451c-a64e-78b4f76b8103'::uuid)",
+            "Plan Rows": 12,
+            "Plan Width": 47,
+            "Actual Rows": 30,
+            "Actual Loops": 1,
+            "Actual Total Time": 0.021
+          },
+          {
+            "Node Type": "Index Scan",
+            "Relation Name": "vector_source_feature",
+            "Index Name": "ix_vector_source_feature_geom",
+            "Index Cond": "(geom && t.geom)",
+            "Filter": "((source_id = '474fbb6d-f96f-4fb4-b586-e0b88b4c9086'::uuid) AND st_intersects(t.geom, geom))",
+            "Plan Rows": 10,
+            "Plan Width": 47,
+            "Actual Rows": 252,
+            "Actual Loops": 30,
+            "Actual Total Time": 0.258,
+            "Rows Removed by Filter": 58
+          }
+        ],
+        "seq_scan": false,
+        "gist_index": true
+      }
+    },
+    "after_analyze": {
+      "count_exact": {
+        "sql": "SELECT count(*) FROM vector_source_feature s JOIN vector_source_feature t ON t.source_id = :target AND ST_Intersects(t.geom, s.geom) WHERE s.source_id = :source",
+        "wall_ms": 12.62,
+        "planning_ms": 2.591,
+        "execution_ms": 9.341,
+        "nodes": [
+          {
+            "Node Type": "Aggregate",
+            "Plan Rows": 1,
+            "Plan Width": 8,
+            "Actual Rows": 1,
+            "Actual Loops": 1,
+            "Actual Total Time": 9.32
+          },
+          {
+            "Node Type": "Nested Loop",
+            "Join Type": "Inner",
+            "Plan Rows": 1657,
+            "Plan Width": 0,
+            "Actual Rows": 7568,
+            "Actual Loops": 1,
+            "Actual Total Time": 9.024
+          },
+          {
+            "Node Type": "Index Scan",
+            "Relation Name": "vector_source_feature",
+            "Index Name": "ix_vector_source_feature_source",
+            "Index Cond": "(source_id = '8aa3357c-b19c-451c-a64e-78b4f76b8103'::uuid)",
+            "Plan Rows": 30,
+            "Plan Width": 32,
+            "Actual Rows": 30,
+            "Actual Loops": 1,
+            "Actual Total Time": 0.019
+          },
+          {
+            "Node Type": "Index Scan",
+            "Relation Name": "vector_source_feature",
+            "Index Name": "ix_vector_source_feature_geom",
+            "Index Cond": "(geom && t.geom)",
+            "Filter": "((source_id = '474fbb6d-f96f-4fb4-b586-e0b88b4c9086'::uuid) AND st_intersects(t.geom, geom))",
+            "Plan Rows": 10,
+            "Plan Width": 32,
+            "Actual Rows": 252,
+            "Actual Loops": 30,
+            "Actual Total Time": 0.284,
+            "Rows Removed by Filter": 58
+          }
+        ],
+        "seq_scan": false,
+        "gist_index": true
+      },
+      "count_bbox_prefilter": {
+        "sql": "SELECT count(*) FROM vector_source_feature s JOIN vector_source_feature t ON t.source_id = :target AND t.geom && s.geom AND ST_Intersects(t.geom, s.geom) WHERE s.source_id = :source",
+        "wall_ms": 11.31,
+        "planning_ms": 1.264,
+        "execution_ms": 9.27,
+        "nodes": [
+          {
+            "Node Type": "Aggregate",
+            "Plan Rows": 1,
+            "Plan Width": 8,
+            "Actual Rows": 1,
+            "Actual Loops": 1,
+            "Actual Total Time": 9.243
+          },
+          {
+            "Node Type": "Nested Loop",
+            "Join Type": "Inner",
+            "Plan Rows": 1,
+            "Plan Width": 0,
+            "Actual Rows": 7568,
+            "Actual Loops": 1,
+            "Actual Total Time": 8.935
+          },
+          {
+            "Node Type": "Index Scan",
+            "Relation Name": "vector_source_feature",
+            "Index Name": "ix_vector_source_feature_source",
+            "Index Cond": "(source_id = '8aa3357c-b19c-451c-a64e-78b4f76b8103'::uuid)",
+            "Plan Rows": 30,
+            "Plan Width": 32,
+            "Actual Rows": 30,
+            "Actual Loops": 1,
+            "Actual Total Time": 0.018
+          },
+          {
+            "Node Type": "Index Scan",
+            "Relation Name": "vector_source_feature",
+            "Index Name": "ix_vector_source_feature_geom",
+            "Index Cond": "((geom && t.geom) AND (geom && t.geom))",
+            "Filter": "((source_id = '474fbb6d-f96f-4fb4-b586-e0b88b4c9086'::uuid) AND st_intersects(t.geom, geom))",
+            "Plan Rows": 1,
+            "Plan Width": 32,
+            "Actual Rows": 252,
+            "Actual Loops": 30,
+            "Actual Total Time": 0.282,
+            "Rows Removed by Filter": 58
+          }
+        ],
+        "seq_scan": false,
+        "gist_index": true
+      },
+      "page": {
+        "sql": "SELECT s.feature_ref, t.feature_ref FROM vector_source_feature s JOIN vector_source_feature t ON t.source_id = :target AND ST_Intersects(t.geom, s.geom) WHERE s.source_id = :source ORDER BY s.id, t.id LIMIT 100 OFFSET 0",
+        "wall_ms": 10.41,
+        "planning_ms": 0.662,
+        "execution_ms": 9.036,
+        "nodes": [
+          {
+            "Node Type": "Limit",
+            "Plan Rows": 100,
+            "Plan Width": 32,
+            "Actual Rows": 100,
+            "Actual Loops": 1,
+            "Actual Total Time": 9.009
+          },
+          {
+            "Node Type": "Sort",
+            "Plan Rows": 1657,
+            "Plan Width": 32,
+            "Actual Rows": 100,
+            "Actual Loops": 1,
+            "Actual Total Time": 9.004,
+            "Sort Method": "top-N heapsort",
+            "Sort Key": [
+              "s.id",
+              "t.id"
+            ],
+            "Sort Space Used": 39
+          },
+          {
+            "Node Type": "Nested Loop",
+            "Join Type": "Inner",
+            "Plan Rows": 1657,
+            "Plan Width": 32,
+            "Actual Rows": 7568,
+            "Actual Loops": 1,
+            "Actual Total Time": 8.113
+          },
+          {
+            "Node Type": "Index Scan",
+            "Relation Name": "vector_source_feature",
+            "Index Name": "ix_vector_source_feature_source",
+            "Index Cond": "(source_id = '8aa3357c-b19c-451c-a64e-78b4f76b8103'::uuid)",
+            "Plan Rows": 30,
+            "Plan Width": 48,
+            "Actual Rows": 30,
+            "Actual Loops": 1,
+            "Actual Total Time": 0.013
+          },
+          {
+            "Node Type": "Index Scan",
+            "Relation Name": "vector_source_feature",
+            "Index Name": "ix_vector_source_feature_geom",
+            "Index Cond": "(geom && t.geom)",
+            "Filter": "((source_id = '474fbb6d-f96f-4fb4-b586-e0b88b4c9086'::uuid) AND st_intersects(t.geom, geom))",
+            "Plan Rows": 10,
+            "Plan Width": 48,
+            "Actual Rows": 252,
+            "Actual Loops": 30,
+            "Actual Total Time": 0.25,
+            "Rows Removed by Filter": 58
+          }
+        ],
+        "seq_scan": false,
+        "gist_index": true
+      },
+      "page_bbox_keyset": {
+        "sql": "SELECT s.feature_ref, t.feature_ref FROM vector_source_feature s JOIN vector_source_feature t ON t.source_id = :target AND t.geom && s.geom AND ST_Intersects(t.geom, s.geom) WHERE s.source_id = :source AND s.id > 0 ORDER BY s.id, t.id LIMIT 100 OFFSET 0",
+        "wall_ms": 13.74,
+        "planning_ms": 1.238,
+        "execution_ms": 10.974,
+        "nodes": [
+          {
+            "Node Type": "Limit",
+            "Plan Rows": 1,
+            "Plan Width": 32,
+            "Actual Rows": 100,
+            "Actual Loops": 1,
+            "Actual Total Time": 10.911
+          },
+          {
+            "Node Type": "Sort",
+            "Plan Rows": 1,
+            "Plan Width": 32,
+            "Actual Rows": 100,
+            "Actual Loops": 1,
+            "Actual Total Time": 10.902,
+            "Sort Method": "top-N heapsort",
+            "Sort Key": [
+              "s.id",
+              "t.id"
+            ],
+            "Sort Space Used": 39
+          },
+          {
+            "Node Type": "Nested Loop",
+            "Join Type": "Inner",
+            "Plan Rows": 1,
+            "Plan Width": 32,
+            "Actual Rows": 7568,
+            "Actual Loops": 1,
+            "Actual Total Time": 9.88
+          },
+          {
+            "Node Type": "Index Scan",
+            "Relation Name": "vector_source_feature",
+            "Index Name": "ix_vector_source_feature_source",
+            "Index Cond": "(source_id = '8aa3357c-b19c-451c-a64e-78b4f76b8103'::uuid)",
+            "Plan Rows": 30,
+            "Plan Width": 48,
+            "Actual Rows": 30,
+            "Actual Loops": 1,
+            "Actual Total Time": 0.031
+          },
+          {
+            "Node Type": "Index Scan",
+            "Relation Name": "vector_source_feature",
+            "Index Name": "ix_vector_source_feature_geom",
+            "Index Cond": "((geom && t.geom) AND (geom && t.geom))",
+            "Filter": "((id > 0) AND (source_id = '474fbb6d-f96f-4fb4-b586-e0b88b4c9086'::uuid) AND st_intersects(t.geom, geom))",
+            "Plan Rows": 1,
+            "Plan Width": 48,
+            "Actual Rows": 252,
+            "Actual Loops": 30,
+            "Actual Total Time": 0.305,
+            "Rows Removed by Filter": 58
+          }
+        ],
+        "seq_scan": false,
+        "gist_index": true
+      }
+    }
+  },
+  "service": {
+    "intersects": {
+      "service_ms": 40.42,
+      "error": null,
+      "total": 7568,
+      "count": 100
+    },
+    "within": {
+      "service_ms": 5.76,
+      "error": null,
+      "total": 0,
+      "count": 0
+    },
+    "nearest": {
+      "service_ms": 67.02,
+      "error": null,
+      "total": 100000,
+      "count": 100
+    }
+  },
+  "statistics_before_analyze": {
+    "live_tuples": 112067,
+    "last_analyze": "None",
+    "last_autoanalyze": "2026-12-14 10:17:24.272852+06:00"
+  }
+}

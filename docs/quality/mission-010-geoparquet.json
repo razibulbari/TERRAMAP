@@ -1,0 +1,55 @@
+{
+  "evaluated": "2026-12-12",
+  "environment": {
+    "pyarrow": "26.0.1",
+    "shapely": "2.1.2",
+    "python": "3.14.5",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "installed_package_size_mib": {
+    "pyarrow": 89.45,
+    "shapely": 6.15
+  },
+  "format": {
+    "geo_metadata_version": "1.1.0",
+    "primary_column": "geometry",
+    "columns": {
+      "geometry": {
+        "encoding": "WKB",
+        "geometry_types": [
+          "Polygon"
+        ],
+        "crs": null,
+        "edges": "planar"
+      }
+    },
+    "required_by_spec": [
+      "parquet file with an optional 'geo' metadata key",
+      "primary_column naming the geometry column",
+      "encoding WKB or WKT, plus geometry_types",
+      "CRS as PROJJSON or null",
+      "optional bbox and covering columns for spatial filtering"
+    ],
+    "crs_absent": true
+  },
+  "write": {
+    "features": 1500,
+    "file_bytes": 13603,
+    "write_ms": 2.95
+  },
+  "read_metadata": {
+    "read_ms": 6.06,
+    "peak_traced_kib": 3.7
+  },
+  "read_all": {
+    "read_ms": 407.53,
+    "valid_geometries": 1500,
+    "bounds": [
+      400000.0,
+      5000000.0,
+      402139.0,
+      5000640.0
+    ]
+  },
+  "conclusion": "GeoParquet 1.1 is readable with pyarrow plus a WKB decoder and one extra metadata contract. It adds a large binary dependency and one more code path for a format the qualified sources do not distribute. Not in the initial production set; revisit when a source offers it or when a row-group level filter is needed."
+}

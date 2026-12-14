@@ -1,0 +1,252 @@
+{
+ "crs": {
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::4326"
+  },
+  "type": "name"
+ },
+ "features": [
+  {
+   "geometry": {
+    "coordinates": [
+     20.004,
+     60.005
+    ],
+    "type": "Point"
+   },
+   "id": "site-01",
+   "properties": {
+    "kind": "well",
+    "observed": "2026-12-01",
+    "reading": 4.2,
+    "site_id": "S01",
+    "synthetic": true
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     20.008,
+     60.015
+    ],
+    "type": "Point"
+   },
+   "id": "site-02",
+   "properties": {
+    "kind": "gauge",
+    "observed": "2026-12-01",
+    "reading": 4.9,
+    "site_id": "S02",
+    "synthetic": true
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     20.014,
+     60.003
+    ],
+    "type": "Point"
+   },
+   "id": "site-03",
+   "properties": {
+    "kind": "spring",
+    "observed": "2026-12-01",
+    "reading": 5.6,
+    "site_id": "S03",
+    "synthetic": true
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     20.018,
+     60.012
+    ],
+    "type": "Point"
+   },
+   "id": "site-04",
+   "properties": {
+    "kind": "well",
+    "observed": "2026-12-01",
+    "reading": 6.3,
+    "site_id": "S04",
+    "synthetic": true
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     20.023,
+     60.006
+    ],
+    "type": "Point"
+   },
+   "id": "site-05",
+   "properties": {
+    "kind": "gauge",
+    "observed": "2026-12-01",
+    "reading": null,
+    "site_id": "S05",
+    "synthetic": true
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     20.028,
+     60.016
+    ],
+    "type": "Point"
+   },
+   "id": "site-06",
+   "properties": {
+    "kind": "spring",
+    "observed": "2026-12-01",
+    "reading": 7.7,
+    "site_id": "S06",
+    "synthetic": true
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     20.034,
+     60.004
+    ],
+    "type": "Point"
+   },
+   "id": "site-07",
+   "properties": {
+    "kind": "well",
+    "observed": "2026-12-01",
+    "reading": 8.4,
+    "site_id": "S07",
+    "synthetic": true
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     20.037,
+     60.013
+    ],
+    "type": "Point"
+   },
+   "id": "site-08",
+   "properties": {
+    "kind": "gauge",
+    "observed": "2026-12-01",
+    "reading": 9.1,
+    "site_id": "S08",
+    "synthetic": true
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     20.006,
+     60.024
+    ],
+    "type": "Point"
+   },
+   "id": "site-09",
+   "properties": {
+    "kind": "spring",
+    "observed": "2026-12-01",
+    "reading": 9.8,
+    "site_id": "S09",
+    "synthetic": true
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     20.016,
+     60.034
+    ],
+    "type": "Point"
+   },
+   "id": "site-10",
+   "properties": {
+    "kind": "well",
+    "observed": "2026-12-01",
+    "reading": null,
+    "site_id": "S10",
+    "synthetic": true
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     20.046,
+     60.046
+    ],
+    "type": "Point"
+   },
+   "id": "site-11",
+   "properties": {
+    "kind": "gauge",
+    "observed": "2026-12-01",
+    "reading": 11.2,
+    "site_id": "S11",
+    "synthetic": true
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     20.05,
+     60.005
+    ],
+    "type": "Point"
+   },
+   "id": "site-12",
+   "properties": {
+    "kind": "spring",
+    "observed": "2026-12-01",
+    "reading": 11.9,
+    "site_id": "S12",
+    "synthetic": true
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      20.011,
+      60.021
+     ],
+     [
+      20.012,
+      60.022
+     ]
+    ],
+    "type": "MultiPoint"
+   },
+   "id": "site-multi-13",
+   "properties": {
+    "kind": "well",
+    "observed": "2026-12-01",
+    "reading": 4.4,
+    "site_id": "S13",
+    "synthetic": true
+   },
+   "type": "Feature"
+  }
+ ],
+ "name": "SYNTHETIC Aster Vale demonstration",
+ "type": "FeatureCollection"
+}

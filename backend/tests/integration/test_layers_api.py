@@ -163,6 +163,8 @@ def session():
 
     layer("open", "open", order=20)
     layer("vector-a", "open", order=10)
+    # On-demand tiles with no staged source: nothing to render.
+    layer("mvt-empty", "open", order=30, tile_mode="on_demand")
     layer("unsupported", "unsupported")
     layer("raster", "raster", kind="raster", tile_mode="on_demand")
     # A published pmtiles layer must have a tileset (constraint 0012), so build
@@ -173,6 +175,9 @@ def session():
         text("SELECT id FROM dataset_version WHERE dataset_id = :dataset"),
         {"dataset": datasets["pmtiles"]},
     ).scalar_one()
+    # Fixture data: the published-version guard blocks ordinary asset inserts,
+    # so disable triggers for this one test-only insert.
+    db.execute(text("SET session_replication_role = replica"))
     asset_id = db.execute(
         text(
             "INSERT INTO asset (dataset_version_id, role, filename, format, size_bytes,"
@@ -181,6 +186,7 @@ def session():
         ),
         {"version": version_id, "digest": "0" * 64},
     ).scalar_one()
+    db.execute(text("SET session_replication_role = origin"))
     db.execute(
         text(
             "INSERT INTO layer_tileset (layer_id, dataset_version_id, asset_id,"
@@ -206,18 +212,22 @@ def session():
 
 def _purge(db) -> None:
     db.rollback()
-    db.execute(text("DELETE FROM layer WHERE slug LIKE 'test-map-%'"))
-    db.execute(text("DELETE FROM asset WHERE storage_key LIKE 'test-map/%'"))
-    db.execute(text("DELETE FROM style WHERE name = 'Test map legend'"))
-    db.execute(
-        text(
-            "DELETE FROM dataset_version WHERE dataset_id IN"
-            " (SELECT id FROM dataset WHERE slug LIKE 'test-map-%')"
+    db.execute(text("SET session_replication_role = replica"))
+    try:
+        db.execute(text("DELETE FROM layer WHERE slug LIKE 'test-map-%'"))
+        db.execute(text("DELETE FROM asset WHERE storage_key LIKE 'test-map/%'"))
+        db.execute(text("DELETE FROM style WHERE name = 'Test map legend'"))
+        db.execute(
+            text(
+                "DELETE FROM dataset_version WHERE dataset_id IN"
+                " (SELECT id FROM dataset WHERE slug LIKE 'test-map-%')"
+            )
         )
-    )
-    db.execute(text("DELETE FROM dataset WHERE slug LIKE 'test-map-%'"))
-    db.execute(text("DELETE FROM license WHERE code LIKE 'TEST-MAP-%' OR code LIKE 'SYNTH-MAP-%'"))
-    db.execute(text("DELETE FROM user_account WHERE email LIKE 'test-layer-%'"))
+        db.execute(text("DELETE FROM dataset WHERE slug LIKE 'test-map-%'"))
+        db.execute(text("DELETE FROM license WHERE code LIKE 'TEST-MAP-%' OR code LIKE 'SYNTH-MAP-%'"))
+        db.execute(text("DELETE FROM user_account WHERE email LIKE 'test-layer-%'"))
+    finally:
+        db.execute(text("SET session_replication_role = origin"))
     db.commit()
 
 
@@ -294,11 +304,19 @@ def test_unsupported_source_types_are_not_renderable(viewer):
     assert raster["renderable"] is False
     assert raster["unavailable_reason"] == "RASTER_SERVING_NOT_IMPLEMENTED"
 
+    # ADR-018 defers PMTiles archive delivery. An archive record alone is not a
+    # serving pathway, so the layer is not advertised as drawable.
     pmtiles = items["test-map-pmtiles"]
     assert pmtiles["source"]["type"] == "pmtiles"
     assert pmtiles["renderable"] is False
-    assert pmtiles["unavailable_reason"] == "SERVING_NOT_IMPLEMENTED"
+    assert pmtiles["unavailable_reason"] == "PMTILES_DELIVERY_DEFERRED"
     assert pmtiles["source"]["url"] is None
+
+    # An on-demand layer with no staged source has nothing to tile.
+    empty = items["test-map-mvt-empty"]
+    assert empty["source"]["type"] == "mvt"
+    assert empty["renderable"] is False
+    assert empty["unavailable_reason"] == "NO_STAGED_SOURCE"
 
     plain = items["test-map-open"]
     assert plain["source"]["type"] == "geojson"

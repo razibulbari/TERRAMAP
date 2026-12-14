@@ -14,10 +14,21 @@
 | `openapi.yaml` | Machine-readable skeleton contract |
 | `phase-0-migration-plan.md` | 12 migrations, seeds, roles, exit criteria |
 | `verification-tasks.md` | Open operational and legal checks, with gates |
+| `mission-001-016-review.md` | Whole-programme review: mission ledger, cross-mission evaluation, open risk and audit paths |
+| `mission-002-reconstruction.md` | Reconstructed historical record for Mission 002, with uncertainty marked (Mission 017) |
+| `capability-matrix.md` | Capability matrix: implemented/verified, partial, experimental, deferred, unsupported, blocked |
 | `gis-architecture.md` | Dataset, version, layer and source contracts; map layer API (Mission 007) |
 | `source-qualification.md` | Candidate boundary sources, licence evidence and the ingestion specification (Mission 008) |
+| `ingestion-architecture.md` | Pipeline stages, CRS service, vector and raster pathways, register of limitations and performance (Mission 009) |
+| `interoperability.md` | External GeoTIFF and COG validation, vector format matrix, dependency weights, recommended production formats (Mission 010) |
+| `raster-processing.md` | Pixel decoding, windowed reads, operations, COG access, format matrix and benchmarks (Mission 011) |
+| `rust-engine.md` | Optional Rust statistics accelerator: interface, operation matrix, build, packaging and decision (Mission 012) |
+| `processing-pipeline.md` | Processing jobs, operations, derived products and the worker (Mission 013) |
+| `version-integration.md` | Adoption, version validation, publication readiness, provenance and immutability (Mission 014) |
+| `vector-processing.md` | Staging, PostGIS schema, validation and repair, operations, CRS rules, queries, joins, jobs, provenance, map delivery, join-plan evidence, benchmarks, vector tiles, feature inspection and cache behaviour (Missions 015 and 016) |
+| `mission-016-report` and benchmark records | `quality/mission-016-report.md`, `quality/mission-016-bench.json`, `quality/mission-016-bench-report.md`, `quality/mission-016-plans.json`, `quality/mission-016-browser.json` |
 | `licence-review.md` | How a licence is reviewed and decided |
-| `adr/` | ADR-001 to ADR-009 |
+| `adr/` | ADR-001 to ADR-018 |
 
 ## ADR index
 
@@ -32,6 +43,15 @@
 | ADR-007 | PROJ transformations with strict vertical datum checks; unverified transforms disabled |
 | ADR-008 | Five-permission licence model with default deny and quarantine |
 | ADR-009 | No basemap provider: neutral background and a generated graticule |
+| ADR-010 | Ingestion boundaries: bronze first, local acquisition, draft-only registration, no GDAL, GeoParquet deferred |
+| ADR-011 | Raster processing dependencies: GDAL and Rasterio evaluated and not adopted; adoption triggers named |
+| ADR-012 | Raster pixel access: own decoder with numpy, no GDAL; format gaps and the adoption path recorded |
+| ADR-013 | Rust accelerator: PyO3 extension for window statistics, opt-in only; evidence and thresholds recorded |
+| ADR-014 | Unified processing pipeline: existing job table, windowed operations, derived products, worker and recovery |
+| ADR-015 | Derived-product adoption: explicit record, draft-only destination, deterministic duplicates, five-outcome validation, immutable published versions, GDAL stays evaluation-only |
+| ADR-016 | Vector processing on PostGIS: PostGIS is the only geometry engine, staging copies with checksum checks, validation and repair are separate, property names are bound, measurement mode and unit are explicit, layers point at the asset they render, 200 000-feature threshold stays provisional |
+| ADR-017 | Vector tile delivery: PostGIS renders MVT on request, the backend chooses the delivery mode, tiles are display copies, authorization runs before rendering, cache policy follows the licence |
+| ADR-018 | PMTiles archive delivery deferred: no eligible public layer, no verified byte-range backend, on-demand tiles already meet the measured need |
 
 ## Reading order for a new development agent
 

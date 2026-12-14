@@ -26,12 +26,14 @@ export type LayerSpec = {
   layer: LayerSpecification;
 };
 
-export const SUPPORTED_SOURCE_TYPES = ["geojson"] as const;
+export const SUPPORTED_SOURCE_TYPES = ["geojson", "mvt"] as const;
 
 export const UNAVAILABLE_REASONS: Record<string, string> = {
   SERVING_NOT_IMPLEMENTED: "No serving pathway is implemented for this source type.",
   RASTER_SERVING_NOT_IMPLEMENTED: "Raster (COG) serving is designed, not implemented.",
   NO_TILESET: "The layer has no tileset record, so no archive exists to serve.",
+  NO_STAGED_SOURCE: "The layer has no staged PostGIS source, so it cannot be tiled.",
+  PMTILES_DELIVERY_DEFERRED: "PMTiles archive delivery is deferred (ADR-018).",
   SYNTHETIC_LOCAL_ONLY: "A synthetic development layer is served only in the local environment.",
   CRS_NOT_SUPPORTED: "The source CRS cannot be drawn without a verified reprojection.",
 };
@@ -84,6 +86,15 @@ export function moveLayer(
   }));
 }
 
+function absoluteUrl(url: string): string {
+  if (/^[a-z]+:\/\//i.test(url)) return url;
+  if (typeof window === "undefined") return url;
+  // Do not use `new URL()` here: it percent-encodes the `{z}/{x}/{y}`
+  // placeholders, which MapLibre must receive literally.
+  const prefix = window.location.origin;
+  return `${prefix}${url.startsWith("/") ? "" : "/"}${url}`;
+}
+
 export function geometryFamily(layer: MapLayer): "point" | "line" | "polygon" {
   const type = (layer.geometry_type ?? "").toLowerCase();
   if (type.includes("point")) return "point";
@@ -108,26 +119,44 @@ export function buildLayerSpecs(
     const state = runtime[layer.slug] ?? { visible: false, opacity: 100 };
     if (!state.visible || !isDrawable(layer)) continue;
     if (!layer.source.url) continue;
-    const payload = data[layer.slug];
-    if (!payload) continue;
+
+    // A GeoJSON layer needs its document; a tiled layer is fetched tile by tile
+    // by the map engine, so the whole dataset is never downloaded.
+    const tiled = layer.source.type === "mvt" && layer.tile.mode === "on_demand";
+    const payload = tiled ? null : data[layer.slug];
+    if (!tiled && !payload) continue;
+    if (tiled && !layer.source.layer) continue;
 
     const sourceId = `tm-src-${layer.slug}`;
     const layerId = `tm-lyr-${layer.slug}`;
     const opacity = Math.min(100, Math.max(0, state.opacity)) / 100;
     const color = layerColor(layer, theme);
     const family = geometryFamily(layer);
+    const source: SourceSpecification = tiled
+      ? {
+          type: "vector",
+          // MapLibre builds the request inside a worker, where a relative URL
+          // cannot be parsed. Resolve it against the page origin here.
+          tiles: [absoluteUrl(layer.source.url)],
+          minzoom: layer.tile.min_zoom,
+          maxzoom: layer.tile.max_zoom,
+        }
+      : { type: "geojson", data: payload as never };
+    const sourceLayer = tiled ? { "source-layer": layer.source.layer as string } : {};
 
     specs.push({
       slug: layer.slug,
       sourceId,
       layerId,
-      source: { type: "geojson", data: payload as never },
+      source,
       layer:
         family === "point"
           ? {
               id: layerId,
               type: "circle",
               source: sourceId,
+              ...sourceLayer,
+              metadata: { title: layer.title },
               paint: {
                 "circle-color": color,
                 "circle-opacity": opacity,
@@ -139,6 +168,8 @@ export function buildLayerSpecs(
                 id: layerId,
                 type: "line",
                 source: sourceId,
+                ...sourceLayer,
+                metadata: { title: layer.title },
                 paint: {
                   "line-color": color,
                   "line-opacity": opacity,
@@ -149,6 +180,8 @@ export function buildLayerSpecs(
                 id: layerId,
                 type: "fill",
                 source: sourceId,
+                ...sourceLayer,
+                metadata: { title: layer.title },
                 paint: {
                   "fill-color": color,
                   "fill-opacity": opacity * 0.35,

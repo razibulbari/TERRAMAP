@@ -31,3 +31,13 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Rust build output and local wheels (never commit compiled binaries)
+backend/rust/*/target/
+*.pyd
+*.so
+backend/rust/*/dist/
+
+# Local application storage (datasets, derived products, caches, demo data)
+backend/data/
+!backend/data/.gitkeep

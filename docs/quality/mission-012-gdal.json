@@ -1,0 +1,117 @@
+{
+  "generated_at_utc": "2026-12-13T03:27:33Z",
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.14.5",
+    "rasterio": "1.5.2",
+    "gdal": "3.12.2",
+    "numpy": "2.5.5"
+  },
+  "files": [
+    {
+      "file": "gdal_cog_uint16.tif",
+      "bytes": 126649,
+      "size": [
+        512,
+        512
+      ],
+      "dtype": "uint16",
+      "nodata": 0.0,
+      "gdal_statistics_ms": 1.174,
+      "gdal": {
+        "minimum": 11.0,
+        "maximum": 24528.0,
+        "mean": 12264.04678362573,
+        "stddev": 5705.1707169980455,
+        "count": null
+      },
+      "gdal_read_ms": 0.055,
+      "numpy_after_gdal_read_ms": 3.214,
+      "our_decode_ms": 0.484,
+      "our_decode_plus_numpy_ms": 4.174,
+      "ours": {
+        "minimum": 11.0,
+        "maximum": 24528.0,
+        "mean": 12264.04678362573,
+        "stddev": 5705.1707169980455,
+        "valid": 262143
+      },
+      "agreement": {
+        "minimum_equal": true,
+        "maximum_equal": true,
+        "mean_relative": 0.0,
+        "stddev_relative": 0.0
+      }
+    },
+    {
+      "file": "gdal_lzw_predictor.tif",
+      "bytes": 4216,
+      "size": [
+        512,
+        384
+      ],
+      "dtype": "uint8",
+      "nodata": 0.0,
+      "gdal_statistics_ms": 0.273,
+      "gdal": {
+        "minimum": 1.0,
+        "maximum": 255.0,
+        "mean": 128.0,
+        "stddev": 73.6115932898254,
+        "count": null
+      },
+      "gdal_read_ms": 0.101,
+      "numpy_after_gdal_read_ms": 2.857,
+      "our_decode_ms": 3.854,
+      "our_decode_plus_numpy_ms": 2.919,
+      "ours": {
+        "minimum": 1.0,
+        "maximum": 255.0,
+        "mean": 128.0,
+        "stddev": 73.6115932898254,
+        "valid": 195840
+      },
+      "agreement": {
+        "minimum_equal": true,
+        "maximum_equal": true,
+        "mean_relative": 0.0,
+        "stddev_relative": 0.0
+      }
+    },
+    {
+      "file": "gdal_packbits.tif",
+      "bytes": 91312,
+      "size": [
+        300,
+        300
+      ],
+      "dtype": "uint8",
+      "nodata": 9.0,
+      "gdal_statistics_ms": 0.122,
+      "gdal": {
+        "minimum": 0.0,
+        "maximum": 255.0,
+        "mean": 127.9328930929859,
+        "stddev": 73.67504572531796,
+        "count": null
+      },
+      "gdal_read_ms": 0.05,
+      "numpy_after_gdal_read_ms": 0.986,
+      "our_decode_ms": 0.314,
+      "our_decode_plus_numpy_ms": 0.885,
+      "ours": {
+        "minimum": 0.0,
+        "maximum": 255.0,
+        "mean": 127.9328930929859,
+        "stddev": 73.67504572531796,
+        "valid": 89648
+      },
+      "agreement": {
+        "minimum_equal": true,
+        "maximum_equal": true,
+        "mean_relative": 0.0,
+        "stddev_relative": 0.0
+      }
+    }
+  ]
+}

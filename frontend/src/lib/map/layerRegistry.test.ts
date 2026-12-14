@@ -96,6 +96,42 @@ describe("layer registry", () => {
     expect(paint["fill-opacity"]).toBeCloseTo(0.175);
   });
 
+  it("draws a tiled layer without downloading its data", () => {
+    const tiled = layer({
+      source: {
+        type: "mvt",
+        url: "/api/v1/layers/demo/tiles/{z}/{x}/{y}.mvt",
+        layer: "demo",
+      },
+      tile: {
+        mode: "on_demand",
+        format: "mvt",
+        cache_policy: "private_no_store",
+        min_zoom: 0,
+        max_zoom: 14,
+      },
+    });
+    const specs = buildLayerSpecs([tiled], { demo: { visible: true, opacity: 100 } }, "dark", {});
+    expect(specs).toHaveLength(1);
+    const spec = specs[0];
+    if (!spec) throw new Error("expected one layer spec");
+    expect(spec.source.type).toBe("vector");
+    if (spec.source.type !== "vector") throw new Error("expected a vector source");
+    // The tile template must be absolute, because MapLibre requests it from a worker.
+    expect(spec.source.tiles?.[0]).toMatch(/^https?:\/\//);
+    expect(spec.source.tiles?.[0]).toContain("/api/v1/layers/demo/tiles/{z}/{x}/{y}.mvt");
+    expect((spec.layer as { "source-layer"?: string })["source-layer"]).toBe("demo");
+  });
+
+  it("skips a tiled layer the backend did not label", () => {
+    const unlabelled = layer({
+      source: { type: "mvt", url: "/api/v1/layers/demo/tiles/{z}/{x}/{y}.mvt" },
+    });
+    expect(
+      buildLayerSpecs([unlabelled], { demo: { visible: true, opacity: 100 } }, "dark", {}),
+    ).toEqual([]);
+  });
+
   it("skips a hidden or unsupported layer", () => {
     const items = [layer(), layer({ slug: "raster", source: { type: "cog", url: null }, renderable: false })];
     const specs = buildLayerSpecs(items, { demo: { visible: false, opacity: 100 } }, "dark", {

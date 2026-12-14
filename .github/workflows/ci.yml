@@ -60,12 +60,84 @@ jobs:
           TERRAMAP_DATABASE_URL: postgresql+psycopg://terramap:terramap@127.0.0.1:5432/terramap
           TERRAMAP_SESSION_SECRET: ci-session-secret-not-production
         run: alembic upgrade head
-      - name: Verify schema invariants
+      - name: Seed reference data
         working-directory: backend
         env:
           TERRAMAP_DATABASE_URL: postgresql+psycopg://terramap:terramap@127.0.0.1:5432/terramap
           TERRAMAP_SESSION_SECRET: ci-session-secret-not-production
+          TERRAMAP_ENVIRONMENT: ci
+        run: python -m app.seed
+      - name: Integration, processing, adoption and schema tests
+        working-directory: backend
+        env:
+          TERRAMAP_DATABASE_URL: postgresql+psycopg://terramap:terramap@127.0.0.1:5432/terramap
+          TERRAMAP_SESSION_SECRET: ci-session-secret-not-production
+          TERRAMAP_ENVIRONMENT: ci
         run: python -m pytest -q tests/integration
+      - name: Concurrency and load test
+        working-directory: backend
+        env:
+          TERRAMAP_DATABASE_URL: postgresql+psycopg://terramap:terramap@127.0.0.1:5432/terramap
+          TERRAMAP_SESSION_SECRET: ci-session-secret-not-production
+          TERRAMAP_ENVIRONMENT: ci
+          TERRAMAP_PROCESSING_MAX_CONCURRENT_JOBS: "2"
+          TERRAMAP_STORAGE_ROOT: ./data
+        run: python scripts/mission014_load.py --jobs 8 --out /tmp/mission-014-load.json
+
+      - name: Vector concurrency smoke test
+        working-directory: backend
+        env:
+          TERRAMAP_DATABASE_URL: postgresql+psycopg://terramap:terramap@127.0.0.1:5432/terramap
+          TERRAMAP_SESSION_SECRET: ci-session-secret-not-production
+          TERRAMAP_ENVIRONMENT: ci
+          TERRAMAP_STORAGE_ROOT: ./data
+          TERRAMAP_CONCURRENCY_FEATURES: "5000"
+          TERRAMAP_CONCURRENCY_USERS: "1,2,4"
+          TERRAMAP_CONCURRENCY_SECONDS: "5"
+        run: python -m scripts.mission017_concurrency
+
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - name: Rust tests
+        working-directory: backend/rust/terramap-spatial
+        run: cargo test --release
+      - name: Rust clippy
+        working-directory: backend/rust/terramap-spatial
+        run: cargo clippy --release -- -D warnings
+
+  writer-interop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install project dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements-dev.txt
+      - name: Install Rasterio for evaluation only
+        run: pip install "rasterio>=1.4,<2"
+      - name: Generate synthetic fixtures with the TERRAMAP writer
+        working-directory: backend
+        run: python scripts/mission014_writer_interop.py generate /tmp/interop
+      - name: Read them with GDAL/Rasterio
+        working-directory: backend
+        run: python scripts/mission014_writer_interop.py compare /tmp/interop
+      - name: Read Rasterio output with the TERRAMAP reader
+        working-directory: backend
+        run: python scripts/mission014_writer_interop.py verify-external /tmp/interop
+      - name: Upload the interop report
+        uses: actions/upload-artifact@v4
+        with:
+          name: mission-014-writer-interop
+          path: /tmp/interop/interop-report.json
 
   frontend:
     runs-on: ubuntu-latest

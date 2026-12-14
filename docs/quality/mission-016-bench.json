@@ -1,0 +1,2095 @@
+{
+  "mission": "016",
+  "generated_at": "2026-12-14T05:05:23Z",
+  "machine": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 165 Stepping 3, GenuineIntel",
+    "cpu_count": 8,
+    "python": "3.14.5"
+  },
+  "database": {
+    "postgresql": "PostgreSQL 16.10, compiled by Visual C++ build 1944, 64-bit",
+    "postgis": "POSTGIS=\"3.7.0 3.7.0\" [EXTENSION] PGSQL=\"160\" GEOS=\"3.15.1-CAPI-1.21.2\" PROJ=\"9.8.1 NETWORK_ENABLED=OFF URL_ENDPOINT= USER_WRITABLE_DIRECTORY=C:\\Users\\Kitsune\\AppData\\Local/proj\" (compiled against PROJ 9.8.1) LIBXML=\"2.12.5\" LIBJSON=\"0.16\" LIBPROTOBUF=\"1.2.1\" WAGYU=\"0.5.0 (Internal)\"",
+    "settings": {
+      "effective_cache_size": "524288",
+      "maintenance_work_mem": "65536",
+      "max_parallel_workers_per_gather": "2",
+      "random_page_cost": "4",
+      "shared_buffers": "16384",
+      "work_mem": "4096"
+    }
+  },
+  "config": {
+    "vector_staging_batch_size": 1000,
+    "vector_query_timeout_ms": 5000,
+    "vector_tile_extent": 4096,
+    "vector_tile_buffer": 64,
+    "vector_tile_max_features": 20000,
+    "vector_join_max_candidates": 2000000,
+    "repeats": 5,
+    "tile_zoom": 12,
+    "ceiling_ms": {
+      "bbox_query_p95": 5000,
+      "attribute_query_p95": 5000,
+      "page_p95": 5000,
+      "join_p95": 5000,
+      "tile_p95": 5000,
+      "staging_median": 900000
+    }
+  },
+  "method": "Synthetic deterministic features near 20 E 60 N. Latency is median and p95 of repeated executions; `first_ms` is the first execution after ANALYZE and represents a statement-cold run, not an operating-system cache reset. No real dataset, licence or measurement is involved.",
+  "profiles": {
+    "points-simple/1000": {
+      "profile": "points-simple",
+      "features": 1000,
+      "payload_bytes": 146880,
+      "staging_ms": 672.52,
+      "staging_peak_python_bytes": 1584862,
+      "validation_ms": 14.85,
+      "bbox_query": {
+        "median_ms": 1.41,
+        "p95_ms": 2.6,
+        "min_ms": 1.21,
+        "max_ms": 2.6,
+        "repeats": 4,
+        "first_ms": 2.71,
+        "returned": 14,
+        "total_in_window": 14
+      },
+      "bbox_plan": {
+        "execution_ms": 0.138,
+        "planning_ms": 0.104,
+        "node_types": [
+          "Bitmap Heap Scan",
+          "Bitmap Index Scan"
+        ],
+        "index_names": [
+          "ix_vector_source_feature_geom"
+        ],
+        "seq_scans": 0,
+        "shared_hit_blocks": 15,
+        "shared_read_blocks": 0,
+        "temp_written_blocks": 0
+      },
+      "attribute_query": {
+        "median_ms": 3.1,
+        "p95_ms": 3.96,
+        "min_ms": 2.82,
+        "max_ms": 3.96,
+        "repeats": 4,
+        "first_ms": 3.52,
+        "total": 100
+      },
+      "page": {
+        "median_ms": 15.62,
+        "p95_ms": 17.5,
+        "min_ms": 14.37,
+        "max_ms": 17.5,
+        "repeats": 4,
+        "first_ms": 16.65,
+        "returned": 100
+      },
+      "join_intersects": {
+        "median_ms": 27.63,
+        "p95_ms": 29.4,
+        "min_ms": 25.86,
+        "max_ms": 29.4,
+        "repeats": 2,
+        "first_ms": 29.14,
+        "total": 1000,
+        "candidate_pairs": 1000
+      },
+      "join_plan": {
+        "execution_ms": 7.924,
+        "planning_ms": 1.261,
+        "node_types": [
+          "Aggregate",
+          "Nested Loop",
+          "Index Scan",
+          "Index Scan"
+        ],
+        "index_names": [
+          "ix_vector_source_feature_geom",
+          "ix_vector_source_feature_source"
+        ],
+        "seq_scans": 0,
+        "shared_hit_blocks": 3302,
+        "shared_read_blocks": 0,
+        "temp_written_blocks": 0
+      },
+      "join_nearest": {
+        "median_ms": 29.31,
+        "p95_ms": 30.5,
+        "min_ms": 28.13,
+        "max_ms": 30.5,
+        "repeats": 2,
+        "first_ms": 32.36
+      },
+      "tile": {
+        "median_ms": 4.58,
+        "p95_ms": 4.64,
+        "min_ms": 4.44,
+        "max_ms": 4.64,
+        "repeats": 4,
+        "first_ms": 8.26,
+        "zxy": [
+          12,
+          2275,
+          1189
+        ],
+        "features": 1000,
+        "bytes": 46492,
+        "etag": "\"f33bb0a4aee489c7f5577ce86c3035c1\"",
+        "tags": [
+          "class",
+          "index",
+          "value"
+        ]
+      },
+      "table": {
+        "total_bytes": 45654016,
+        "heap_bytes": 18751488,
+        "index_bytes": 26861568,
+        "rows_for_source": 1000
+      },
+      "ceiling_checks": {
+        "bbox_query_p95": {
+          "value": 2.6,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "attribute_query_p95": {
+          "value": 3.96,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "page_p95": {
+          "value": 17.5,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "join_p95": {
+          "value": 29.4,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "tile_p95": {
+          "value": 4.64,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "staging_median": {
+          "value": 672.52,
+          "ceiling": 900000,
+          "passed": true
+        }
+      },
+      "ok": true
+    },
+    "points-simple/10000": {
+      "profile": "points-simple",
+      "features": 10000,
+      "payload_bytes": 1479354,
+      "staging_ms": 5034.19,
+      "staging_peak_python_bytes": 15024705,
+      "validation_ms": 76.71,
+      "bbox_query": {
+        "median_ms": 2.38,
+        "p95_ms": 2.68,
+        "min_ms": 2.29,
+        "max_ms": 2.68,
+        "repeats": 4,
+        "first_ms": 2.75,
+        "returned": 80,
+        "total_in_window": 80
+      },
+      "bbox_plan": {
+        "execution_ms": 0.403,
+        "planning_ms": 0.071,
+        "node_types": [
+          "Bitmap Heap Scan",
+          "BitmapAnd",
+          "Bitmap Index Scan",
+          "Bitmap Index Scan"
+        ],
+        "index_names": [
+          "ix_vector_source_feature_geom",
+          "ix_vector_source_feature_source"
+        ],
+        "seq_scans": 0,
+        "shared_hit_blocks": 113,
+        "shared_read_blocks": 0,
+        "temp_written_blocks": 0
+      },
+      "attribute_query": {
+        "median_ms": 28.9,
+        "p95_ms": 29.82,
+        "min_ms": 28.34,
+        "max_ms": 29.82,
+        "repeats": 4,
+        "first_ms": 30.68,
+        "total": 100
+      },
+      "page": {
+        "median_ms": 21.09,
+        "p95_ms": 22.09,
+        "min_ms": 16.21,
+        "max_ms": 22.09,
+        "repeats": 4,
+        "first_ms": 16.4,
+        "returned": 100
+      },
+      "join_intersects": {
+        "median_ms": 78.22,
+        "p95_ms": 85.95,
+        "min_ms": 70.5,
+        "max_ms": 85.95,
+        "repeats": 2,
+        "first_ms": 40.71,
+        "total": 10050,
+        "candidate_pairs": 10050
+      },
+      "join_plan": {
+        "execution_ms": 14.245,
+        "planning_ms": 1.557,
+        "node_types": [
+          "Aggregate",
+          "Nested Loop",
+          "Index Scan",
+          "Index Scan"
+        ],
+        "index_names": [
+          "ix_vector_source_feature_geom",
+          "ix_vector_source_feature_source"
+        ],
+        "seq_scans": 0,
+        "shared_hit_blocks": 5204,
+        "shared_read_blocks": 0,
+        "temp_written_blocks": 0
+      },
+      "join_nearest": {
+        "median_ms": 32.61,
+        "p95_ms": 32.7,
+        "min_ms": 32.52,
+        "max_ms": 32.7,
+        "repeats": 2,
+        "first_ms": 31.68
+      },
+      "tile": {
+        "median_ms": 64.81,
+        "p95_ms": 74.0,
+        "min_ms": 61.62,
+        "max_ms": 74.0,
+        "repeats": 4,
+        "first_ms": 60.57,
+        "zxy": [
+          12,
+          2275,
+          1189
+        ],
+        "features": 9800,
+        "bytes": 450280,
+        "etag": "\"a4b07314d2d67e30597eea154c80cd16\"",
+        "tags": [
+          "class",
+          "index",
+          "value"
+        ]
+      },
+      "table": {
+        "total_bytes": 48562176,
+        "heap_bytes": 20324352,
+        "index_bytes": 28196864,
+        "rows_for_source": 10000
+      },
+      "ceiling_checks": {
+        "bbox_query_p95": {
+          "value": 2.68,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "attribute_query_p95": {
+          "value": 29.82,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "page_p95": {
+          "value": 22.09,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "join_p95": {
+          "value": 85.95,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "tile_p95": {
+          "value": 74.0,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "staging_median": {
+          "value": 5034.19,
+          "ceiling": 900000,
+          "passed": true
+        }
+      },
+      "ok": true
+    },
+    "points-simple/100000": {
+      "profile": "points-simple",
+      "features": 100000,
+      "payload_bytes": 14893151,
+      "staging_ms": 48894.02,
+      "staging_peak_python_bytes": 150515038,
+      "validation_ms": 309.69,
+      "bbox_query": {
+        "median_ms": 3.73,
+        "p95_ms": 5.9,
+        "min_ms": 2.99,
+        "max_ms": 5.9,
+        "repeats": 4,
+        "first_ms": 3.81,
+        "returned": 100,
+        "total_in_window": 960
+      },
+      "bbox_plan": {
+        "execution_ms": 0.439,
+        "planning_ms": 0.127,
+        "node_types": [
+          "Bitmap Heap Scan",
+          "Bitmap Index Scan"
+        ],
+        "index_names": [
+          "ix_vector_source_feature_geom"
+        ],
+        "seq_scans": 0,
+        "shared_hit_blocks": 78,
+        "shared_read_blocks": 0,
+        "temp_written_blocks": 0
+      },
+      "attribute_query": {
+        "median_ms": 157.09,
+        "p95_ms": 172.03,
+        "min_ms": 149.98,
+        "max_ms": 172.03,
+        "repeats": 4,
+        "first_ms": 151.67,
+        "total": 100
+      },
+      "page": {
+        "median_ms": 66.89,
+        "p95_ms": 80.75,
+        "min_ms": 61.61,
+        "max_ms": 80.75,
+        "repeats": 4,
+        "first_ms": 181.05,
+        "returned": 100
+      },
+      "join_intersects": {
+        "median_ms": 145.05,
+        "p95_ms": 153.73,
+        "min_ms": 136.37,
+        "max_ms": 153.73,
+        "repeats": 2,
+        "first_ms": 143.83,
+        "total": 64381,
+        "candidate_pairs": 64381
+      },
+      "join_plan": {
+        "execution_ms": 58.428,
+        "planning_ms": 1.958,
+        "node_types": [
+          "Aggregate",
+          "Nested Loop",
+          "Index Scan",
+          "Index Scan"
+        ],
+        "index_names": [
+          "ix_vector_source_feature_geom",
+          "ix_vector_source_feature_source"
+        ],
+        "seq_scans": 0,
+        "shared_hit_blocks": 19660,
+        "shared_read_blocks": 0,
+        "temp_written_blocks": 0
+      },
+      "join_nearest": {
+        "median_ms": 92.25,
+        "p95_ms": 92.29,
+        "min_ms": 92.21,
+        "max_ms": 92.29,
+        "repeats": 2,
+        "first_ms": 103.8
+      },
+      "tile": {
+        "median_ms": 146.54,
+        "p95_ms": 154.85,
+        "min_ms": 132.79,
+        "max_ms": 154.85,
+        "repeats": 4,
+        "first_ms": 127.22,
+        "zxy": [
+          12,
+          2276,
+          1189
+        ],
+        "features": 20000,
+        "bytes": 936074,
+        "etag": "\"b34e8e8db789a24ee54fd7d1ad2a7234\"",
+        "tags": [
+          "class",
+          "index",
+          "value"
+        ]
+      },
+      "table": {
+        "total_bytes": 81453056,
+        "heap_bytes": 36945920,
+        "index_bytes": 44457984,
+        "rows_for_source": 100000
+      },
+      "ceiling_checks": {
+        "bbox_query_p95": {
+          "value": 5.9,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "attribute_query_p95": {
+          "value": 172.03,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "page_p95": {
+          "value": 80.75,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "join_p95": {
+          "value": 153.73,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "tile_p95": {
+          "value": 154.85,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "staging_median": {
+          "value": 48894.02,
+          "ceiling": 900000,
+          "passed": true
+        }
+      },
+      "ok": true
+    },
+    "points-simple/200000": {
+      "profile": "points-simple",
+      "features": 200000,
+      "payload_bytes": 29898890,
+      "staging_ms": 108371.81,
+      "staging_peak_python_bytes": 301216733,
+      "validation_ms": 667.78,
+      "bbox_query": {
+        "median_ms": 5.05,
+        "p95_ms": 7.97,
+        "min_ms": 4.13,
+        "max_ms": 7.97,
+        "repeats": 4,
+        "first_ms": 4.46,
+        "returned": 100,
+        "total_in_window": 1980
+      },
+      "bbox_plan": {
+        "execution_ms": 1.064,
+        "planning_ms": 0.143,
+        "node_types": [
+          "Bitmap Heap Scan",
+          "Bitmap Index Scan"
+        ],
+        "index_names": [
+          "ix_vector_source_feature_geom"
+        ],
+        "seq_scans": 0,
+        "shared_hit_blocks": 213,
+        "shared_read_blocks": 0,
+        "temp_written_blocks": 0
+      },
+      "attribute_query": {
+        "median_ms": 306.6,
+        "p95_ms": 332.26,
+        "min_ms": 286.46,
+        "max_ms": 332.26,
+        "repeats": 4,
+        "first_ms": 302.01,
+        "total": 100
+      },
+      "page": {
+        "median_ms": 108.42,
+        "p95_ms": 119.32,
+        "min_ms": 91.7,
+        "max_ms": 119.32,
+        "repeats": 4,
+        "first_ms": 105.2,
+        "returned": 100
+      },
+      "join_intersects": {
+        "median_ms": 299.2,
+        "p95_ms": 304.86,
+        "min_ms": 293.55,
+        "max_ms": 304.86,
+        "repeats": 2,
+        "first_ms": 322.11,
+        "total": 91304,
+        "candidate_pairs": 91304
+      },
+      "join_plan": {
+        "execution_ms": 121.106,
+        "planning_ms": 1.759,
+        "node_types": [
+          "Aggregate",
+          "Nested Loop",
+          "Index Scan",
+          "Index Scan"
+        ],
+        "index_names": [
+          "ix_vector_source_feature_geom",
+          "ix_vector_source_feature_source"
+        ],
+        "seq_scans": 0,
+        "shared_hit_blocks": 44045,
+        "shared_read_blocks": 0,
+        "temp_written_blocks": 0
+      },
+      "join_nearest": {
+        "median_ms": 127.18,
+        "p95_ms": 130.98,
+        "min_ms": 123.38,
+        "max_ms": 130.98,
+        "repeats": 2,
+        "first_ms": 220.27
+      },
+      "tile": {
+        "median_ms": 182.84,
+        "p95_ms": 194.65,
+        "min_ms": 179.16,
+        "max_ms": 194.65,
+        "repeats": 4,
+        "first_ms": 170.46,
+        "zxy": [
+          12,
+          2276,
+          1188
+        ],
+        "features": 20000,
+        "bytes": 936127,
+        "etag": "\"618ee2572d9869e50d0fa6d115541fcb\"",
+        "tags": [
+          "class",
+          "index",
+          "value"
+        ]
+      },
+      "table": {
+        "total_bytes": 147709952,
+        "heap_bytes": 70287360,
+        "index_bytes": 77365248,
+        "rows_for_source": 200000
+      },
+      "ceiling_checks": {
+        "bbox_query_p95": {
+          "value": 7.97,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "attribute_query_p95": {
+          "value": 332.26,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "page_p95": {
+          "value": 119.32,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "join_p95": {
+          "value": 304.86,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "tile_p95": {
+          "value": 194.65,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "staging_median": {
+          "value": 108371.81,
+          "ceiling": 900000,
+          "passed": true
+        }
+      },
+      "ok": true
+    },
+    "points-simple/500000": {
+      "profile": "points-simple",
+      "features": 500000,
+      "payload_bytes": 74914497,
+      "staging_ms": 280713.93,
+      "staging_peak_python_bytes": 753468920,
+      "validation_ms": 1712.28,
+      "bbox_query": {
+        "median_ms": 7.52,
+        "p95_ms": 7.74,
+        "min_ms": 7.05,
+        "max_ms": 7.74,
+        "repeats": 4,
+        "first_ms": 12.23,
+        "returned": 100,
+        "total_in_window": 5112
+      },
+      "bbox_plan": {
+        "execution_ms": 4.321,
+        "planning_ms": 0.124,
+        "node_types": [
+          "Bitmap Heap Scan",
+          "Bitmap Index Scan"
+        ],
+        "index_names": [
+          "ix_vector_source_feature_geom"
+        ],
+        "seq_scans": 0,
+        "shared_hit_blocks": 448,
+        "shared_read_blocks": 0,
+        "temp_written_blocks": 0
+      },
+      "attribute_query": {
+        "median_ms": 724.43,
+        "p95_ms": 733.5,
+        "min_ms": 705.55,
+        "max_ms": 733.5,
+        "repeats": 4,
+        "first_ms": 731.23,
+        "total": 100
+      },
+      "page": {
+        "median_ms": 159.96,
+        "p95_ms": 167.42,
+        "min_ms": 147.36,
+        "max_ms": 167.42,
+        "repeats": 4,
+        "first_ms": 196.54,
+        "returned": 100
+      },
+      "join_intersects": {
+        "median_ms": 441.14,
+        "p95_ms": 482.45,
+        "min_ms": 399.82,
+        "max_ms": 482.45,
+        "repeats": 2,
+        "first_ms": 469.68,
+        "total": 144228,
+        "candidate_pairs": 144228
+      },
+      "join_plan": {
+        "execution_ms": 181.838,
+        "planning_ms": 1.828,
+        "node_types": [
+          "Aggregate",
+          "Nested Loop",
+          "Index Scan",
+          "Index Scan"
+        ],
+        "index_names": [
+          "ix_vector_source_feature_geom",
+          "ix_vector_source_feature_source"
+        ],
+        "seq_scans": 0,
+        "shared_hit_blocks": 81322,
+        "shared_read_blocks": 0,
+        "temp_written_blocks": 0
+      },
+      "join_nearest": {
+        "median_ms": 162.11,
+        "p95_ms": 168.3,
+        "min_ms": 155.92,
+        "max_ms": 168.3,
+        "repeats": 2,
+        "first_ms": 173.6
+      },
+      "tile": {
+        "median_ms": 211.28,
+        "p95_ms": 213.58,
+        "min_ms": 208.14,
+        "max_ms": 213.58,
+        "repeats": 4,
+        "first_ms": 240.14,
+        "zxy": [
+          12,
+          2277,
+          1188
+        ],
+        "features": 20000,
+        "bytes": 936048,
+        "etag": "\"f72ec5fe611fb889be4969791315d3a6\"",
+        "tags": [
+          "class",
+          "index",
+          "value"
+        ]
+      },
+      "table": {
+        "total_bytes": 324624384,
+        "heap_bytes": 153788416,
+        "index_bytes": 170762240,
+        "rows_for_source": 500000
+      },
+      "ceiling_checks": {
+        "bbox_query_p95": {
+          "value": 7.74,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "attribute_query_p95": {
+          "value": 733.5,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "page_p95": {
+          "value": 167.42,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "join_p95": {
+          "value": 482.45,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "tile_p95": {
+          "value": 213.58,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "staging_median": {
+          "value": 280713.93,
+          "ceiling": 900000,
+          "passed": true
+        }
+      },
+      "ok": true
+    },
+    "points-dense/1000": {
+      "profile": "points-dense",
+      "features": 1000,
+      "payload_bytes": 353130,
+      "staging_ms": 837.73,
+      "staging_peak_python_bytes": 2920409,
+      "validation_ms": 11.74,
+      "bbox_query": {
+        "median_ms": 2.01,
+        "p95_ms": 3.22,
+        "min_ms": 1.17,
+        "max_ms": 3.22,
+        "repeats": 4,
+        "first_ms": 1.51,
+        "returned": 14,
+        "total_in_window": 14
+      },
+      "bbox_plan": {
+        "execution_ms": 0.198,
+        "planning_ms": 0.127,
+        "node_types": [
+          "Bitmap Heap Scan",
+          "BitmapAnd",
+          "Bitmap Index Scan",
+          "Bitmap Index Scan"
+        ],
+        "index_names": [
+          "ix_vector_source_feature_geom",
+          "ix_vector_source_feature_source"
+        ],
+        "seq_scans": 0,
+        "shared_hit_blocks": 35,
+        "shared_read_blocks": 0,
+        "temp_written_blocks": 0
+      },
+      "attribute_query": {
+        "median_ms": 3.79,
+        "p95_ms": 4.13,
+        "min_ms": 3.52,
+        "max_ms": 4.13,
+        "repeats": 4,
+        "first_ms": 3.49,
+        "total": 100
+      },
+      "page": {
+        "median_ms": 2.35,
+        "p95_ms": 2.68,
+        "min_ms": 2.16,
+        "max_ms": 2.68,
+        "repeats": 4,
+        "first_ms": 3.83,
+        "returned": 100
+      },
+      "join_intersects": {
+        "median_ms": 259.66,
+        "p95_ms": 268.96,
+        "min_ms": 250.36,
+        "max_ms": 268.96,
+        "repeats": 2,
+        "first_ms": 284.99,
+        "total": 1000,
+        "candidate_pairs": 1000
+      },
+      "join_plan": {
+        "execution_ms": 103.387,
+        "planning_ms": 1.878,
+        "node_types": [
+          "Aggregate",
+          "Nested Loop",
+          "Index Scan",
+          "Index Scan"
+        ],
+        "index_names": [
+          "ix_vector_source_feature_geom",
+          "ix_vector_source_feature_source"
+        ],
+        "seq_scans": 0,
+        "shared_hit_blocks": 81882,
+        "shared_read_blocks": 0,
+        "temp_written_blocks": 0
+      },
+      "join_nearest": {
+        "median_ms": 232.83,
+        "p95_ms": 263.36,
+        "min_ms": 202.3,
+        "max_ms": 263.36,
+        "repeats": 2,
+        "first_ms": 190.69
+      },
+      "tile": {
+        "median_ms": 7.79,
+        "p95_ms": 9.68,
+        "min_ms": 7.37,
+        "max_ms": 9.68,
+        "repeats": 4,
+        "first_ms": 10.25,
+        "zxy": [
+          12,
+          2275,
+          1189
+        ],
+        "features": 1000,
+        "bytes": 76438,
+        "etag": "\"ad2b3f1f2e7343d1622b12347994b7fc\"",
+        "tags": [
+          "class",
+          "flag",
+          "index",
+          "method",
+          "note",
+          "observed",
+          "operator",
+          "quality",
+          "reading",
+          "sample_id",
+          "series",
+          "stratum"
+        ]
+      },
+      "table": {
+        "total_bytes": 325197824,
+        "heap_bytes": 154214400,
+        "index_bytes": 170909696,
+        "rows_for_source": 1000
+      },
+      "ceiling_checks": {
+        "bbox_query_p95": {
+          "value": 3.22,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "attribute_query_p95": {
+          "value": 4.13,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "page_p95": {
+          "value": 2.68,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "join_p95": {
+          "value": 268.96,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "tile_p95": {
+          "value": 9.68,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "staging_median": {
+          "value": 837.73,
+          "ceiling": 900000,
+          "passed": true
+        }
+      },
+      "ok": true
+    },
+    "points-dense/10000": {
+      "profile": "points-dense",
+      "features": 10000,
+      "payload_bytes": 3541924,
+      "staging_ms": 6340.35,
+      "staging_peak_python_bytes": 25903547,
+      "validation_ms": 216.85,
+      "bbox_query": {
+        "median_ms": 2.69,
+        "p95_ms": 4.44,
+        "min_ms": 2.24,
+        "max_ms": 4.44,
+        "repeats": 4,
+        "first_ms": 2.67,
+        "returned": 80,
+        "total_in_window": 80
+      },
+      "bbox_plan": {
+        "execution_ms": 0.623,
+        "planning_ms": 0.109,
+        "node_types": [
+          "Bitmap Heap Scan",
+          "BitmapAnd",
+          "Bitmap Index Scan",
+          "Bitmap Index Scan"
+        ],
+        "index_names": [
+          "ix_vector_source_feature_geom",
+          "ix_vector_source_feature_source"
+        ],
+        "seq_scans": 0,
+        "shared_hit_blocks": 139,
+        "shared_read_blocks": 0,
+        "temp_written_blocks": 0
+      },
+      "attribute_query": {
+        "median_ms": 265.32,
+        "p95_ms": 331.84,
+        "min_ms": 234.43,
+        "max_ms": 331.84,
+        "repeats": 4,
+        "first_ms": 247.05,
+        "total": 100
+      },
+      "page": {
+        "median_ms": 232.65,
+        "p95_ms": 240.64,
+        "min_ms": 223.97,
+        "max_ms": 240.64,
+        "repeats": 4,
+        "first_ms": 243.02,
+        "returned": 100
+      },
+      "join_intersects": {
+        "median_ms": 341.83,
+        "p95_ms": 351.34,
+        "min_ms": 332.32,
+        "max_ms": 351.34,
+        "repeats": 2,
+        "first_ms": 360.43,
+        "total": 10050,
+        "candidate_pairs": 10050
+      },
+      "join_plan": {
+        "execution_ms": 133.9,
+        "planning_ms": 2.892,
+        "node_types": [
+          "Aggregate",
+          "Nested Loop",
+          "Index Scan",
+          "Index Scan"
+        ],
+        "index_names": [
+          "ix_vector_source_feature_geom",
+          "ix_vector_source_feature_source"
+        ],
+        "seq_scans": 0,
+        "shared_hit_blocks": 87402,
+        "shared_read_blocks": 0,
+        "temp_written_blocks": 0
+      },
+      "join_nearest": {
+        "median_ms": 247.82,
+        "p95_ms": 267.05,
+        "min_ms": 228.59,
+        "max_ms": 267.05,
+        "repeats": 2,
+        "first_ms": 226.16
+      },
+      "tile": {
+        "median_ms": 88.56,
+        "p95_ms": 89.55,
+        "min_ms": 80.49,
+        "max_ms": 89.55,
+        "repeats": 4,
+        "first_ms": 96.06,
+        "zxy": [
+          12,
+          2275,
+          1189
+        ],
+        "features": 9800,
+        "bytes": 758237,
+        "etag": "\"a25b8783ba713801457e144f45a460d4\"",
+        "tags": [
+          "class",
+          "flag",
+          "index",
+          "method",
+          "note",
+          "observed",
+          "operator",
+          "quality",
+          "reading",
+          "sample_id",
+          "series",
+          "stratum"
+        ]
+      },
+      "table": {
+        "total_bytes": 332619776,
+        "heap_bytes": 158523392,
+        "index_bytes": 174022656,
+        "rows_for_source": 10000
+      },
+      "ceiling_checks": {
+        "bbox_query_p95": {
+          "value": 4.44,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "attribute_query_p95": {
+          "value": 331.84,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "page_p95": {
+          "value": 240.64,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "join_p95": {
+          "value": 351.34,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "tile_p95": {
+          "value": 89.55,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "staging_median": {
+          "value": 6340.35,
+          "ceiling": 900000,
+          "passed": true
+        }
+      },
+      "ok": true
+    },
+    "points-dense/100000": {
+      "profile": "points-dense",
+      "features": 100000,
+      "payload_bytes": 35519273,
+      "staging_ms": 63838.78,
+      "staging_peak_python_bytes": 259314404,
+      "validation_ms": 514.36,
+      "bbox_query": {
+        "median_ms": 5.49,
+        "p95_ms": 6.81,
+        "min_ms": 4.68,
+        "max_ms": 6.81,
+        "repeats": 4,
+        "first_ms": 7.06,
+        "returned": 100,
+        "total_in_window": 960
+      },
+      "bbox_plan": {
+        "execution_ms": 5.636,
+        "planning_ms": 0.123,
+        "node_types": [
+          "Bitmap Heap Scan",
+          "BitmapAnd",
+          "Bitmap Index Scan",
+          "Bitmap Index Scan"
+        ],
+        "index_names": [
+          "ix_vector_source_feature_geom",
+          "ix_vector_source_feature_source"
+        ],
+        "seq_scans": 0,
+        "shared_hit_blocks": 1023,
+        "shared_read_blocks": 0,
+        "temp_written_blocks": 0
+      },
+      "attribute_query": {
+        "median_ms": 419.63,
+        "p95_ms": 429.98,
+        "min_ms": 414.01,
+        "max_ms": 429.98,
+        "repeats": 4,
+        "first_ms": 401.89,
+        "total": 100
+      },
+      "page": {
+        "median_ms": 266.65,
+        "p95_ms": 274.63,
+        "min_ms": 260.51,
+        "max_ms": 274.63,
+        "repeats": 4,
+        "first_ms": 238.23,
+        "returned": 100
+      },
+      "join_intersects": {
+        "median_ms": 446.67,
+        "p95_ms": 449.44,
+        "min_ms": 443.9,
+        "max_ms": 449.44,
+        "repeats": 2,
+        "first_ms": 473.57,
+        "total": 64381,
+        "candidate_pairs": 64381
+      },
+      "join_plan": {
+        "execution_ms": 171.291,
+        "planning_ms": 1.867,
+        "node_types": [
+          "Aggregate",
+          "Nested Loop",
+          "Index Scan",
+          "Index Scan"
+        ],
+        "index_names": [
+          "ix_vector_source_feature_geom",
+          "ix_vector_source_feature_source"
+        ],
+        "seq_scans": 0,
+        "shared_hit_blocks": 121399,
+        "shared_read_blocks": 0,
+        "temp_written_blocks": 0
+      },
+      "join_nearest": {
+        "median_ms": 338.35,
+        "p95_ms": 386.84,
+        "min_ms": 289.85,
+        "max_ms": 386.84,
+        "repeats": 2,
+        "first_ms": 247.91
+      },
+      "tile": {
+        "median_ms": 316.73,
+        "p95_ms": 326.03,
+        "min_ms": 313.52,
+        "max_ms": 326.03,
+        "repeats": 4,
+        "first_ms": 434.45,
+        "zxy": [
+          12,
+          2276,
+          1189
+        ],
+        "features": 20000,
+        "bytes": 1567785,
+        "etag": "\"daa17d67c084d998d4247d6585db548a\"",
+        "tags": [
+          "class",
+          "flag",
+          "index",
+          "method",
+          "note",
+          "observed",
+          "operator",
+          "quality",
+          "reading",
+          "sample_id",
+          "series",
+          "stratum"
+        ]
+      },
+      "table": {
+        "total_bytes": 400138240,
+        "heap_bytes": 201646080,
+        "index_bytes": 198402048,
+        "rows_for_source": 100000
+      },
+      "ceiling_checks": {
+        "bbox_query_p95": {
+          "value": 6.81,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "attribute_query_p95": {
+          "value": 429.98,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "page_p95": {
+          "value": 274.63,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "join_p95": {
+          "value": 449.44,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "tile_p95": {
+          "value": 326.03,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "staging_median": {
+          "value": 63838.78,
+          "ceiling": 900000,
+          "passed": true
+        }
+      },
+      "ok": true
+    },
+    "polygons-simple/1000": {
+      "profile": "polygons-simple",
+      "features": 1000,
+      "payload_bytes": 221942,
+      "staging_ms": 940.76,
+      "staging_peak_python_bytes": 2385221,
+      "validation_ms": 16.39,
+      "bbox_query": {
+        "median_ms": 3.63,
+        "p95_ms": 4.4,
+        "min_ms": 3.39,
+        "max_ms": 4.4,
+        "repeats": 4,
+        "first_ms": 6.61,
+        "returned": 12,
+        "total_in_window": 12
+      },
+      "bbox_plan": {
+        "execution_ms": 0.802,
+        "planning_ms": 0.119,
+        "node_types": [
+          "Bitmap Heap Scan",
+          "BitmapAnd",
+          "Bitmap Index Scan",
+          "Bitmap Index Scan"
+        ],
+        "index_names": [
+          "ix_vector_source_feature_geom",
+          "ix_vector_source_feature_source"
+        ],
+        "seq_scans": 0,
+        "shared_hit_blocks": 106,
+        "shared_read_blocks": 0,
+        "temp_written_blocks": 0
+      },
+      "attribute_query": {
+        "median_ms": 8.3,
+        "p95_ms": 11.14,
+        "min_ms": 5.56,
+        "max_ms": 11.14,
+        "repeats": 4,
+        "first_ms": 5.71,
+        "total": 100
+      },
+      "page": {
+        "median_ms": 2.87,
+        "p95_ms": 3.4,
+        "min_ms": 2.54,
+        "max_ms": 3.4,
+        "repeats": 4,
+        "first_ms": 3.41,
+        "returned": 100
+      },
+      "join_intersects": {
+        "median_ms": 322.79,
+        "p95_ms": 326.39,
+        "min_ms": 319.2,
+        "max_ms": 326.39,
+        "repeats": 2,
+        "first_ms": 421.67,
+        "total": 1161,
+        "candidate_pairs": 1161
+      },
+      "join_plan": {
+        "execution_ms": 134.143,
+        "planning_ms": 1.793,
+        "node_types": [
+          "Aggregate",
+          "Nested Loop",
+          "Index Scan",
+          "Index Scan"
+        ],
+        "index_names": [
+          "ix_vector_source_feature_geom",
+          "ix_vector_source_feature_source"
+        ],
+        "seq_scans": 0,
+        "shared_hit_blocks": 122596,
+        "shared_read_blocks": 0,
+        "temp_written_blocks": 0
+      },
+      "tile": {
+        "median_ms": 13.91,
+        "p95_ms": 14.84,
+        "min_ms": 13.1,
+        "max_ms": 14.84,
+        "repeats": 4,
+        "first_ms": 17.22,
+        "zxy": [
+          12,
+          2276,
+          1188
+        ],
+        "features": 315,
+        "bytes": 17652,
+        "etag": "\"dea81b8e4abc4f12e9e873e2ee295766\"",
+        "tags": [
+          "area_hint",
+          "parcel",
+          "use"
+        ]
+      },
+      "table": {
+        "total_bytes": 400252928,
+        "heap_bytes": 201646080,
+        "index_bytes": 198516736,
+        "rows_for_source": 1000
+      },
+      "ceiling_checks": {
+        "bbox_query_p95": {
+          "value": 4.4,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "attribute_query_p95": {
+          "value": 11.14,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "page_p95": {
+          "value": 3.4,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "join_p95": {
+          "value": 326.39,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "tile_p95": {
+          "value": 14.84,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "staging_median": {
+          "value": 940.76,
+          "ceiling": 900000,
+          "passed": true
+        }
+      },
+      "ok": true
+    },
+    "polygons-complex/1000": {
+      "profile": "polygons-complex",
+      "features": 1000,
+      "payload_bytes": 1670344,
+      "staging_ms": 1415.97,
+      "staging_peak_python_bytes": 13711686,
+      "validation_ms": 17.4,
+      "bbox_query": {
+        "median_ms": 4.02,
+        "p95_ms": 4.24,
+        "min_ms": 3.96,
+        "max_ms": 4.24,
+        "repeats": 4,
+        "first_ms": 4.88,
+        "returned": 12,
+        "total_in_window": 12
+      },
+      "bbox_plan": {
+        "execution_ms": 0.724,
+        "planning_ms": 0.136,
+        "node_types": [
+          "Bitmap Heap Scan",
+          "BitmapAnd",
+          "Bitmap Index Scan",
+          "Bitmap Index Scan"
+        ],
+        "index_names": [
+          "ix_vector_source_feature_geom",
+          "ix_vector_source_feature_source"
+        ],
+        "seq_scans": 0,
+        "shared_hit_blocks": 101,
+        "shared_read_blocks": 0,
+        "temp_written_blocks": 0
+      },
+      "attribute_query": {
+        "median_ms": 7.77,
+        "p95_ms": 8.5,
+        "min_ms": 7.43,
+        "max_ms": 8.5,
+        "repeats": 4,
+        "first_ms": 7.48,
+        "total": 100
+      },
+      "page": {
+        "median_ms": 2.32,
+        "p95_ms": 2.39,
+        "min_ms": 2.19,
+        "max_ms": 2.39,
+        "repeats": 4,
+        "first_ms": 2.84,
+        "returned": 100
+      },
+      "join_intersects": {
+        "median_ms": 316.78,
+        "p95_ms": 319.82,
+        "min_ms": 313.74,
+        "max_ms": 319.82,
+        "repeats": 2,
+        "first_ms": 315.16,
+        "total": 1067,
+        "candidate_pairs": 1072
+      },
+      "join_plan": {
+        "execution_ms": 137.343,
+        "planning_ms": 2.324,
+        "node_types": [
+          "Aggregate",
+          "Nested Loop",
+          "Index Scan",
+          "Index Scan"
+        ],
+        "index_names": [
+          "ix_vector_source_feature_geom",
+          "ix_vector_source_feature_source"
+        ],
+        "seq_scans": 0,
+        "shared_hit_blocks": 123490,
+        "shared_read_blocks": 0,
+        "temp_written_blocks": 0
+      },
+      "tile": {
+        "median_ms": 58.31,
+        "p95_ms": 60.74,
+        "min_ms": 57.19,
+        "max_ms": 60.74,
+        "repeats": 4,
+        "first_ms": 57.67,
+        "zxy": [
+          12,
+          2276,
+          1188
+        ],
+        "features": 315,
+        "bytes": 47866,
+        "etag": "\"196649ff9340deac2b1538dcc1eda8f7\"",
+        "tags": [
+          "area_hint",
+          "parcel",
+          "use"
+        ]
+      },
+      "table": {
+        "total_bytes": 401743872,
+        "heap_bytes": 203005952,
+        "index_bytes": 198647808,
+        "rows_for_source": 1000
+      },
+      "ceiling_checks": {
+        "bbox_query_p95": {
+          "value": 4.24,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "attribute_query_p95": {
+          "value": 8.5,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "page_p95": {
+          "value": 2.39,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "join_p95": {
+          "value": 319.82,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "tile_p95": {
+          "value": 60.74,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "staging_median": {
+          "value": 1415.97,
+          "ceiling": 900000,
+          "passed": true
+        }
+      },
+      "ok": true
+    },
+    "lines/1000": {
+      "profile": "lines",
+      "features": 1000,
+      "payload_bytes": 1389125,
+      "staging_ms": 1543.37,
+      "staging_peak_python_bytes": 12249630,
+      "validation_ms": 14.63,
+      "bbox_query": {
+        "median_ms": 1.71,
+        "p95_ms": 1.94,
+        "min_ms": 1.62,
+        "max_ms": 1.94,
+        "repeats": 4,
+        "first_ms": 5.55,
+        "returned": 12,
+        "total_in_window": 12
+      },
+      "bbox_plan": {
+        "execution_ms": 0.041,
+        "planning_ms": 0.147,
+        "node_types": [
+          "Index Scan"
+        ],
+        "index_names": [
+          "ix_vector_source_feature_geom"
+        ],
+        "seq_scans": 0,
+        "shared_hit_blocks": 10,
+        "shared_read_blocks": 0,
+        "temp_written_blocks": 0
+      },
+      "attribute_query": {
+        "median_ms": 8.55,
+        "p95_ms": 10.4,
+        "min_ms": 7.34,
+        "max_ms": 10.4,
+        "repeats": 4,
+        "first_ms": 8.53,
+        "total": 750
+      },
+      "page": {
+        "median_ms": 2.41,
+        "p95_ms": 3.96,
+        "min_ms": 2.25,
+        "max_ms": 3.96,
+        "repeats": 4,
+        "first_ms": 2.64,
+        "returned": 100
+      },
+      "join_intersects": {
+        "median_ms": 367.57,
+        "p95_ms": 369.84,
+        "min_ms": 365.3,
+        "max_ms": 369.84,
+        "repeats": 2,
+        "first_ms": 367.83,
+        "total": 59,
+        "candidate_pairs": 60
+      },
+      "join_plan": {
+        "execution_ms": 153.555,
+        "planning_ms": 2.01,
+        "node_types": [
+          "Aggregate",
+          "Nested Loop",
+          "Index Scan",
+          "Index Scan"
+        ],
+        "index_names": [
+          "ix_vector_source_feature_geom",
+          "ix_vector_source_feature_source"
+        ],
+        "seq_scans": 0,
+        "shared_hit_blocks": 123583,
+        "shared_read_blocks": 0,
+        "temp_written_blocks": 0
+      },
+      "tile": {
+        "median_ms": 1.61,
+        "p95_ms": 1.71,
+        "min_ms": 1.56,
+        "max_ms": 1.71,
+        "repeats": 4,
+        "first_ms": 4.78,
+        "zxy": [
+          12,
+          2285,
+          1186
+        ],
+        "features": 14,
+        "bytes": 1420,
+        "etag": "\"b2437585a73b81737518948c4ded05b9\"",
+        "tags": [
+          "length_hint",
+          "order",
+          "reach"
+        ]
+      },
+      "table": {
+        "total_bytes": 403038208,
+        "heap_bytes": 204177408,
+        "index_bytes": 198770688,
+        "rows_for_source": 1000
+      },
+      "ceiling_checks": {
+        "bbox_query_p95": {
+          "value": 1.94,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "attribute_query_p95": {
+          "value": 10.4,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "page_p95": {
+          "value": 3.96,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "join_p95": {
+          "value": 369.84,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "tile_p95": {
+          "value": 1.71,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "staging_median": {
+          "value": 1543.37,
+          "ceiling": 900000,
+          "passed": true
+        }
+      },
+      "ok": true
+    },
+    "polygons-simple/10000": {
+      "profile": "polygons-simple",
+      "features": 10000,
+      "payload_bytes": 2228987,
+      "staging_ms": 6236.35,
+      "staging_peak_python_bytes": 24050978,
+      "validation_ms": 286.07,
+      "bbox_query": {
+        "median_ms": 2.06,
+        "p95_ms": 4.57,
+        "min_ms": 1.86,
+        "max_ms": 4.57,
+        "repeats": 4,
+        "first_ms": 2.22,
+        "returned": 100,
+        "total_in_window": 104
+      },
+      "bbox_plan": {
+        "execution_ms": 0.083,
+        "planning_ms": 0.102,
+        "node_types": [
+          "Index Scan"
+        ],
+        "index_names": [
+          "ix_vector_source_feature_geom"
+        ],
+        "seq_scans": 0,
+        "shared_hit_blocks": 42,
+        "shared_read_blocks": 0,
+        "temp_written_blocks": 0
+      },
+      "attribute_query": {
+        "median_ms": 294.77,
+        "p95_ms": 388.19,
+        "min_ms": 282.37,
+        "max_ms": 388.19,
+        "repeats": 4,
+        "first_ms": 290.16,
+        "total": 100
+      },
+      "page": {
+        "median_ms": 278.53,
+        "p95_ms": 285.66,
+        "min_ms": 275.48,
+        "max_ms": 285.66,
+        "repeats": 4,
+        "first_ms": 279.12,
+        "returned": 100
+      },
+      "join_intersects": {
+        "median_ms": 384.37,
+        "p95_ms": 386.94,
+        "min_ms": 381.8,
+        "max_ms": 386.94,
+        "repeats": 2,
+        "first_ms": 447.31,
+        "total": 1892,
+        "candidate_pairs": 1892
+      },
+      "join_plan": {
+        "execution_ms": 150.61,
+        "planning_ms": 1.971,
+        "node_types": [
+          "Aggregate",
+          "Nested Loop",
+          "Index Scan",
+          "Index Scan"
+        ],
+        "index_names": [
+          "ix_vector_source_feature_geom",
+          "ix_vector_source_feature_source"
+        ],
+        "seq_scans": 0,
+        "shared_hit_blocks": 124809,
+        "shared_read_blocks": 0,
+        "temp_written_blocks": 0
+      },
+      "tile": {
+        "median_ms": 19.26,
+        "p95_ms": 20.0,
+        "min_ms": 18.35,
+        "max_ms": 20.0,
+        "repeats": 4,
+        "first_ms": 19.08,
+        "zxy": [
+          12,
+          2276,
+          1183
+        ],
+        "features": 462,
+        "bytes": 25870,
+        "etag": "\"b4e45e3650b3fc49aef2c05704e80920\"",
+        "tags": [
+          "area_hint",
+          "parcel",
+          "use"
+        ]
+      },
+      "table": {
+        "total_bytes": 406937600,
+        "heap_bytes": 206585856,
+        "index_bytes": 200261632,
+        "rows_for_source": 10000
+      },
+      "ceiling_checks": {
+        "bbox_query_p95": {
+          "value": 4.57,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "attribute_query_p95": {
+          "value": 388.19,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "page_p95": {
+          "value": 285.66,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "join_p95": {
+          "value": 386.94,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "tile_p95": {
+          "value": 20.0,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "staging_median": {
+          "value": 6236.35,
+          "ceiling": 900000,
+          "passed": true
+        }
+      },
+      "ok": true
+    },
+    "polygons-complex/10000": {
+      "profile": "polygons-complex",
+      "features": 10000,
+      "payload_bytes": 16712082,
+      "staging_ms": 12368.59,
+      "staging_peak_python_bytes": 137340986,
+      "validation_ms": 348.6,
+      "bbox_query": {
+        "median_ms": 6.42,
+        "p95_ms": 6.99,
+        "min_ms": 5.86,
+        "max_ms": 6.99,
+        "repeats": 4,
+        "first_ms": 7.18,
+        "returned": 100,
+        "total_in_window": 104
+      },
+      "bbox_plan": {
+        "execution_ms": 0.296,
+        "planning_ms": 0.204,
+        "node_types": [
+          "Index Scan"
+        ],
+        "index_names": [
+          "ix_vector_source_feature_geom"
+        ],
+        "seq_scans": 0,
+        "shared_hit_blocks": 79,
+        "shared_read_blocks": 0,
+        "temp_written_blocks": 0
+      },
+      "attribute_query": {
+        "median_ms": 333.53,
+        "p95_ms": 340.3,
+        "min_ms": 322.89,
+        "max_ms": 340.3,
+        "repeats": 4,
+        "first_ms": 325.29,
+        "total": 100
+      },
+      "page": {
+        "median_ms": 279.32,
+        "p95_ms": 287.69,
+        "min_ms": 271.93,
+        "max_ms": 287.69,
+        "repeats": 4,
+        "first_ms": 265.3,
+        "returned": 100
+      },
+      "join_intersects": {
+        "median_ms": 378.98,
+        "p95_ms": 381.08,
+        "min_ms": 376.87,
+        "max_ms": 381.08,
+        "repeats": 2,
+        "first_ms": 434.34,
+        "total": 1724,
+        "candidate_pairs": 1730
+      },
+      "join_plan": {
+        "execution_ms": 145.852,
+        "planning_ms": 1.747,
+        "node_types": [
+          "Aggregate",
+          "Nested Loop",
+          "Index Scan",
+          "Index Scan"
+        ],
+        "index_names": [
+          "ix_vector_source_feature_geom",
+          "ix_vector_source_feature_source"
+        ],
+        "seq_scans": 0,
+        "shared_hit_blocks": 126083,
+        "shared_read_blocks": 0,
+        "temp_written_blocks": 0
+      },
+      "tile": {
+        "median_ms": 90.27,
+        "p95_ms": 107.19,
+        "min_ms": 88.19,
+        "max_ms": 107.19,
+        "repeats": 4,
+        "first_ms": 89.4,
+        "zxy": [
+          12,
+          2276,
+          1183
+        ],
+        "features": 471,
+        "bytes": 71299,
+        "etag": "\"1180bf67a300e97c267d43700f87cf30\"",
+        "tags": [
+          "area_hint",
+          "parcel",
+          "use"
+        ]
+      },
+      "table": {
+        "total_bytes": 421863424,
+        "heap_bytes": 220241920,
+        "index_bytes": 201531392,
+        "rows_for_source": 10000
+      },
+      "ceiling_checks": {
+        "bbox_query_p95": {
+          "value": 6.99,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "attribute_query_p95": {
+          "value": 340.3,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "page_p95": {
+          "value": 287.69,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "join_p95": {
+          "value": 381.08,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "tile_p95": {
+          "value": 107.19,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "staging_median": {
+          "value": 12368.59,
+          "ceiling": 900000,
+          "passed": true
+        }
+      },
+      "ok": true
+    },
+    "lines/10000": {
+      "profile": "lines",
+      "features": 10000,
+      "payload_bytes": 13884465,
+      "staging_ms": 10394.92,
+      "staging_peak_python_bytes": 122582598,
+      "validation_ms": 286.97,
+      "bbox_query": {
+        "median_ms": 5.34,
+        "p95_ms": 7.95,
+        "min_ms": 4.88,
+        "max_ms": 7.95,
+        "repeats": 4,
+        "first_ms": 5.52,
+        "returned": 100,
+        "total_in_window": 100
+      },
+      "bbox_plan": {
+        "execution_ms": 0.082,
+        "planning_ms": 0.101,
+        "node_types": [
+          "Index Scan"
+        ],
+        "index_names": [
+          "ix_vector_source_feature_geom"
+        ],
+        "seq_scans": 0,
+        "shared_hit_blocks": 104,
+        "shared_read_blocks": 0,
+        "temp_written_blocks": 0
+      },
+      "attribute_query": {
+        "median_ms": 313.71,
+        "p95_ms": 326.5,
+        "min_ms": 300.72,
+        "max_ms": 326.5,
+        "repeats": 4,
+        "first_ms": 313.16,
+        "total": 7500
+      },
+      "page": {
+        "median_ms": 305.0,
+        "p95_ms": 306.46,
+        "min_ms": 301.51,
+        "max_ms": 306.46,
+        "repeats": 4,
+        "first_ms": 317.18,
+        "returned": 100
+      },
+      "join_intersects": {
+        "median_ms": 390.62,
+        "p95_ms": 392.82,
+        "min_ms": 388.42,
+        "max_ms": 392.82,
+        "repeats": 2,
+        "first_ms": 476.56,
+        "total": 59,
+        "candidate_pairs": 60
+      },
+      "join_plan": {
+        "execution_ms": 152.336,
+        "planning_ms": 1.64,
+        "node_types": [
+          "Aggregate",
+          "Nested Loop",
+          "Index Scan",
+          "Index Scan"
+        ],
+        "index_names": [
+          "ix_vector_source_feature_geom",
+          "ix_vector_source_feature_source"
+        ],
+        "seq_scans": 0,
+        "shared_hit_blocks": 126143,
+        "shared_read_blocks": 0,
+        "temp_written_blocks": 0
+      },
+      "tile": {
+        "median_ms": 1.25,
+        "p95_ms": 1.45,
+        "min_ms": 1.07,
+        "max_ms": 1.45,
+        "repeats": 4,
+        "first_ms": 1.5,
+        "zxy": [
+          12,
+          2285,
+          1154
+        ],
+        "features": 14,
+        "bytes": 1423,
+        "etag": "\"fc531c2ce21318b79097a6048c5211a1\"",
+        "tags": [
+          "length_hint",
+          "order",
+          "reach"
+        ]
+      },
+      "table": {
+        "total_bytes": 435527680,
+        "heap_bytes": 231940096,
+        "index_bytes": 203497472,
+        "rows_for_source": 10000
+      },
+      "ceiling_checks": {
+        "bbox_query_p95": {
+          "value": 7.95,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "attribute_query_p95": {
+          "value": 326.5,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "page_p95": {
+          "value": 306.46,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "join_p95": {
+          "value": 392.82,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "tile_p95": {
+          "value": 1.45,
+          "ceiling": 5000,
+          "passed": true
+        },
+        "staging_median": {
+          "value": 10394.92,
+          "ceiling": 900000,
+          "passed": true
+        }
+      },
+      "ok": true
+    }
+  },
+  "failures": []
+}

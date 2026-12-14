@@ -129,6 +129,7 @@ class VersionPermissionIn(BaseModel):
 
 
 class CurationVersionOut(BaseModel):
+    id: str
     label: str
     status: str
     access_route: str
@@ -155,6 +156,8 @@ class ValidationFindingOut(BaseModel):
     severity: str
     passed: bool
     message: str
+    asset_id: str | None = None
+    detail: dict[str, Any] | None = None
 
 
 class ValidationResultOut(BaseModel):

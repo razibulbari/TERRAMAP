@@ -1,0 +1,1182 @@
+{
+ "crs": {
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::4326"
+  },
+  "type": "name"
+ },
+ "features": [
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.001,
+       60.001
+      ],
+      [
+       20.006800000000002,
+       60.001
+      ],
+      [
+       20.006800000000002,
+       60.007799999999996
+      ],
+      [
+       20.001,
+       60.007799999999996
+      ],
+      [
+       20.001,
+       60.001
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "id": "parcel-001",
+   "properties": {
+    "area_ha": 1.25,
+    "owner": "synthetic holder 01",
+    "parcel_id": "P001",
+    "rating": 1,
+    "synthetic": true,
+    "use": "wood"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.0073,
+       60.001
+      ],
+      [
+       20.0131,
+       60.001
+      ],
+      [
+       20.0131,
+       60.007799999999996
+      ],
+      [
+       20.0073,
+       60.007799999999996
+      ],
+      [
+       20.0073,
+       60.001
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "id": "parcel-002",
+   "properties": {
+    "area_ha": 1.6,
+    "owner": "synthetic holder 02",
+    "parcel_id": "P002",
+    "rating": 2,
+    "synthetic": true,
+    "use": "urban"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.0136,
+       60.001
+      ],
+      [
+       20.0194,
+       60.001
+      ],
+      [
+       20.0194,
+       60.007799999999996
+      ],
+      [
+       20.0136,
+       60.007799999999996
+      ],
+      [
+       20.0136,
+       60.001
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "id": "parcel-003",
+   "properties": {
+    "area_ha": 1.95,
+    "owner": "synthetic holder 03",
+    "parcel_id": "P003",
+    "rating": 3,
+    "synthetic": true,
+    "use": "wetland"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.0199,
+       60.001
+      ],
+      [
+       20.0257,
+       60.001
+      ],
+      [
+       20.0257,
+       60.007799999999996
+      ],
+      [
+       20.0199,
+       60.007799999999996
+      ],
+      [
+       20.0199,
+       60.001
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "id": "parcel-004",
+   "properties": {
+    "area_ha": 2.3,
+    "owner": "synthetic holder 04",
+    "parcel_id": "P004",
+    "rating": 0,
+    "synthetic": true,
+    "use": "farm"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.026200000000003,
+       60.001
+      ],
+      [
+       20.032000000000004,
+       60.001
+      ],
+      [
+       20.032000000000004,
+       60.007799999999996
+      ],
+      [
+       20.026200000000003,
+       60.007799999999996
+      ],
+      [
+       20.026200000000003,
+       60.001
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "id": "parcel-005",
+   "properties": {
+    "area_ha": 2.65,
+    "owner": null,
+    "parcel_id": "P005",
+    "rating": 1,
+    "synthetic": true,
+    "use": "wood"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.032500000000002,
+       60.001
+      ],
+      [
+       20.038300000000003,
+       60.001
+      ],
+      [
+       20.038300000000003,
+       60.007799999999996
+      ],
+      [
+       20.032500000000002,
+       60.007799999999996
+      ],
+      [
+       20.032500000000002,
+       60.001
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "id": "parcel-006",
+   "properties": {
+    "area_ha": 3.0,
+    "owner": "synthetic holder 06",
+    "parcel_id": "P006",
+    "rating": 2,
+    "synthetic": true,
+    "use": "urban"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.001,
+       60.0085
+      ],
+      [
+       20.006800000000002,
+       60.0085
+      ],
+      [
+       20.006800000000002,
+       60.015299999999996
+      ],
+      [
+       20.001,
+       60.015299999999996
+      ],
+      [
+       20.001,
+       60.0085
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "id": "parcel-007",
+   "properties": {
+    "area_ha": 0.9,
+    "owner": "synthetic holder 07",
+    "parcel_id": "P007",
+    "rating": 3,
+    "synthetic": true,
+    "use": "wetland"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.0073,
+       60.0085
+      ],
+      [
+       20.0131,
+       60.0085
+      ],
+      [
+       20.0131,
+       60.015299999999996
+      ],
+      [
+       20.0073,
+       60.015299999999996
+      ],
+      [
+       20.0073,
+       60.0085
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "id": "parcel-008",
+   "properties": {
+    "area_ha": 1.25,
+    "owner": "synthetic holder 08",
+    "parcel_id": "P008",
+    "rating": 0,
+    "synthetic": true,
+    "use": "farm"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.0136,
+       60.0085
+      ],
+      [
+       20.0194,
+       60.0085
+      ],
+      [
+       20.0194,
+       60.015299999999996
+      ],
+      [
+       20.0136,
+       60.015299999999996
+      ],
+      [
+       20.0136,
+       60.0085
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "id": "parcel-009",
+   "properties": {
+    "area_ha": 1.6,
+    "owner": "synthetic holder 09",
+    "parcel_id": "P009",
+    "rating": 1,
+    "synthetic": true,
+    "use": "wood"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.0199,
+       60.0085
+      ],
+      [
+       20.0257,
+       60.0085
+      ],
+      [
+       20.0257,
+       60.015299999999996
+      ],
+      [
+       20.0199,
+       60.015299999999996
+      ],
+      [
+       20.0199,
+       60.0085
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "id": "parcel-010",
+   "properties": {
+    "area_ha": 1.95,
+    "owner": null,
+    "parcel_id": "P010",
+    "rating": 2,
+    "synthetic": true,
+    "use": "urban"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.026200000000003,
+       60.0085
+      ],
+      [
+       20.032000000000004,
+       60.0085
+      ],
+      [
+       20.032000000000004,
+       60.015299999999996
+      ],
+      [
+       20.026200000000003,
+       60.015299999999996
+      ],
+      [
+       20.026200000000003,
+       60.0085
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "id": "parcel-011",
+   "properties": {
+    "area_ha": 2.3,
+    "owner": "synthetic holder 11",
+    "parcel_id": "P011",
+    "rating": 3,
+    "synthetic": true,
+    "use": "wetland"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.032500000000002,
+       60.0085
+      ],
+      [
+       20.038300000000003,
+       60.0085
+      ],
+      [
+       20.038300000000003,
+       60.015299999999996
+      ],
+      [
+       20.032500000000002,
+       60.015299999999996
+      ],
+      [
+       20.032500000000002,
+       60.0085
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "id": "parcel-012",
+   "properties": {
+    "area_ha": 2.65,
+    "owner": "synthetic holder 12",
+    "parcel_id": "P012",
+    "rating": 0,
+    "synthetic": true,
+    "use": "farm"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.001,
+       60.016
+      ],
+      [
+       20.006800000000002,
+       60.016
+      ],
+      [
+       20.006800000000002,
+       60.0228
+      ],
+      [
+       20.001,
+       60.0228
+      ],
+      [
+       20.001,
+       60.016
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "id": "parcel-013",
+   "properties": {
+    "area_ha": 3.0,
+    "owner": "synthetic holder 13",
+    "parcel_id": "P013",
+    "rating": 1,
+    "synthetic": true,
+    "use": "wood"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.0073,
+       60.016
+      ],
+      [
+       20.0131,
+       60.016
+      ],
+      [
+       20.0131,
+       60.0228
+      ],
+      [
+       20.0073,
+       60.0228
+      ],
+      [
+       20.0073,
+       60.016
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "id": "parcel-014",
+   "properties": {
+    "area_ha": 0.9,
+    "owner": "synthetic holder 14",
+    "parcel_id": "P014",
+    "rating": 2,
+    "synthetic": true,
+    "use": "urban"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.0136,
+       60.016
+      ],
+      [
+       20.0194,
+       60.016
+      ],
+      [
+       20.0194,
+       60.0228
+      ],
+      [
+       20.0136,
+       60.0228
+      ],
+      [
+       20.0136,
+       60.016
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "id": "parcel-015",
+   "properties": {
+    "area_ha": 1.25,
+    "owner": null,
+    "parcel_id": "P015",
+    "rating": 3,
+    "synthetic": true,
+    "use": "wetland"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.0199,
+       60.016
+      ],
+      [
+       20.0257,
+       60.016
+      ],
+      [
+       20.0257,
+       60.0228
+      ],
+      [
+       20.0199,
+       60.0228
+      ],
+      [
+       20.0199,
+       60.016
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "id": "parcel-016",
+   "properties": {
+    "area_ha": 1.6,
+    "owner": "synthetic holder 16",
+    "parcel_id": "P016",
+    "rating": 0,
+    "synthetic": true,
+    "use": "farm"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.026200000000003,
+       60.016
+      ],
+      [
+       20.032000000000004,
+       60.016
+      ],
+      [
+       20.032000000000004,
+       60.0228
+      ],
+      [
+       20.026200000000003,
+       60.0228
+      ],
+      [
+       20.026200000000003,
+       60.016
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "id": "parcel-017",
+   "properties": {
+    "area_ha": 1.95,
+    "owner": "synthetic holder 17",
+    "parcel_id": "P017",
+    "rating": 1,
+    "synthetic": true,
+    "use": "wood"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.032500000000002,
+       60.016
+      ],
+      [
+       20.038300000000003,
+       60.016
+      ],
+      [
+       20.038300000000003,
+       60.0228
+      ],
+      [
+       20.032500000000002,
+       60.0228
+      ],
+      [
+       20.032500000000002,
+       60.016
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "id": "parcel-018",
+   "properties": {
+    "area_ha": 2.3,
+    "owner": "synthetic holder 18",
+    "parcel_id": "P018",
+    "rating": 2,
+    "synthetic": true,
+    "use": "urban"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.001,
+       60.0235
+      ],
+      [
+       20.006800000000002,
+       60.0235
+      ],
+      [
+       20.006800000000002,
+       60.0303
+      ],
+      [
+       20.001,
+       60.0303
+      ],
+      [
+       20.001,
+       60.0235
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "id": "parcel-019",
+   "properties": {
+    "area_ha": 2.65,
+    "owner": "synthetic holder 19",
+    "parcel_id": "P019",
+    "rating": 3,
+    "synthetic": true,
+    "use": "wetland"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.0073,
+       60.0235
+      ],
+      [
+       20.0131,
+       60.0235
+      ],
+      [
+       20.0131,
+       60.0303
+      ],
+      [
+       20.0073,
+       60.0303
+      ],
+      [
+       20.0073,
+       60.0235
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "id": "parcel-020",
+   "properties": {
+    "area_ha": 3.0,
+    "owner": null,
+    "parcel_id": "P020",
+    "rating": 0,
+    "synthetic": true,
+    "use": "farm"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.0136,
+       60.0235
+      ],
+      [
+       20.0194,
+       60.0235
+      ],
+      [
+       20.0194,
+       60.0303
+      ],
+      [
+       20.0136,
+       60.0303
+      ],
+      [
+       20.0136,
+       60.0235
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "id": "parcel-021",
+   "properties": {
+    "area_ha": 0.9,
+    "owner": "synthetic holder 21",
+    "parcel_id": "P021",
+    "rating": 1,
+    "synthetic": true,
+    "use": "wood"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.0199,
+       60.0235
+      ],
+      [
+       20.0257,
+       60.0235
+      ],
+      [
+       20.0257,
+       60.0303
+      ],
+      [
+       20.0199,
+       60.0303
+      ],
+      [
+       20.0199,
+       60.0235
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "id": "parcel-022",
+   "properties": {
+    "area_ha": 1.25,
+    "owner": "synthetic holder 22",
+    "parcel_id": "P022",
+    "rating": 2,
+    "synthetic": true,
+    "use": "urban"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.026200000000003,
+       60.0235
+      ],
+      [
+       20.032000000000004,
+       60.0235
+      ],
+      [
+       20.032000000000004,
+       60.0303
+      ],
+      [
+       20.026200000000003,
+       60.0303
+      ],
+      [
+       20.026200000000003,
+       60.0235
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "id": "parcel-023",
+   "properties": {
+    "area_ha": 1.6,
+    "owner": "synthetic holder 23",
+    "parcel_id": "P023",
+    "rating": 3,
+    "synthetic": true,
+    "use": "wetland"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.032500000000002,
+       60.0235
+      ],
+      [
+       20.038300000000003,
+       60.0235
+      ],
+      [
+       20.038300000000003,
+       60.0303
+      ],
+      [
+       20.032500000000002,
+       60.0303
+      ],
+      [
+       20.032500000000002,
+       60.0235
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "id": "parcel-024",
+   "properties": {
+    "area_ha": 1.95,
+    "owner": "synthetic holder 24",
+    "parcel_id": "P024",
+    "rating": 0,
+    "synthetic": true,
+    "use": "farm"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.001,
+       60.031
+      ],
+      [
+       20.006800000000002,
+       60.031
+      ],
+      [
+       20.006800000000002,
+       60.0378
+      ],
+      [
+       20.001,
+       60.0378
+      ],
+      [
+       20.001,
+       60.031
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "id": "parcel-025",
+   "properties": {
+    "area_ha": 2.3,
+    "owner": null,
+    "parcel_id": "P025",
+    "rating": 1,
+    "synthetic": true,
+    "use": "wood"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.0073,
+       60.031
+      ],
+      [
+       20.0131,
+       60.031
+      ],
+      [
+       20.0131,
+       60.0378
+      ],
+      [
+       20.0073,
+       60.0378
+      ],
+      [
+       20.0073,
+       60.031
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "id": "parcel-026",
+   "properties": {
+    "area_ha": 2.65,
+    "owner": "synthetic holder 26",
+    "parcel_id": "P026",
+    "rating": 2,
+    "synthetic": true,
+    "use": "urban"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.0136,
+       60.031
+      ],
+      [
+       20.0194,
+       60.031
+      ],
+      [
+       20.0194,
+       60.0378
+      ],
+      [
+       20.0136,
+       60.0378
+      ],
+      [
+       20.0136,
+       60.031
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "id": "parcel-027",
+   "properties": {
+    "area_ha": 3.0,
+    "owner": "synthetic holder 27",
+    "parcel_id": "P027",
+    "rating": 3,
+    "synthetic": true,
+    "use": "wetland"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.0199,
+       60.031
+      ],
+      [
+       20.0257,
+       60.031
+      ],
+      [
+       20.0257,
+       60.0378
+      ],
+      [
+       20.0199,
+       60.0378
+      ],
+      [
+       20.0199,
+       60.031
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "id": "parcel-028",
+   "properties": {
+    "area_ha": 0.9,
+    "owner": "synthetic holder 28",
+    "parcel_id": "P028",
+    "rating": 0,
+    "synthetic": true,
+    "use": "farm"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.026200000000003,
+       60.031
+      ],
+      [
+       20.032000000000004,
+       60.031
+      ],
+      [
+       20.032000000000004,
+       60.0378
+      ],
+      [
+       20.026200000000003,
+       60.0378
+      ],
+      [
+       20.026200000000003,
+       60.031
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "id": "parcel-029",
+   "properties": {
+    "area_ha": 1.25,
+    "owner": "synthetic holder 29",
+    "parcel_id": "P029",
+    "rating": 1,
+    "synthetic": true,
+    "use": "wood"
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.032500000000002,
+       60.031
+      ],
+      [
+       20.038300000000003,
+       60.031
+      ],
+      [
+       20.038300000000003,
+       60.0378
+      ],
+      [
+       20.032500000000002,
+       60.0378
+      ],
+      [
+       20.032500000000002,
+       60.031
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "id": "parcel-030",
+   "properties": {
+    "area_ha": 1.6,
+    "owner": null,
+    "parcel_id": "P030",
+    "rating": 2,
+    "synthetic": true,
+    "use": "urban"
+   },
+   "type": "Feature"
+  }
+ ],
+ "name": "SYNTHETIC Aster Vale demonstration",
+ "type": "FeatureCollection"
+}

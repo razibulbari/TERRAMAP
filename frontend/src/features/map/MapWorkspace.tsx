@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "maplibre-gl/dist/maplibre-gl.css";
-import type { Map as MapLibreMap } from "maplibre-gl";
+import type { Map as MapLibreMap, MapGeoJSONFeature } from "maplibre-gl";
 
 import { useTheme, type Theme } from "../../app/theme";
 import { Badge, Button, Panel } from "../../components/ui";
-import { api, ApiError, type MapLayer } from "../../lib/api";
+import { api, ApiError, type LayerFeatureItem, type MapLayer } from "../../lib/api";
 import {
   buildLayerSpecs,
   defaultRuntime,
@@ -22,13 +22,79 @@ import {
   NO_BASEMAP_ATTRIBUTION,
   emptyStyle,
 } from "../../lib/map/style";
+import { FeatureExplorer } from "./FeatureExplorer";
 import { LayerPanel } from "./LayerPanel";
 
 type EngineState = "loading" | "ready" | "failed";
 
 const EMPTY_RUNTIME: Record<string, LayerRuntime> = {};
+const SELECTION_SOURCE = "tm-selection";
+const SELECTION_LAYER = "tm-selection-outline";
 
-export function MapWorkspace() {
+export type LayerDeliveryStats = {
+  slug: string;
+  sourceType: string;
+  requests: number;
+  lastMs: number | null;
+  lastStatus: "pending" | "ok" | "error";
+  errors: number;
+  /** Requests the map engine cancelled, usually because the view moved. */
+  aborted: number;
+};
+
+export type MapStats = {
+  zoom: number;
+  tiles: Record<string, LayerDeliveryStats>;
+};
+
+export type MapWorkspaceProps = {
+  heading?: string;
+  lead?: string;
+  warning?: string;
+  defaultCenter?: [number, number];
+  defaultZoom?: number;
+  showProvenance?: boolean;
+  onStats?: (stats: MapStats) => void;
+};
+
+type Inspection = {
+  slug: string;
+  title: string;
+  featureRef: string;
+  properties: Record<string, unknown>;
+  authoritative: boolean;
+  note: string | null;
+  loading: boolean;
+  error: string | null;
+};
+
+type Candidate = { slug: string; title: string; featureRef: string };
+
+type Geometry = { type: string; coordinates: unknown };
+
+function coordinateBounds(geometry: Geometry | null): number[][] | null {
+  if (!geometry) return null;
+  const points: number[][] = [];
+  const walk = (value: unknown) => {
+    if (Array.isArray(value) && value.length >= 2 && typeof value[0] === "number") {
+      points.push([value[0] as number, value[1] as number]);
+      return;
+    }
+    if (Array.isArray(value)) value.forEach(walk);
+  };
+  walk(geometry.coordinates);
+  return points.length ? points : null;
+}
+
+export function MapWorkspace({
+  heading = "Map Explorer",
+  lead = "An interactive workspace for published map layers. There is no basemap provider: the background is neutral and carries a coordinate grid only, so that no unlicensed tile service is drawn.",
+  warning,
+  defaultCenter,
+  defaultZoom,
+  showProvenance = false,
+  onStats,
+}: MapWorkspaceProps = {}) {
   const { theme } = useTheme();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -37,6 +103,12 @@ export function MapWorkspace() {
   const themeRef = useRef(theme);
   themeRef.current = theme;
   const appliedThemeRef = useRef<Theme | null>(null);
+  const tileStartRef = useRef<Record<string, number>>({});
+  const statsRef = useRef<MapStats>({ zoom: defaultZoom ?? DEFAULT_ZOOM, tiles: {} });
+  const boundsRef = useRef<number[] | null>(null);
+  const layersRef = useRef<MapLayer[] | null>(null);
+  const onStatsRef = useRef(onStats);
+  onStatsRef.current = onStats;
 
   const [engine, setEngine] = useState<EngineState>("loading");
   const [engineMessage, setEngineMessage] = useState<string | null>(null);
@@ -52,12 +124,75 @@ export function MapWorkspace() {
   const [selected, setSelected] = useState<string | null>(null);
 
   const [cursor, setCursor] = useState<{ lng: number; lat: number } | null>(null);
-  const [zoom, setZoom] = useState(DEFAULT_ZOOM);
+  const [zoom, setZoom] = useState(defaultZoom ?? DEFAULT_ZOOM);
+  const [inspection, setInspection] = useState<Inspection | null>(null);
+  const [candidates, setCandidates] = useState<Candidate[]>([]);
+
+  const [explorerItems, setExplorerItems] = useState<LayerFeatureItem[]>([]);
+  const [explorerLoading, setExplorerLoading] = useState(false);
+  const [explorerError, setExplorerError] = useState<string | null>(null);
+  const [explorerTruncated, setExplorerTruncated] = useState(false);
+  const [moveEpoch, setMoveEpoch] = useState(0);
+
+  layersRef.current = layers;
+
+  const initialView = useMemo(
+    () => ({
+      center: defaultCenter ?? DEFAULT_CENTER,
+      zoom: defaultZoom ?? DEFAULT_ZOOM,
+    }),
+    // The demo view is fixed; a caller that never passes a view keeps the old one.
+    [defaultCenter?.[0], defaultCenter?.[1], defaultZoom],
+  );
 
   function updateEngine(next: EngineState) {
     engineRef.current = next;
     setEngine(next);
   }
+
+  function publishStats() {
+    if (onStatsRef.current) onStatsRef.current({ ...statsRef.current });
+  }
+
+  const recordTile = useCallback((slug: string, durationMs: number) => {
+    const entry = statsRef.current.tiles[slug] ?? {
+      slug,
+      sourceType: "mvt",
+      requests: 0,
+      lastMs: null,
+      lastStatus: "ok" as const,
+      errors: 0,
+      aborted: 0,
+    };
+    statsRef.current.tiles[slug] = {
+      ...entry,
+      requests: entry.requests + 1,
+      lastMs: Math.round(durationMs * 10) / 10,
+      lastStatus: "ok",
+    };
+    publishStats();
+  }, []);
+
+  const recordTileFailure = useCallback((slug: string, aborted: boolean) => {
+    const entry = statsRef.current.tiles[slug] ?? {
+      slug,
+      sourceType: "mvt",
+      requests: 0,
+      lastMs: null,
+      lastStatus: "pending" as const,
+      errors: 0,
+      aborted: 0,
+    };
+    statsRef.current.tiles[slug] = aborted
+      ? { ...entry, aborted: entry.aborted + 1 }
+      : {
+          ...entry,
+          requests: entry.requests + 1,
+          lastStatus: "error",
+          errors: entry.errors + 1,
+        };
+    publishStats();
+  }, []);
 
   // --- layer registry -----------------------------------------------------
 
@@ -75,6 +210,23 @@ export function MapWorkspace() {
           if (current && ordered.some((layer) => layer.slug === current)) return current;
           return ordered.find((layer) => isDrawable(layer))?.slug ?? ordered[0]?.slug ?? null;
         });
+        statsRef.current.tiles = Object.fromEntries(
+          ordered
+            .filter((layer) => layer.source.type === "mvt")
+            .map((layer) => [
+              layer.slug,
+              {
+                slug: layer.slug,
+                sourceType: "mvt",
+                requests: 0,
+                lastMs: null,
+                lastStatus: "pending" as const,
+                errors: 0,
+                aborted: 0,
+              },
+            ]),
+        );
+        publishStats();
       })
       .catch((error: unknown) => {
         if (cancelled) return;
@@ -87,10 +239,11 @@ export function MapWorkspace() {
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reloadKey]);
 
-  // Layer sources are fetched here, not by the map engine, so a failed source
-  // is attributable to one layer and can be shown in the panel.
+  // Only a GeoJSON source is fetched as one document. A tiled layer is left to
+  // the map engine, so a large layer is never downloaded in full.
   useEffect(() => {
     if (!layers) return;
     let cancelled = false;
@@ -99,7 +252,7 @@ export function MapWorkspace() {
 
     for (const layer of layers) {
       const url = layer.source.url;
-      if (!isDrawable(layer) || !url) continue;
+      if (!isDrawable(layer) || !url || layer.source.type !== "geojson") continue;
       fetch(url, { credentials: "include", headers: { Accept: "application/json" } })
         .then((response) => {
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -125,6 +278,63 @@ export function MapWorkspace() {
     };
   }, [layers]);
 
+  // --- authoritative feature record ---------------------------------------
+
+  const showFeature = useCallback(
+    async (slug: string, featureRef: string, title: string) => {
+      setInspection({
+        slug,
+        title,
+        featureRef,
+        properties: {},
+        authoritative: false,
+        note: null,
+        loading: true,
+        error: null,
+      });
+      try {
+        const detail = await api.layerFeature(slug, featureRef);
+        setInspection({
+          slug,
+          title,
+          featureRef,
+          properties: detail.properties,
+          authoritative: detail.authoritative,
+          note: detail.note,
+          loading: false,
+          error: null,
+        });
+        const map = mapRef.current;
+        const points = coordinateBounds(detail.geometry);
+        if (map && points) {
+          const xs = points.map((point) => Number(point[0]));
+          const ys = points.map((point) => Number(point[1]));
+          map.fitBounds(
+            [
+              [Math.min(...xs), Math.min(...ys)],
+              [Math.max(...xs), Math.max(...ys)],
+            ],
+            { padding: 80, maxZoom: 16, duration: 400 },
+          );
+        }
+      } catch (error) {
+        setInspection((current) =>
+          current
+            ? {
+                ...current,
+                loading: false,
+                error:
+                  error instanceof ApiError
+                    ? `${error.code} (${error.status})`
+                    : "The feature record could not be read.",
+              }
+            : current,
+        );
+      }
+    },
+    [],
+  );
+
   // --- map engine ---------------------------------------------------------
 
   useEffect(() => {
@@ -141,8 +351,8 @@ export function MapWorkspace() {
         map = new maplibre.Map({
           container,
           style: emptyStyle(themeRef.current),
-          center: DEFAULT_CENTER,
-          zoom: DEFAULT_ZOOM,
+          center: initialView.center,
+          zoom: initialView.zoom,
           pitch: DEFAULT_PITCH,
           bearing: DEFAULT_BEARING,
           attributionControl: false,
@@ -171,15 +381,86 @@ export function MapWorkspace() {
           setStyleEpoch((value) => value + 1);
         });
 
+        const layerFor = (slug: string) =>
+          layersRef.current?.find((layer) => layer.slug === slug) ?? null;
+
+        map.on("sourcedataloading", (event) => {
+          if (!event.sourceId?.startsWith("tm-src-")) return;
+          tileStartRef.current[event.sourceId] = performance.now();
+        });
+
+        map.on("sourcedata", (event) => {
+          if (!event.sourceId?.startsWith("tm-src-")) return;
+          const started = tileStartRef.current[event.sourceId];
+          if (started === undefined) return;
+          const slug = event.sourceId.slice("tm-src-".length);
+          if (layerFor(slug)?.source.type !== "mvt") return;
+          delete tileStartRef.current[event.sourceId];
+          recordTile(slug, performance.now() - started);
+        });
+
         map.on("mousemove", (event) => {
           setCursor({ lng: event.lngLat.lng, lat: event.lngLat.lat });
         });
+
+        map.on("click", (event) => {
+          const hits = (map?.queryRenderedFeatures(event.point) ?? []).filter((feature) =>
+            feature.layer.id.startsWith("tm-lyr-"),
+          );
+          if (!hits.length) {
+            setInspection(null);
+            setCandidates([]);
+            return;
+          }
+          const found: Candidate[] = [];
+          for (const hit of hits as MapGeoJSONFeature[]) {
+            const slug = hit.layer.id.replace("tm-lyr-", "");
+            const title =
+              (hit.layer.metadata as { title?: string } | undefined)?.title ?? slug;
+            const properties = (hit.properties ?? {}) as Record<string, unknown>;
+            const featureRef = String(
+              hit.id ?? properties.feature_ref ?? properties.id ?? "",
+            );
+            if (!featureRef) continue;
+            if (found.some((item) => item.slug === slug && item.featureRef === featureRef)) {
+              continue;
+            }
+            found.push({ slug, title, featureRef });
+          }
+          setCandidates(found);
+          if (found[0]) void showFeature(found[0].slug, found[0].featureRef, found[0].title);
+        });
+
         map.on("mouseout", () => setCursor(null));
-        map.on("zoom", () => setZoom(map?.getZoom() ?? DEFAULT_ZOOM));
+        map.on("zoom", () => {
+          const value = map?.getZoom() ?? DEFAULT_ZOOM;
+          setZoom(value);
+          statsRef.current.zoom = value;
+          publishStats();
+        });
+        map.on("moveend", () => {
+          const bounds = map?.getBounds();
+          boundsRef.current = bounds
+            ? [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()]
+            : null;
+          setMoveEpoch((value) => value + 1);
+        });
 
         map.on("error", (event) => {
-          const detail = event as unknown as { error?: Error };
+          const detail = event as unknown as { error?: Error; sourceId?: string };
           const message = detail.error?.message ?? "The map engine reported an error.";
+          if (detail.sourceId?.startsWith("tm-src-")) {
+            // A view change cancels in-flight tile requests. A cancellation is
+            // not a serving failure and is counted separately.
+            const aborted =
+              detail.error?.name === "AbortError" || /abort/i.test(message);
+            if (!aborted) {
+              // A real tile failure is visible in the browser console; the panel
+              // only counts it.
+              console.warn("TERRAMAP tile error:", message);
+            }
+            recordTileFailure(detail.sourceId.slice("tm-src-".length), aborted);
+          }
           if (engineRef.current !== "ready") {
             updateEngine("failed");
             setEngineMessage(message);
@@ -204,6 +485,7 @@ export function MapWorkspace() {
         map = null;
       }
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // The style carries the theme. Replacing it removes every layer, so the
@@ -239,7 +521,24 @@ export function MapWorkspace() {
       }));
       for (const spec of specs) {
         if (!map.getSource(spec.sourceId)) map.addSource(spec.sourceId, spec.source);
+      }
+      // MapLibre draws styles in order; the selection outline always goes last.
+      for (const spec of specs) {
         if (!map.getLayer(spec.layerId)) map.addLayer(spec.layer);
+      }
+      if (!map.getSource(SELECTION_SOURCE)) {
+        map.addSource(SELECTION_SOURCE, {
+          type: "geojson",
+          data: { type: "FeatureCollection", features: [] },
+        });
+      }
+      if (!map.getLayer(SELECTION_LAYER)) {
+        map.addLayer({
+          id: SELECTION_LAYER,
+          type: "line",
+          source: SELECTION_SOURCE,
+          paint: { "line-color": "#f5c451", "line-width": 2.5 },
+        });
       }
     } catch (error) {
       setFailures((current) => ({
@@ -249,13 +548,52 @@ export function MapWorkspace() {
     }
   }, [specs, engine, styleEpoch]);
 
+  // --- feature list -------------------------------------------------------
+
+  const selectedLayer = useMemo(
+    () => layers?.find((layer) => layer.slug === selected) ?? null,
+    [layers, selected],
+  );
+
+  useEffect(() => {
+    if (!selectedLayer) {
+      setExplorerItems([]);
+      return;
+    }
+    let cancelled = false;
+    setExplorerLoading(true);
+    setExplorerError(null);
+    api
+      .layerFeatures(selectedLayer.slug, boundsRef.current, 50)
+      .then((payload) => {
+        if (cancelled) return;
+        setExplorerItems(payload.items);
+        setExplorerTruncated(payload.truncated);
+      })
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        setExplorerError(
+          error instanceof ApiError
+            ? `The feature list failed: ${error.code} (${error.status})`
+            : "The feature list could not be read.",
+        );
+        setExplorerItems([]);
+      })
+      .finally(() => {
+        if (!cancelled) setExplorerLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedLayer, moveEpoch]);
+
   // --- controls -----------------------------------------------------------
 
   const zoomIn = useCallback(() => mapRef.current?.zoomIn(), []);
   const zoomOut = useCallback(() => mapRef.current?.zoomOut(), []);
   const resetView = useCallback(() => {
-    mapRef.current?.jumpTo({ center: DEFAULT_CENTER, zoom: DEFAULT_ZOOM });
-  }, []);
+    mapRef.current?.jumpTo({ center: initialView.center, zoom: initialView.zoom });
+  }, [initialView]);
 
   const toggle = useCallback((slug: string, visible: boolean) => {
     setRuntime((current) => ({
@@ -278,19 +616,29 @@ export function MapWorkspace() {
     [],
   );
 
+  const pickFromList = useCallback(
+    (item: LayerFeatureItem) => {
+      if (!selectedLayer) return;
+      void showFeature(selectedLayer.slug, item.feature_ref, selectedLayer.title);
+    },
+    [selectedLayer, showFeature],
+  );
+
   const loading = layers === null && loadError === null;
   const empty = layers !== null && layers.length === 0;
 
   return (
     <div className="page map-page">
       <header className="page__header">
-        <h1>Map Explorer</h1>
-        <p className="page__lead">
-          An interactive workspace for published map layers. There is no basemap provider: the
-          background is neutral and carries a coordinate grid only, so that no unlicensed tile
-          service is drawn.
-        </p>
+        <h1>{heading}</h1>
+        <p className="page__lead">{lead}</p>
       </header>
+
+      {warning ? (
+        <p className="demo-warning" role="alert" data-testid="synthetic-warning">
+          <strong>Synthetic data.</strong> {warning}
+        </p>
+      ) : null}
 
       <div className="map-toolbar" role="group" aria-label="Map controls">
         <Button variant="ghost" onClick={zoomIn} ariaLabel="Zoom in">
@@ -404,6 +752,105 @@ export function MapWorkspace() {
             onOpacity={changeOpacity}
             onMove={reorder}
           />
+
+          <FeatureExplorer
+            layers={(layers ?? []).filter((layer) => layer.renderable)}
+            layer={selectedLayer}
+            items={explorerItems}
+            loading={explorerLoading}
+            error={explorerError}
+            truncated={explorerTruncated}
+            selectedRef={inspection?.featureRef ?? null}
+            onLayerChange={setSelected}
+            onPick={pickFromList}
+          />
+
+          <Panel title="Feature inspector" id="feature-inspector-heading">
+            {inspection ? (
+              <>
+                <p className="cell-sub">
+                  {inspection.title} · {inspection.slug} · {inspection.featureRef}
+                </p>
+                {inspection.loading ? (
+                  <p className="state__detail" role="status">
+                    Reading the authoritative record…
+                  </p>
+                ) : null}
+                {inspection.error ? (
+                  <p className="note note--error" role="alert">
+                    {inspection.error}
+                  </p>
+                ) : null}
+                {inspection.authoritative ? (
+                  <Badge tone="ok">authoritative record</Badge>
+                ) : null}
+                {candidates.length > 1 ? (
+                  <div className="candidate-list" role="group" aria-label="Features at this point">
+                    <p className="cell-sub">
+                      {candidates.length} features are at this point. Choose one:
+                    </p>
+                    {candidates.map((candidate) => (
+                      <button
+                        key={`${candidate.slug}:${candidate.featureRef}`}
+                        type="button"
+                        className="button button--ghost button--small"
+                        aria-pressed={inspection.featureRef === candidate.featureRef}
+                        onClick={() =>
+                          void showFeature(candidate.slug, candidate.featureRef, candidate.title)
+                        }
+                      >
+                        {candidate.title}: {candidate.featureRef}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+                <dl className="facts facts--dense">
+                  {Object.entries(inspection.properties).map(([key, value]) => (
+                    <div key={key} className="fact-row">
+                      <dt>{key}</dt>
+                      <dd>{value === null ? "null" : String(value)}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {inspection.note ? <p className="cell-sub">{inspection.note}</p> : null}
+              </>
+            ) : (
+              <p className="state__detail">
+                Select a drawn feature on the map, or a feature from the list above, to read
+                its attribute values. Values come from the API, not from the browser.
+              </p>
+            )}
+          </Panel>
+
+          {showProvenance ? (
+            <Panel title="Processing results" id="provenance-heading">
+              <p className="state__detail">
+                Source layers are staged files. Derived layers are outputs of a completed
+                processing job, adopted into the version and validated before publication.
+              </p>
+              <ul className="provenance-list">
+                {(layers ?? []).map((layer) => (
+                  <li key={layer.slug} className="provenance-item">
+                    <div className="layer-item__head">
+                      <span>{layer.title}</span>
+                      {layer.origin === "derived" ? (
+                        <Badge tone="info">derived</Badge>
+                      ) : (
+                        <Badge tone="neutral">source</Badge>
+                      )}
+                    </div>
+                    <p className="cell-sub">
+                      {layer.origin === "derived"
+                        ? `${layer.operation ?? "unknown operation"} · validation ${layer.validation_status ?? "not recorded"}`
+                        : "staged from the raw asset"}
+                      {layer.feature_count != null ? ` · ${layer.feature_count} features` : ""}
+                      {layer.version ? ` · ${layer.version.label} (${layer.version.crs ?? "CRS not recorded"})` : ""}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          ) : null}
         </aside>
       </div>
     </div>

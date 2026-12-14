@@ -1,0 +1,359 @@
+{
+  "mission": "017",
+  "note": "Synthetic features near 20 E 60 N. No real data, licence decision or measurement is involved. Concurrency, not single-user peak, is the subject of this run.",
+  "machine": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.14.5",
+    "cpu_count": 8
+  },
+  "configuration": {
+    "features": 50000,
+    "users": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "seconds_per_level": 20.0,
+    "tile_zoom": 12,
+    "processing_max_concurrent_jobs": 2,
+    "processing_lock_timeout_seconds": 300
+  },
+  "database": {
+    "server": "PostgreSQL 16.10, compiled by Visual C++ build 1944, 64-bit",
+    "postgis": "POSTGIS=\"3.7.0 3.7.0\" [EXTENSION] PGSQL=\"160\" GEOS=\"3.15.1-CAPI-1.21.2\" PROJ=\"9.8.1 NETWORK_ENABLED=OFF URL_ENDPOINT= USER_WRITABLE_DIRECTORY=C:\\Users\\Kitsune\\AppData\\Local/proj\" (compiled against PROJ 9.8.1) LIBXML=\"2.12.5\" LIBJSON=\"0.16\" LIBPROTOBUF=\"1.2.1\" WAGYU=\"0.5.0 (Internal)\""
+  },
+  "db_process_before": {
+    "cpu_seconds": 3.2,
+    "working_set_bytes": 157978624,
+    "process_count": 7
+  },
+  "staging": {
+    "features": 50000,
+    "stage_ms": 13976.41,
+    "zones_stage_ms": 491.74,
+    "validate_ms": 558.59
+  },
+  "concurrency": {
+    "1": {
+      "users": 1,
+      "wall_seconds": 20.13,
+      "operations": 171,
+      "throughput_ops_per_second": 8.49,
+      "error_count": 0,
+      "error_rate": 0.0,
+      "errors_sample": [],
+      "latency_by_operation": {
+        "attribute_query": {
+          "count": 35,
+          "median": 143.5,
+          "p95": 353.12,
+          "p99": 502.47,
+          "min": 123.53,
+          "max": 502.47
+        },
+        "bbox_query": {
+          "count": 34,
+          "median": 11.03,
+          "p95": 15.25,
+          "p99": 23.72,
+          "min": 4.46,
+          "max": 23.72
+        },
+        "page": {
+          "count": 34,
+          "median": 40.61,
+          "p95": 236.84,
+          "p99": 277.51,
+          "min": 31.97,
+          "max": 277.51
+        },
+        "join_intersects": {
+          "count": 34,
+          "median": 168.56,
+          "p95": 235.27,
+          "p99": 261.85,
+          "min": 143.52,
+          "max": 261.85
+        },
+        "tile": {
+          "count": 34,
+          "median": 70.96,
+          "p95": 217.08,
+          "p99": 223.09,
+          "min": 51.16,
+          "max": 223.09
+        }
+      },
+      "database": {
+        "blks_hit": 2050780,
+        "blks_read": 1539,
+        "temp_bytes": 0,
+        "commits": 451,
+        "rollbacks": 4,
+        "cache_hit_ratio": 0.9993,
+        "peak_connections": 11,
+        "peak_active": 3,
+        "peak_lock_waiting": 0,
+        "peak_locks_waiting": 0
+      },
+      "db_process": {
+        "cpu_seconds": 22.5,
+        "working_set_bytes": 327290880,
+        "process_count": 9
+      }
+    },
+    "2": {
+      "users": 2,
+      "wall_seconds": 20.07,
+      "operations": 291,
+      "throughput_ops_per_second": 14.5,
+      "error_count": 0,
+      "error_rate": 0.0,
+      "errors_sample": [],
+      "latency_by_operation": {
+        "attribute_query": {
+          "count": 59,
+          "median": 183.43,
+          "p95": 441.34,
+          "p99": 464.81,
+          "min": 129.69,
+          "max": 518.58
+        },
+        "bbox_query": {
+          "count": 58,
+          "median": 11.32,
+          "p95": 17.79,
+          "p99": 24.02,
+          "min": 4.88,
+          "max": 26.27
+        },
+        "page": {
+          "count": 58,
+          "median": 50.8,
+          "p95": 72.83,
+          "p99": 83.24,
+          "min": 34.95,
+          "max": 96.17
+        },
+        "join_intersects": {
+          "count": 58,
+          "median": 215.83,
+          "p95": 294.49,
+          "p99": 318.29,
+          "min": 149.19,
+          "max": 380.14
+        },
+        "tile": {
+          "count": 58,
+          "median": 82.39,
+          "p95": 317.55,
+          "p99": 363.97,
+          "min": 58.88,
+          "max": 402.57
+        }
+      },
+      "database": {
+        "blks_hit": 3279782,
+        "blks_read": 0,
+        "temp_bytes": 0,
+        "commits": 761,
+        "rollbacks": 38,
+        "cache_hit_ratio": 1.0,
+        "peak_connections": 11,
+        "peak_active": 4,
+        "peak_lock_waiting": 0,
+        "peak_locks_waiting": 0
+      },
+      "db_process": {
+        "cpu_seconds": 51.3,
+        "working_set_bytes": 415584256,
+        "process_count": 10
+      }
+    },
+    "4": {
+      "users": 4,
+      "wall_seconds": 20.14,
+      "operations": 390,
+      "throughput_ops_per_second": 19.36,
+      "error_count": 0,
+      "error_rate": 0.0,
+      "errors_sample": [],
+      "latency_by_operation": {
+        "attribute_query": {
+          "count": 79,
+          "median": 356.62,
+          "p95": 595.25,
+          "p99": 641.01,
+          "min": 202.36,
+          "max": 662.41
+        },
+        "bbox_query": {
+          "count": 79,
+          "median": 13.4,
+          "p95": 20.37,
+          "p99": 24.0,
+          "min": 7.27,
+          "max": 25.48
+        },
+        "page": {
+          "count": 79,
+          "median": 65.95,
+          "p95": 111.32,
+          "p99": 123.17,
+          "min": 46.87,
+          "max": 128.28
+        },
+        "join_intersects": {
+          "count": 77,
+          "median": 295.29,
+          "p95": 361.5,
+          "p99": 400.64,
+          "min": 227.76,
+          "max": 409.67
+        },
+        "tile": {
+          "count": 76,
+          "median": 250.95,
+          "p95": 482.11,
+          "p99": 539.3,
+          "min": 89.73,
+          "max": 569.94
+        }
+      },
+      "database": {
+        "blks_hit": 4411353,
+        "blks_read": 0,
+        "temp_bytes": 0,
+        "commits": 1058,
+        "rollbacks": 1,
+        "cache_hit_ratio": 1.0,
+        "peak_connections": 14,
+        "peak_active": 6,
+        "peak_lock_waiting": 0,
+        "peak_locks_waiting": 0
+      },
+      "db_process": {
+        "cpu_seconds": 78.4,
+        "working_set_bytes": 556146688,
+        "process_count": 11
+      }
+    },
+    "8": {
+      "users": 8,
+      "wall_seconds": 20.38,
+      "operations": 629,
+      "throughput_ops_per_second": 30.87,
+      "error_count": 0,
+      "error_rate": 0.0,
+      "errors_sample": [],
+      "latency_by_operation": {
+        "attribute_query": {
+          "count": 129,
+          "median": 379.91,
+          "p95": 1072.28,
+          "p99": 1274.15,
+          "min": 174.78,
+          "max": 1949.23
+        },
+        "bbox_query": {
+          "count": 126,
+          "median": 13.12,
+          "p95": 23.97,
+          "p99": 33.52,
+          "min": 6.27,
+          "max": 35.59
+        },
+        "page": {
+          "count": 126,
+          "median": 64.68,
+          "p95": 153.24,
+          "p99": 195.27,
+          "min": 40.31,
+          "max": 202.16
+        },
+        "join_intersects": {
+          "count": 126,
+          "median": 314.87,
+          "p95": 503.69,
+          "p99": 630.6,
+          "min": 195.1,
+          "max": 742.49
+        },
+        "tile": {
+          "count": 122,
+          "median": 187.34,
+          "p95": 811.13,
+          "p99": 923.79,
+          "min": 65.17,
+          "max": 938.6
+        }
+      },
+      "database": {
+        "blks_hit": 7246174,
+        "blks_read": 0,
+        "temp_bytes": 0,
+        "commits": 1716,
+        "rollbacks": 120,
+        "cache_hit_ratio": 1.0,
+        "peak_connections": 20,
+        "peak_active": 12,
+        "peak_lock_waiting": 0,
+        "peak_locks_waiting": 0
+      },
+      "db_process": {
+        "cpu_seconds": 93.6,
+        "working_set_bytes": 530087936,
+        "process_count": 11
+      }
+    }
+  },
+  "failure_tests": {
+    "duplicate_submission": {
+      "same_job_returned": true,
+      "job_rows_with_key": 1
+    },
+    "worker_interruption": {
+      "job_id": "8bb459c1-9999-4231-98ac-dd7f74fd8525",
+      "state_after_abandon": {
+        "status": "running",
+        "attempts": 1
+      },
+      "recover_stale": {
+        "requeued": 1,
+        "failed": 0,
+        "completed": 0,
+        "cancelled": 0
+      },
+      "state_after_reclaim": {
+        "status": "succeeded",
+        "attempts": 2
+      },
+      "derived_products": 1,
+      "single_product": true
+    },
+    "duplicate_execution": {
+      "returned_status": "succeeded",
+      "error": null,
+      "derived_products_after": 1,
+      "duplicate_created": false
+    },
+    "connection_loss": {
+      "raised": true,
+      "error": "OperationalError: (psycopg.errors.AdminShutdown) terminating connection due to administrator command\n[SQL: SELECT count(*) FROM vector_source_feature]\n(Background on this error at: https://sqlalche.me"
+    },
+    "refused_operation": {
+      "raised": true,
+      "code": "VECTOR_MEASUREMENT_MODE_UNSUPPORTED",
+      "job_rows_created": 0
+    }
+  },
+  "job_queue_depth_at_end": {
+    "succeeded": 6
+  },
+  "db_process_after": {
+    "cpu_seconds": 40.8,
+    "working_set_bytes": 395055104,
+    "process_count": 10
+  }
+}

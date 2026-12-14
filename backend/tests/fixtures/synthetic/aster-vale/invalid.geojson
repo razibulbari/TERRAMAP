@@ -1,0 +1,82 @@
+{
+ "crs": {
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::4326"
+  },
+  "type": "name"
+ },
+ "features": [
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.001,
+       60.001
+      ],
+      [
+       20.011,
+       60.011
+      ],
+      [
+       20.011,
+       60.001
+      ],
+      [
+       20.001,
+       60.011
+      ],
+      [
+       20.001,
+       60.001
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "id": "bowtie-01",
+   "properties": {
+    "name": "self-intersecting fixture",
+    "synthetic": true
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.003,
+       60.002
+      ],
+      [
+       20.013,
+       60.002
+      ],
+      [
+       20.013,
+       60.012
+      ],
+      [
+       20.003,
+       60.012
+      ],
+      [
+       20.003,
+       60.002
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "id": "overlap-02",
+   "properties": {
+    "name": "overlapping ring fixture",
+    "synthetic": true
+   },
+   "type": "Feature"
+  }
+ ],
+ "name": "SYNTHETIC Aster Vale demonstration",
+ "type": "FeatureCollection"
+}

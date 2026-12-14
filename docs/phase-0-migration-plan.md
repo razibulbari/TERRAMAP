@@ -24,8 +24,10 @@ Migration order follows dependency. The database cannot reference a table that d
 | 0010 | `audit` | `audit_log` with append-only trigger, monthly partitions | No |
 | 0011 | `cache` | `cache_entry` | No |
 | 0012 | `invariants` | Check constraints and the four publication invariants | No |
+| 0013 | `pipeline rule codes` | Widens `validation_report.rule_code` to the ingestion vocabulary (Mission 009); index on `rule_code` | No |
+| 0014 | `rule code namespaces` | Adds the Mission 010 rules and accepts new namespaced pipeline codes without a migration | No |
 
-**Total: 12 revisions.** Each revision ships with a down-migration for development only.
+**Total: 14 revisions.** Each revision ships with a down-migration for development only.
 
 ---
 

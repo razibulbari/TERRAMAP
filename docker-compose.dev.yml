@@ -1,0 +1,30 @@
+# Development overrides. Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+services:
+  backend:
+    build:
+      target: dependencies
+    environment:
+      TERRAMAP_ENVIRONMENT: local
+      TERRAMAP_DEBUG: "true"
+    command: ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    volumes:
+      - ./backend:/app
+      - terramap-storage:/data
+
+  worker:
+    volumes:
+      - ./backend:/app
+      - terramap-storage:/data
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: build
+    command: ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "5173"]
+    ports:
+      - "127.0.0.1:5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules

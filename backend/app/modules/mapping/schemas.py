@@ -50,7 +50,14 @@ class LayerSourceOut(BaseModel):
     type: SourceType
     url: str | None = Field(
         default=None,
-        description="Relative API path. Null when no serving pathway is implemented.",
+        description=(
+            "Relative API path. A vector tile URL carries `{z}/{x}/{y}` placeholders. "
+            "Null when no serving pathway is implemented."
+        ),
+    )
+    layer: str | None = Field(
+        default=None,
+        description="MVT source-layer identifier; null for a non-tiled source",
     )
 
 
@@ -74,6 +81,41 @@ class MapLayerOut(BaseModel):
     extent_source: str | None
     legend: dict[str, Any] | None
     attribution: str | None
+    origin: Literal["source", "derived"] | None = None
+    operation: str | None = None
+    feature_count: int | None = None
+    validation_status: str | None = None
+    asset_format: str | None = None
+    asset_sha256: str | None = None
+
+
+class LayerFeatureItem(BaseModel):
+    feature_ref: str
+    properties: dict[str, Any]
+    authoritative: bool = True
+
+
+class LayerFeatureListOut(BaseModel):
+    layer: str
+    title: str
+    crs: str
+    delivery: SourceType
+    feature_count: int | None = None
+    count: int
+    truncated: bool = False
+    items: list[LayerFeatureItem]
+
+
+class LayerFeatureOut(BaseModel):
+    layer: str
+    feature_ref: str
+    properties: dict[str, Any]
+    geometry: dict[str, Any] | None
+    geometry_type: str | None
+    crs: str
+    authoritative: bool
+    origin: Literal["staged", "derived_artifact"]
+    note: str
 
 
 class LayerDataOut(BaseModel):
@@ -82,3 +124,8 @@ class LayerDataOut(BaseModel):
     crs: str
     note: str
     data: dict[str, Any]
+    feature_count: int = 0
+    truncated: bool = False
+    origin: Literal["source", "derived"] | None = None
+    operation: str | None = None
+    validation: dict[str, Any] | None = None

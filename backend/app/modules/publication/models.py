@@ -46,6 +46,9 @@ class Layer(Base, UuidPk, Timestamps):
     dataset_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("dataset.id", ondelete="RESTRICT"), nullable=False
     )
+    asset_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("asset.id", ondelete="RESTRICT")
+    )
     kind: Mapped[str] = mapped_column(String(8), nullable=False)
     geometry_type: Mapped[str | None] = mapped_column(String(40))
     default_style_id: Mapped[uuid.UUID | None] = mapped_column(

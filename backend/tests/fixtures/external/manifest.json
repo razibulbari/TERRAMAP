@@ -1,0 +1,124 @@
+{
+  "note": "External fixtures for Mission 010 interoperability tests. Every file was produced by software outside this project. They are not Khulna data, not administrative boundaries, and are not published.",
+  "retrieved": "2026-12-12",
+  "files": [
+    {
+      "filename": "bigtiff_one_strip_be_long.tif",
+      "url": "https://raw.githubusercontent.com/OSGeo/gdal/master/autotest/gcore/data/bigtiff_one_strip_be_long.tif",
+      "sha256": "97c391c2a2cd70c42669e8c91bc95b283044634a127ba8c8186c2cab9fe626c6",
+      "size_bytes": 253,
+      "licence": "GDAL autotest data file. The GDAL source tree is MIT licensed; these are minimal encoder test files or classical public-domain USGS/OSGeo samples, not geographic datasets of a named place. Obtained 2026-12-12, unmodified.",
+      "purpose": "GeoTIFF reader interoperability",
+      "distributed": true
+    },
+    {
+      "filename": "bigtiff_one_strip_long.tif",
+      "url": "https://raw.githubusercontent.com/OSGeo/gdal/master/autotest/gcore/data/bigtiff_one_strip_long.tif",
+      "sha256": "48f2855399857d6cacf11fabb1cde4c63fe6368371132a007033282f4b1419ee",
+      "size_bytes": 253,
+      "licence": "GDAL autotest data file. The GDAL source tree is MIT licensed; these are minimal encoder test files or classical public-domain USGS/OSGeo samples, not geographic datasets of a named place. Obtained 2026-12-12, unmodified.",
+      "purpose": "GeoTIFF reader interoperability",
+      "distributed": true
+    },
+    {
+      "filename": "byte.tif",
+      "url": "https://raw.githubusercontent.com/OSGeo/gdal/master/autotest/gcore/data/byte.tif",
+      "sha256": "59ed6e9dd19291bbdc230092ab7f6bc46fb0537ee4c9eec15dd58021cd9c12be",
+      "size_bytes": 736,
+      "licence": "GDAL autotest data file. The GDAL source tree is MIT licensed; these are minimal encoder test files or classical public-domain USGS/OSGeo samples, not geographic datasets of a named place. Obtained 2026-12-12, unmodified.",
+      "purpose": "GeoTIFF reader interoperability",
+      "distributed": true
+    },
+    {
+      "filename": "classictiff_one_strip_be_long.tif",
+      "url": "https://raw.githubusercontent.com/OSGeo/gdal/master/autotest/gcore/data/classictiff_one_strip_be_long.tif",
+      "sha256": "e8e408ff81b4e21519be259270fa5a35fa7b64ca6d07a1fdc78c3f184ec4c80e",
+      "size_bytes": 147,
+      "licence": "GDAL autotest data file. The GDAL source tree is MIT licensed; these are minimal encoder test files or classical public-domain USGS/OSGeo samples, not geographic datasets of a named place. Obtained 2026-12-12, unmodified.",
+      "purpose": "GeoTIFF reader interoperability",
+      "distributed": true
+    },
+    {
+      "filename": "classictiff_two_strip_short.tif",
+      "url": "https://raw.githubusercontent.com/OSGeo/gdal/master/autotest/gcore/data/classictiff_two_strip_short.tif",
+      "sha256": "330b9f29c8824e35ab9a340a7b6840ba8efb46fbc315ad680904c0259e3f5e4a",
+      "size_bytes": 164,
+      "licence": "GDAL autotest data file. The GDAL source tree is MIT licensed; these are minimal encoder test files or classical public-domain USGS/OSGeo samples, not geographic datasets of a named place. Obtained 2026-12-12, unmodified.",
+      "purpose": "GeoTIFF reader interoperability",
+      "distributed": true
+    },
+    {
+      "filename": "cog_strile_arrays_zeroified_when_possible.tif",
+      "url": "https://raw.githubusercontent.com/OSGeo/gdal/master/autotest/gcore/data/cog_strile_arrays_zeroified_when_possible.tif",
+      "sha256": "1c845103ac437d65660c4680d09c8aa28d9dbbdeaffecaacf35c23cb278bdf65",
+      "size_bytes": 1262,
+      "licence": "GDAL autotest data file. The GDAL source tree is MIT licensed; these are minimal encoder test files or classical public-domain USGS/OSGeo samples, not geographic datasets of a named place. Obtained 2026-12-12, unmodified.",
+      "purpose": "GeoTIFF reader interoperability",
+      "distributed": true
+    },
+    {
+      "filename": "empty_nodata.tif",
+      "url": "https://raw.githubusercontent.com/OSGeo/gdal/master/autotest/gcore/data/empty_nodata.tif",
+      "sha256": "1b279db7f21a1e3a6c78a65aec07555b23e6dae781df771a856c5a9fd9ffcf4e",
+      "size_bytes": 159,
+      "licence": "GDAL autotest data file. The GDAL source tree is MIT licensed; these are minimal encoder test files or classical public-domain USGS/OSGeo samples, not geographic datasets of a named place. Obtained 2026-12-12, unmodified.",
+      "purpose": "GeoTIFF reader interoperability",
+      "distributed": true
+    },
+    {
+      "filename": "float32.tif",
+      "url": "https://raw.githubusercontent.com/OSGeo/gdal/master/autotest/gcore/data/float32.tif",
+      "sha256": "dad4ed7e3bacc9277891181571a4e8879977b8763a611d5fe9217fe7139322fe",
+      "size_bytes": 1936,
+      "licence": "GDAL autotest data file. The GDAL source tree is MIT licensed; these are minimal encoder test files or classical public-domain USGS/OSGeo samples, not geographic datasets of a named place. Obtained 2026-12-12, unmodified.",
+      "purpose": "GeoTIFF reader interoperability",
+      "distributed": true
+    },
+    {
+      "filename": "int16.tif",
+      "url": "https://raw.githubusercontent.com/OSGeo/gdal/master/autotest/gcore/data/int16.tif",
+      "sha256": "46ae0ee64dfc7818a56fcc3ed65e11c058326448f4b2c681c120ca8cab7fc686",
+      "size_bytes": 1136,
+      "licence": "GDAL autotest data file. The GDAL source tree is MIT licensed; these are minimal encoder test files or classical public-domain USGS/OSGeo samples, not geographic datasets of a named place. Obtained 2026-12-12, unmodified.",
+      "purpose": "GeoTIFF reader interoperability",
+      "distributed": true
+    },
+    {
+      "filename": "rgbsmall.tif",
+      "url": "https://raw.githubusercontent.com/OSGeo/gdal/master/autotest/gcore/data/rgbsmall.tif",
+      "sha256": "526158dc544dbee2378c8e096ff32d3f8a3b4e6dc8b0d841688535d71611cbe2",
+      "size_bytes": 5544,
+      "licence": "GDAL autotest data file. The GDAL source tree is MIT licensed; these are minimal encoder test files or classical public-domain USGS/OSGeo samples, not geographic datasets of a named place. Obtained 2026-12-12, unmodified.",
+      "purpose": "GeoTIFF reader interoperability",
+      "distributed": true
+    },
+    {
+      "filename": "tiled_bad_offset.tif",
+      "url": "https://raw.githubusercontent.com/OSGeo/gdal/master/autotest/gcore/data/tiled_bad_offset.tif",
+      "sha256": "7f4084283b529c09c8594ae9ca11e2e29a01f2838f7e5e6ad8f2f4c22622c601",
+      "size_bytes": 170,
+      "licence": "GDAL autotest data file. The GDAL source tree is MIT licensed; these are minimal encoder test files or classical public-domain USGS/OSGeo samples, not geographic datasets of a named place. Obtained 2026-12-12, unmodified.",
+      "purpose": "GeoTIFF reader interoperability",
+      "distributed": true
+    },
+    {
+      "filename": "unknown_compression.tif",
+      "url": "https://raw.githubusercontent.com/OSGeo/gdal/master/autotest/gcore/data/unknown_compression.tif",
+      "sha256": "190d167253dbc068c7766c361c5e78dda332a08dc0e07b1f5e3b1e6a1658a065",
+      "size_bytes": 146,
+      "licence": "GDAL autotest data file. The GDAL source tree is MIT licensed; these are minimal encoder test files or classical public-domain USGS/OSGeo samples, not geographic datasets of a named place. Obtained 2026-12-12, unmodified.",
+      "purpose": "GeoTIFF reader interoperability",
+      "distributed": true
+    },
+    {
+      "filename": "ogc-sample.gpkg",
+      "url": "https://www.geopackage.org/data/gdal_sample_v1.2_no_extensions.gpkg",
+      "sha256": "5eea4859ccfde65d845d6a0252632e87ae3db5345fddf546a9c054482fdd40bf",
+      "size_bytes": 155648,
+      "licence": "OGC GeoPackage implementation sample published at geopackage.org. No licence file accompanies the download and no terms are stated on the page. RESOLVED IN MISSION 011: not committed or redistributed. Recorded as a fetched test input only.",
+      "purpose": "GeoPackage reader interoperability: many layers, 2D and 3D, all geometry types (fetched locally, not committed)",
+      "distributed": false
+    }
+  ],
+  "distribution": "Fixture bytes are committed only when the source states terms that allow redistribution. The OGC GeoPackage sample has no accompanying licence file, so its bytes are not committed: fetch it from the URL when you need it, and the tests that use it skip when it is absent."
+}

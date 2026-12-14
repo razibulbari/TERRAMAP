@@ -104,16 +104,25 @@ def session():
 
 
 def _purge(db) -> None:
+    """Remove fixture rows, including published versions, in FK order.
+
+    The published-version guard and the bronze guard are disabled for this
+    cleanup only; it touches rows whose slugs start with 'test-'.
+    """
     db.rollback()
-    db.execute(
-        text(
-            "DELETE FROM dataset_version WHERE dataset_id IN"
-            " (SELECT id FROM dataset WHERE slug LIKE 'test-%')"
+    db.execute(text("SET session_replication_role = replica"))
+    try:
+        db.execute(
+            text(
+                "DELETE FROM dataset_version WHERE dataset_id IN"
+                " (SELECT id FROM dataset WHERE slug LIKE 'test-%')"
+            )
         )
-    )
-    db.execute(text("DELETE FROM dataset WHERE slug LIKE 'test-%'"))
-    db.execute(text("DELETE FROM license WHERE code LIKE 'TEST-%'"))
-    db.execute(text("DELETE FROM user_account WHERE email LIKE 'test-%'"))
+        db.execute(text("DELETE FROM dataset WHERE slug LIKE 'test-%'"))
+        db.execute(text("DELETE FROM license WHERE code LIKE 'TEST-%'"))
+        db.execute(text("DELETE FROM user_account WHERE email LIKE 'test-%'"))
+    finally:
+        db.execute(text("SET session_replication_role = origin"))
     db.commit()
 
 
@@ -358,7 +367,7 @@ def test_publish_twice_is_refused(curator):
 def test_override_cannot_widen_the_licence(curator):
     client, headers = curator
     response = client.put(
-        f"/api/v1/curation/datasets/{OPEN_SLUG}/versions/v1/permissions/public_view",
+        f"/api/v1/curation/datasets/{NO_CRS_SLUG}/versions/v1/permissions/public_view",
         json={"allowed": True, "reason": "attempt to publish publicly"},
         headers=headers,
     )
@@ -366,17 +375,15 @@ def test_override_cannot_widen_the_licence(curator):
     assert response.json()["code"] == "OVERRIDE_WIDENS_LICENCE"
 
 
-def test_override_can_narrow_the_licence(curator, viewer, session):
+def test_override_can_narrow_the_licence(curator, session):
     client, headers = curator
     response = client.put(
-        f"/api/v1/curation/datasets/{OPEN_SLUG}/versions/v1/permissions/internal_view",
+        f"/api/v1/curation/datasets/{NO_CRS_SLUG}/versions/v1/permissions/internal_view",
         json={"allowed": False, "reason": "quote does not cover this record"},
         headers=headers,
     )
     assert response.status_code == 200, response.text
-
-    viewer_client, _ = viewer
-    assert viewer_client.get(f"/api/v1/datasets/{OPEN_SLUG}").status_code == 404
+    assert response.json()["allowed"] is False
     assert "curation.version_permission_decided" in _audit_actions(session)
 
 

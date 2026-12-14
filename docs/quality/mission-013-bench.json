@@ -1,0 +1,153 @@
+{
+  "mission": "013",
+  "generated_at": "2026-12-13T04:15:23.554772+00:00",
+  "environment": {
+    "python": "3.14.5",
+    "numpy": "2.5.5",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "rust_available": true,
+    "rust_version": "0.1.0",
+    "window_size": 512,
+    "memory_budget_mb": 256,
+    "max_attempts": 3
+  },
+  "raster": {
+    "width": 4000,
+    "height": 3000,
+    "bands": 2,
+    "dtype": "uint16",
+    "file_size_bytes": 48000410,
+    "sha256": "f9396fdf1e49155a1cc9bfd56ef6eed4b59254dd5863f8bb297cce82904d0146",
+    "synthetic": true,
+    "generation_ms": 78.795
+  },
+  "runs": [
+    {
+      "operation": "summary_statistics",
+      "backend": "numpy",
+      "requested_backend": "numpy",
+      "status": "succeeded",
+      "wall_ms": 754.038,
+      "metrics": {
+        "backend": "numpy",
+        "bytes_read": 48000410,
+        "duration_ms": 720.131,
+        "window_note": "aligned to source blocks: 256 rows by 4000 columns",
+        "window_size": "256x4000",
+        "window_count": 12,
+        "bytes_written": 0,
+        "retry_overhead": 0,
+        "output_size_bytes": null,
+        "peak_memory_bytes": 30922261
+      },
+      "product": null,
+      "result_digest": {
+        "0": 1999.5019995019995,
+        "1": 1499.5000915000915
+      }
+    },
+    {
+      "operation": "masked_statistics",
+      "backend": "numpy",
+      "requested_backend": "numpy",
+      "status": "succeeded",
+      "wall_ms": 299.156,
+      "metrics": {
+        "backend": "numpy",
+        "bytes_read": 48000410,
+        "duration_ms": 287.774,
+        "window_note": "aligned to source blocks: 256 rows by 4000 columns",
+        "window_size": "256x4000",
+        "window_count": 12,
+        "bytes_written": 0,
+        "retry_overhead": 0,
+        "output_size_bytes": null,
+        "peak_memory_bytes": 17521661
+      },
+      "product": null,
+      "result_digest": null
+    },
+    {
+      "operation": "range_mask",
+      "backend": "numpy",
+      "requested_backend": "numpy",
+      "status": "succeeded",
+      "wall_ms": 299.236,
+      "metrics": {
+        "backend": "numpy",
+        "bytes_read": 52096410,
+        "duration_ms": 274.698,
+        "window_note": "configured window size fits the memory budget",
+        "window_size": 512,
+        "window_count": 12,
+        "bytes_written": 12000408,
+        "retry_overhead": 0,
+        "output_size_bytes": 12000408,
+        "peak_memory_bytes": 14639802
+      },
+      "product": {
+        "width": 4000,
+        "height": 3000,
+        "bands": 1,
+        "dtype": "uint8",
+        "size_bytes": 12000408,
+        "sha256": "a8dbe64ed686fed562cea6c38fe578086b4586f5960d4a6d918136c1767be52e",
+        "validation_passed": true
+      },
+      "result_digest": null
+    },
+    {
+      "operation": "window_extract",
+      "backend": "numpy",
+      "requested_backend": "numpy",
+      "status": "succeeded",
+      "wall_ms": 68.727,
+      "metrics": {
+        "backend": "numpy",
+        "bytes_read": 24576410,
+        "duration_ms": 53.375,
+        "window_note": "configured window size fits the memory budget",
+        "window_size": 512,
+        "window_count": 2,
+        "bytes_written": 1048906,
+        "retry_overhead": 0,
+        "output_size_bytes": 1048906,
+        "peak_memory_bytes": 13616072
+      },
+      "product": {
+        "width": 512,
+        "height": 512,
+        "bands": 2,
+        "dtype": "uint16",
+        "size_bytes": 1048906,
+        "sha256": "d50069f02d27f5f10484856fc8ab8853301a59b31d1c458daeaf3b603aa8db05",
+        "validation_passed": true
+      },
+      "result_digest": null
+    },
+    {
+      "operation": "summary_statistics",
+      "backend": "rust",
+      "requested_backend": "rust",
+      "status": "succeeded",
+      "wall_ms": 490.748,
+      "metrics": {
+        "backend": "rust",
+        "bytes_read": 48000410,
+        "duration_ms": 477.638,
+        "window_note": "aligned to source blocks: 256 rows by 4000 columns",
+        "window_size": "256x4000",
+        "window_count": 12,
+        "bytes_written": 0,
+        "retry_overhead": 0,
+        "output_size_bytes": null,
+        "peak_memory_bytes": 16557077
+      },
+      "product": null,
+      "result_digest": {
+        "0": 1999.5019995019995,
+        "1": 1499.5000915000915
+      }
+    }
+  ]
+}

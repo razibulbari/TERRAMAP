@@ -45,6 +45,11 @@ EXPECTED_TABLES = {
     "vector_feature",
     "job",
     "job_run",
+    "derived_product",
+    "derived_adoption",
+    "vector_source",
+    "vector_source_feature",
+    "vector_profile",
     "lineage",
     "audit_log",
     "cache_entry",
@@ -86,7 +91,94 @@ def test_postgis_is_installed(connection):
 def test_migration_head_is_applied(connection):
     row = connection.execute("SELECT version_num FROM alembic_version").fetchone()
     assert row is not None
-    assert row[0] == "0012"
+    assert row[0] == "0018"
+
+
+def test_vector_indexes_and_constraints_exist(connection):
+    indexes = {
+        row[0]
+        for row in connection.execute(
+            "SELECT indexname FROM pg_indexes WHERE tablename IN"
+            " ('vector_source', 'vector_source_feature')"
+        ).fetchall()
+    }
+    assert {
+        "ix_vector_source_feature_geom",
+        "ix_vector_source_feature_properties",
+        "ix_vector_source_feature_source",
+        "uq_vector_source_asset_layer",
+    } <= indexes
+    attacks = {
+        row[0]
+        for row in connection.execute(
+            "SELECT indexdef FROM pg_indexes WHERE indexname = 'ix_vector_source_feature_geom'"
+        ).fetchall()
+    }
+    assert any("USING gist" in text for text in attacks)
+
+    defs = {row[0]: row[1] for row in connection.execute(
+        "SELECT conname, pg_get_constraintdef(oid) FROM pg_constraint"
+        " WHERE conrelid IN ('vector_source_feature'::regclass, 'job'::regclass,"
+        " 'derived_product'::regclass)"
+    ).fetchall()}
+    assert "st_srid(geom) > 0" in defs["vector_source_feature_srid_known"].lower()
+    assert "st_ndims(geom) = 2" in defs["vector_source_feature_two_dimensional"].lower()
+    assert "vector_source_id" in defs["job_vector_process_shape"]
+    assert "feature_count" in defs["derived_product_shape"]
+    assert "'vector'" in defs["derived_product_kind_valid"]
+
+
+def test_vector_staging_rejects_srid_zero_and_three_dimensions(connection):
+    connection.execute("BEGIN")
+    try:
+        connection.execute(
+            "INSERT INTO dataset (slug, title, domain) VALUES ('test-15-schema', 'S', 'admin')"
+        )
+        connection.execute(
+            "INSERT INTO dataset_version (dataset_id, version_label, status, access_route, crs_srid)"
+            " SELECT id, 'v1', 'draft', 'open', 4326 FROM dataset WHERE slug = 'test-15-schema'"
+        )
+        connection.execute(
+            "INSERT INTO asset (dataset_version_id, role, filename, format, size_bytes, sha256, storage_key)"
+            " SELECT dv.id, 'raw', 'a.geojson', 'GEOJSON', 10, repeat('a', 64), 'bronze/test/a.geojson'"
+            " FROM dataset_version dv JOIN dataset d ON d.id = dv.dataset_id"
+            " WHERE d.slug = 'test-15-schema'"
+        )
+        connection.execute(
+            "INSERT INTO vector_source (asset_id, format, crs_srid, source_sha256, feature_count)"
+            " SELECT a.id, 'GEOJSON', 4326, repeat('a', 64), 0 FROM asset a"
+            " JOIN dataset_version dv ON dv.id = a.dataset_version_id"
+            " JOIN dataset d ON d.id = dv.dataset_id WHERE d.slug = 'test-15-schema'"
+        )
+        source = connection.execute("SELECT id FROM vector_source").fetchone()[0]
+        connection.execute("SAVEPOINT srid_check")
+        with pytest.raises(Exception, match="srid_known"):
+            connection.execute(
+                "INSERT INTO vector_source_feature (source_id, feature_ref, geom)"
+                " VALUES (%s, 'a', ST_GeomFromText('POINT(20 60)'))",
+                (source,),
+            )
+        connection.execute("ROLLBACK TO SAVEPOINT srid_check")
+        with pytest.raises(Exception, match="two_dimensional"):
+            connection.execute(
+                "INSERT INTO vector_source_feature (source_id, feature_ref, geom)"
+                " VALUES (%s, 'b', ST_SetSRID(ST_GeomFromText('POINT Z(20 60 5)'), 4326))",
+                (source,),
+            )
+    finally:
+        connection.execute("ROLLBACK")
+
+
+def test_vector_job_requires_a_staged_source(connection):
+    connection.execute("BEGIN")
+    try:
+        with pytest.raises(Exception, match="job_vector_process_shape"):
+            connection.execute(
+                "INSERT INTO job (type, status, priority, target_type, target_id, operation)"
+                " VALUES ('vector_process', 'queued', 100, 'vector_source', gen_random_uuid(), 'buffer')"
+            )
+    finally:
+        connection.execute("ROLLBACK")
 
 
 def test_audit_log_rejects_update(connection):

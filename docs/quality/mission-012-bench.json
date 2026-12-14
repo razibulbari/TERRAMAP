@@ -1,0 +1,781 @@
+{
+  "generated_at_utc": "2026-12-13T03:27:44Z",
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.14.5",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 165 Stepping 3, GenuineIntel",
+    "cpu_count": 8,
+    "numpy": "2.5.5",
+    "numpy_build": "{'name': 'scipy-openblas', 'found': True, 'version': '0.3.34.237.2', 'detection method': 'pkgconfig', 'include directory': 'C:/Users/runneradmin/AppData/Local/Temp/cibw-run-h73fq0fj/cp314-win_amd64/build/venv/Lib/site-packages/scipy_openblas64/include', 'lib directory': 'C:/Users/runneradmin/AppData/Local/Temp/cibw-run-h73fq0fj/cp314-win_amd64/build/venv/Lib/site-packages/scipy_openblas64/lib', 'openblas configuration': 'OpenBLAS 0.3.34.237.2  USE64BITINT DYNAMIC_ARCH NO_AFFINITY SkylakeX MAX_THREADS=24', 'pc file directory': 'D:/a/numpy-release/numpy-release/.openblas'}",
+    "rust_available": true,
+    "rust_version": "0.1.0",
+    "rust_module": "C:\\Users\\Kitsune\\.config\\freebuff-desktop\\local-projects\\b4059e61-6372-4296-bfff-c8a645c03978\\.venv\\Lib\\site-packages\\terramap_spatial\\__init__.py",
+    "gil_release_threshold": 65536,
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "build_mode": "release (maturin develop --release)"
+  },
+  "method": {
+    "repeats": 7,
+    "statistic": "median of per-call wall time after one warm-up call",
+    "memory": "process working set delta plus tracemalloc peak around the call",
+    "note": "all cases run in one process; cold import is measured separately"
+  },
+  "cold_import_ms": 3.04,
+  "statistics": [
+    {
+      "dtype": "uint8",
+      "elements": 256,
+      "numpy": {
+        "median_ms": 0.0138,
+        "min_ms": 0.0131,
+        "max_ms": 0.0187,
+        "repeats": 7
+      },
+      "rust": {
+        "median_ms": 0.0141,
+        "min_ms": 0.0131,
+        "max_ms": 0.019,
+        "repeats": 7
+      },
+      "speedup": 0.98,
+      "agreement": {
+        "valid_equal": true,
+        "minimum_equal": true,
+        "maximum_equal": true,
+        "mean_relative": 0.0,
+        "stddev_relative": 0.0,
+        "sum_relative": 0.0,
+        "sum_of_squares_relative": 0.0
+      }
+    },
+    {
+      "dtype": "uint8",
+      "elements": 4096,
+      "numpy": {
+        "median_ms": 0.0309,
+        "min_ms": 0.0303,
+        "max_ms": 0.0333,
+        "repeats": 7
+      },
+      "rust": {
+        "median_ms": 0.0527,
+        "min_ms": 0.0506,
+        "max_ms": 0.0592,
+        "repeats": 7
+      },
+      "speedup": 0.59,
+      "agreement": {
+        "valid_equal": true,
+        "minimum_equal": true,
+        "maximum_equal": true,
+        "mean_relative": 0.0,
+        "stddev_relative": 0.0,
+        "sum_relative": 0.0,
+        "sum_of_squares_relative": 0.0
+      }
+    },
+    {
+      "dtype": "uint8",
+      "elements": 65536,
+      "numpy": {
+        "median_ms": 0.722,
+        "min_ms": 0.7022,
+        "max_ms": 0.9716,
+        "repeats": 7
+      },
+      "rust": {
+        "median_ms": 0.5483,
+        "min_ms": 0.545,
+        "max_ms": 0.5499,
+        "repeats": 7
+      },
+      "speedup": 1.32,
+      "agreement": {
+        "valid_equal": true,
+        "minimum_equal": true,
+        "maximum_equal": true,
+        "mean_relative": 0.0,
+        "stddev_relative": 0.0,
+        "sum_relative": 0.0,
+        "sum_of_squares_relative": 0.0
+      }
+    },
+    {
+      "dtype": "uint8",
+      "elements": 262144,
+      "numpy": {
+        "median_ms": 3.7112,
+        "min_ms": 3.4673,
+        "max_ms": 4.9875,
+        "repeats": 7
+      },
+      "rust": {
+        "median_ms": 2.6126,
+        "min_ms": 2.5053,
+        "max_ms": 3.4937,
+        "repeats": 7
+      },
+      "speedup": 1.42,
+      "agreement": {
+        "valid_equal": true,
+        "minimum_equal": true,
+        "maximum_equal": true,
+        "mean_relative": 0.0,
+        "stddev_relative": 0.0,
+        "sum_relative": 0.0,
+        "sum_of_squares_relative": 0.0
+      }
+    },
+    {
+      "dtype": "uint8",
+      "elements": 1048576,
+      "numpy": {
+        "median_ms": 16.8441,
+        "min_ms": 16.6638,
+        "max_ms": 17.6962,
+        "repeats": 7
+      },
+      "rust": {
+        "median_ms": 10.4646,
+        "min_ms": 10.3573,
+        "max_ms": 10.8754,
+        "repeats": 7
+      },
+      "speedup": 1.61,
+      "agreement": {
+        "valid_equal": true,
+        "minimum_equal": true,
+        "maximum_equal": true,
+        "mean_relative": 0.0,
+        "stddev_relative": 0.0,
+        "sum_relative": 0.0,
+        "sum_of_squares_relative": 0.0
+      }
+    },
+    {
+      "dtype": "uint8",
+      "elements": 4194304,
+      "numpy": {
+        "median_ms": 65.9491,
+        "min_ms": 64.9108,
+        "max_ms": 76.2723,
+        "repeats": 7
+      },
+      "rust": {
+        "median_ms": 42.4443,
+        "min_ms": 41.6432,
+        "max_ms": 52.4012,
+        "repeats": 7
+      },
+      "speedup": 1.55,
+      "agreement": {
+        "valid_equal": true,
+        "minimum_equal": true,
+        "maximum_equal": true,
+        "mean_relative": 0.0,
+        "stddev_relative": 1.9305524256300434e-16,
+        "sum_relative": 0.0,
+        "sum_of_squares_relative": 0.0
+      }
+    },
+    {
+      "dtype": "uint16",
+      "elements": 256,
+      "numpy": {
+        "median_ms": 0.0131,
+        "min_ms": 0.0129,
+        "max_ms": 0.0153,
+        "repeats": 7
+      },
+      "rust": {
+        "median_ms": 0.0134,
+        "min_ms": 0.0125,
+        "max_ms": 0.0155,
+        "repeats": 7
+      },
+      "speedup": 0.98,
+      "agreement": {
+        "valid_equal": true,
+        "minimum_equal": true,
+        "maximum_equal": true,
+        "mean_relative": 0.0,
+        "stddev_relative": 0.0,
+        "sum_relative": 0.0,
+        "sum_of_squares_relative": 0.0
+      }
+    },
+    {
+      "dtype": "uint16",
+      "elements": 4096,
+      "numpy": {
+        "median_ms": 0.029,
+        "min_ms": 0.0282,
+        "max_ms": 0.0298,
+        "repeats": 7
+      },
+      "rust": {
+        "median_ms": 0.0444,
+        "min_ms": 0.0441,
+        "max_ms": 0.0454,
+        "repeats": 7
+      },
+      "speedup": 0.65,
+      "agreement": {
+        "valid_equal": true,
+        "minimum_equal": true,
+        "maximum_equal": true,
+        "mean_relative": 0.0,
+        "stddev_relative": 0.0,
+        "sum_relative": 0.0,
+        "sum_of_squares_relative": 0.0
+      }
+    },
+    {
+      "dtype": "uint16",
+      "elements": 65536,
+      "numpy": {
+        "median_ms": 0.9264,
+        "min_ms": 0.6476,
+        "max_ms": 1.4102,
+        "repeats": 7
+      },
+      "rust": {
+        "median_ms": 0.5468,
+        "min_ms": 0.5454,
+        "max_ms": 0.564,
+        "repeats": 7
+      },
+      "speedup": 1.69,
+      "agreement": {
+        "valid_equal": true,
+        "minimum_equal": true,
+        "maximum_equal": true,
+        "mean_relative": 0.0,
+        "stddev_relative": 0.0,
+        "sum_relative": 0.0,
+        "sum_of_squares_relative": 0.0
+      }
+    },
+    {
+      "dtype": "uint16",
+      "elements": 262144,
+      "numpy": {
+        "median_ms": 3.9242,
+        "min_ms": 3.4784,
+        "max_ms": 5.0228,
+        "repeats": 7
+      },
+      "rust": {
+        "median_ms": 2.6462,
+        "min_ms": 2.5402,
+        "max_ms": 2.8763,
+        "repeats": 7
+      },
+      "speedup": 1.48,
+      "agreement": {
+        "valid_equal": true,
+        "minimum_equal": true,
+        "maximum_equal": true,
+        "mean_relative": 0.0,
+        "stddev_relative": 0.0,
+        "sum_relative": 0.0,
+        "sum_of_squares_relative": 0.0
+      }
+    },
+    {
+      "dtype": "uint16",
+      "elements": 1048576,
+      "numpy": {
+        "median_ms": 16.9934,
+        "min_ms": 16.6936,
+        "max_ms": 17.6205,
+        "repeats": 7
+      },
+      "rust": {
+        "median_ms": 10.6301,
+        "min_ms": 10.3289,
+        "max_ms": 11.5799,
+        "repeats": 7
+      },
+      "speedup": 1.6,
+      "agreement": {
+        "valid_equal": true,
+        "minimum_equal": true,
+        "maximum_equal": true,
+        "mean_relative": 0.0,
+        "stddev_relative": 0.0,
+        "sum_relative": 0.0,
+        "sum_of_squares_relative": 0.0
+      }
+    },
+    {
+      "dtype": "uint16",
+      "elements": 4194304,
+      "numpy": {
+        "median_ms": 66.4126,
+        "min_ms": 65.4359,
+        "max_ms": 67.6467,
+        "repeats": 7
+      },
+      "rust": {
+        "median_ms": 41.5216,
+        "min_ms": 41.188,
+        "max_ms": 43.4345,
+        "repeats": 7
+      },
+      "speedup": 1.6,
+      "agreement": {
+        "valid_equal": true,
+        "minimum_equal": true,
+        "maximum_equal": true,
+        "mean_relative": 0.0,
+        "stddev_relative": 0.0,
+        "sum_relative": 0.0,
+        "sum_of_squares_relative": 0.0
+      }
+    },
+    {
+      "dtype": "float32",
+      "elements": 256,
+      "numpy": {
+        "median_ms": 0.0137,
+        "min_ms": 0.0133,
+        "max_ms": 0.015,
+        "repeats": 7
+      },
+      "rust": {
+        "median_ms": 0.0135,
+        "min_ms": 0.0132,
+        "max_ms": 0.015,
+        "repeats": 7
+      },
+      "speedup": 1.01,
+      "agreement": {
+        "valid_equal": true,
+        "minimum_equal": true,
+        "maximum_equal": true,
+        "mean_relative": 0.0,
+        "stddev_relative": 0.0,
+        "sum_relative": 0.0,
+        "sum_of_squares_relative": 1.7395902878446957e-16
+      }
+    },
+    {
+      "dtype": "float32",
+      "elements": 4096,
+      "numpy": {
+        "median_ms": 0.0292,
+        "min_ms": 0.0288,
+        "max_ms": 0.0314,
+        "repeats": 7
+      },
+      "rust": {
+        "median_ms": 0.0473,
+        "min_ms": 0.047,
+        "max_ms": 0.0496,
+        "repeats": 7
+      },
+      "speedup": 0.62,
+      "agreement": {
+        "valid_equal": true,
+        "minimum_equal": true,
+        "maximum_equal": true,
+        "mean_relative": 0.0,
+        "stddev_relative": 0.0,
+        "sum_relative": 0.0,
+        "sum_of_squares_relative": 1.7456201875910168e-16
+      }
+    },
+    {
+      "dtype": "float32",
+      "elements": 65536,
+      "numpy": {
+        "median_ms": 0.6536,
+        "min_ms": 0.6175,
+        "max_ms": 1.4418,
+        "repeats": 7
+      },
+      "rust": {
+        "median_ms": 0.5733,
+        "min_ms": 0.5697,
+        "max_ms": 0.601,
+        "repeats": 7
+      },
+      "speedup": 1.14,
+      "agreement": {
+        "valid_equal": true,
+        "minimum_equal": true,
+        "maximum_equal": true,
+        "mean_relative": 0.0,
+        "stddev_relative": 0.0,
+        "sum_relative": 0.0,
+        "sum_of_squares_relative": 0.0
+      }
+    },
+    {
+      "dtype": "float32",
+      "elements": 262144,
+      "numpy": {
+        "median_ms": 3.8666,
+        "min_ms": 3.4594,
+        "max_ms": 4.7451,
+        "repeats": 7
+      },
+      "rust": {
+        "median_ms": 2.7661,
+        "min_ms": 2.6421,
+        "max_ms": 3.0918,
+        "repeats": 7
+      },
+      "speedup": 1.4,
+      "agreement": {
+        "valid_equal": true,
+        "minimum_equal": true,
+        "maximum_equal": true,
+        "mean_relative": 1.1349921217091328e-16,
+        "stddev_relative": 0.0,
+        "sum_relative": 1.1349921217091328e-16,
+        "sum_of_squares_relative": 0.0
+      }
+    },
+    {
+      "dtype": "float32",
+      "elements": 1048576,
+      "numpy": {
+        "median_ms": 17.1646,
+        "min_ms": 16.7909,
+        "max_ms": 18.046,
+        "repeats": 7
+      },
+      "rust": {
+        "median_ms": 10.975,
+        "min_ms": 10.8155,
+        "max_ms": 11.2034,
+        "repeats": 7
+      },
+      "speedup": 1.56,
+      "agreement": {
+        "valid_equal": true,
+        "minimum_equal": true,
+        "maximum_equal": true,
+        "mean_relative": 1.1365300615105834e-16,
+        "stddev_relative": 0.0,
+        "sum_relative": 1.1365300615105834e-16,
+        "sum_of_squares_relative": 0.0
+      }
+    },
+    {
+      "dtype": "float32",
+      "elements": 4194304,
+      "numpy": {
+        "median_ms": 66.4072,
+        "min_ms": 65.7188,
+        "max_ms": 67.8994,
+        "repeats": 7
+      },
+      "rust": {
+        "median_ms": 43.6083,
+        "min_ms": 42.8652,
+        "max_ms": 43.985,
+        "repeats": 7
+      },
+      "speedup": 1.52,
+      "agreement": {
+        "valid_equal": true,
+        "minimum_equal": true,
+        "maximum_equal": true,
+        "mean_relative": 1.1364462214138984e-16,
+        "stddev_relative": 0.0,
+        "sum_relative": 1.1364462214138984e-16,
+        "sum_of_squares_relative": 0.0
+      }
+    },
+    {
+      "dtype": "float64",
+      "elements": 256,
+      "numpy": {
+        "median_ms": 0.012,
+        "min_ms": 0.0119,
+        "max_ms": 0.0136,
+        "repeats": 7
+      },
+      "rust": {
+        "median_ms": 0.0135,
+        "min_ms": 0.013,
+        "max_ms": 0.015,
+        "repeats": 7
+      },
+      "speedup": 0.89,
+      "agreement": {
+        "valid_equal": true,
+        "minimum_equal": true,
+        "maximum_equal": true,
+        "mean_relative": 0.0,
+        "stddev_relative": 0.0,
+        "sum_relative": 0.0,
+        "sum_of_squares_relative": 0.0
+      }
+    },
+    {
+      "dtype": "float64",
+      "elements": 4096,
+      "numpy": {
+        "median_ms": 0.0254,
+        "min_ms": 0.0253,
+        "max_ms": 0.0265,
+        "repeats": 7
+      },
+      "rust": {
+        "median_ms": 0.0478,
+        "min_ms": 0.0476,
+        "max_ms": 0.0492,
+        "repeats": 7
+      },
+      "speedup": 0.53,
+      "agreement": {
+        "valid_equal": true,
+        "minimum_equal": true,
+        "maximum_equal": true,
+        "mean_relative": 1.134612689270885e-16,
+        "stddev_relative": 1.9795770933834376e-16,
+        "sum_relative": 1.134612689270885e-16,
+        "sum_of_squares_relative": 0.0
+      }
+    },
+    {
+      "dtype": "float64",
+      "elements": 65536,
+      "numpy": {
+        "median_ms": 0.5997,
+        "min_ms": 0.461,
+        "max_ms": 0.9312,
+        "repeats": 7
+      },
+      "rust": {
+        "median_ms": 0.5874,
+        "min_ms": 0.5861,
+        "max_ms": 0.6029,
+        "repeats": 7
+      },
+      "speedup": 1.02,
+      "agreement": {
+        "valid_equal": true,
+        "minimum_equal": true,
+        "maximum_equal": true,
+        "mean_relative": 0.0,
+        "stddev_relative": 0.0,
+        "sum_relative": 0.0,
+        "sum_of_squares_relative": 0.0
+      }
+    },
+    {
+      "dtype": "float64",
+      "elements": 262144,
+      "numpy": {
+        "median_ms": 3.2222,
+        "min_ms": 2.9291,
+        "max_ms": 4.2897,
+        "repeats": 7
+      },
+      "rust": {
+        "median_ms": 2.6969,
+        "min_ms": 2.6391,
+        "max_ms": 3.3285,
+        "repeats": 7
+      },
+      "speedup": 1.19,
+      "agreement": {
+        "valid_equal": true,
+        "minimum_equal": true,
+        "maximum_equal": true,
+        "mean_relative": 0.0,
+        "stddev_relative": 0.0,
+        "sum_relative": 0.0,
+        "sum_of_squares_relative": 0.0
+      }
+    },
+    {
+      "dtype": "float64",
+      "elements": 1048576,
+      "numpy": {
+        "median_ms": 14.9103,
+        "min_ms": 14.6632,
+        "max_ms": 15.9844,
+        "repeats": 7
+      },
+      "rust": {
+        "median_ms": 10.9463,
+        "min_ms": 10.7995,
+        "max_ms": 12.838,
+        "repeats": 7
+      },
+      "speedup": 1.36,
+      "agreement": {
+        "valid_equal": true,
+        "minimum_equal": true,
+        "maximum_equal": true,
+        "mean_relative": 0.0,
+        "stddev_relative": 0.0,
+        "sum_relative": 0.0,
+        "sum_of_squares_relative": 0.0
+      }
+    },
+    {
+      "dtype": "float64",
+      "elements": 4194304,
+      "numpy": {
+        "median_ms": 57.1962,
+        "min_ms": 57.015,
+        "max_ms": 59.7561,
+        "repeats": 7
+      },
+      "rust": {
+        "median_ms": 43.6772,
+        "min_ms": 43.1331,
+        "max_ms": 44.8253,
+        "repeats": 7
+      },
+      "speedup": 1.31,
+      "agreement": {
+        "valid_equal": true,
+        "minimum_equal": true,
+        "maximum_equal": true,
+        "mean_relative": 0.0,
+        "stddev_relative": 0.0,
+        "sum_relative": 0.0,
+        "sum_of_squares_relative": 0.0
+      }
+    }
+  ],
+  "strided_view": {
+    "c_contiguous": false,
+    "numpy": {
+      "median_ms": 9.9043,
+      "min_ms": 8.9683,
+      "max_ms": 10.1267,
+      "repeats": 7
+    },
+    "rust": {
+      "median_ms": 6.3129,
+      "min_ms": 6.1209,
+      "max_ms": 7.0511,
+      "repeats": 7
+    }
+  },
+  "mask_1m": {
+    "numpy": {
+      "median_ms": 22.5839,
+      "min_ms": 20.9563,
+      "max_ms": 23.7705,
+      "repeats": 7
+    },
+    "rust": {
+      "median_ms": 15.1914,
+      "min_ms": 15.0169,
+      "max_ms": 16.1135,
+      "repeats": 7
+    },
+    "speedup": 1.49
+  },
+  "memory_large_call": {
+    "elements": 4194304,
+    "numpy": {
+      "working_set_delta_kib": 0.0,
+      "traced_peak_kib": 98304.4
+    },
+    "rust": {
+      "working_set_delta_kib": 0.0,
+      "traced_peak_kib": 1.0
+    }
+  },
+  "decode": [
+    {
+      "window": [
+        32,
+        32
+      ],
+      "decode": {
+        "median_ms": 0.8763,
+        "min_ms": 0.8427,
+        "max_ms": 1.0661,
+        "repeats": 7
+      },
+      "decoded_bytes": 1024,
+      "numpy_statistics_on_decoded": {
+        "median_ms": 0.0319,
+        "min_ms": 0.0219,
+        "max_ms": 0.0408,
+        "repeats": 7
+      },
+      "rust_statistics_on_decoded": {
+        "median_ms": 0.0221,
+        "min_ms": 0.0214,
+        "max_ms": 0.0477,
+        "repeats": 7
+      }
+    },
+    {
+      "window": [
+        128,
+        128
+      ],
+      "decode": {
+        "median_ms": 0.8428,
+        "min_ms": 0.8366,
+        "max_ms": 0.9672,
+        "repeats": 7
+      },
+      "decoded_bytes": 16384,
+      "numpy_statistics_on_decoded": {
+        "median_ms": 0.0741,
+        "min_ms": 0.0716,
+        "max_ms": 0.0841,
+        "repeats": 7
+      },
+      "rust_statistics_on_decoded": {
+        "median_ms": 0.1479,
+        "min_ms": 0.1474,
+        "max_ms": 0.1573,
+        "repeats": 7
+      }
+    },
+    {
+      "window": [
+        256,
+        256
+      ],
+      "decode": {
+        "median_ms": 0.8607,
+        "min_ms": 0.8428,
+        "max_ms": 1.5662,
+        "repeats": 7
+      },
+      "decoded_bytes": 65536,
+      "numpy_statistics_on_decoded": {
+        "median_ms": 0.8993,
+        "min_ms": 0.7018,
+        "max_ms": 1.3005,
+        "repeats": 7
+      },
+      "rust_statistics_on_decoded": {
+        "median_ms": 0.551,
+        "min_ms": 0.5473,
+        "max_ms": 0.6637,
+        "repeats": 7
+      }
+    }
+  ],
+  "footprint": {
+    "extension_files": [
+      {
+        "name": "terramap_spatial.cp314-win_amd64.pyd",
+        "bytes": 2142186
+      }
+    ],
+    "wheel": {
+      "name": "terramap_spatial-0.1.0-cp314-cp314-win_amd64.whl",
+      "bytes": 740257
+    }
+  }
+}

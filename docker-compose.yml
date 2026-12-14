@@ -1,26 +1,82 @@
-# Docker Compose for local development only.
-# Provides PostgreSQL 16 with PostGIS 3.4.
-# This file is documentation-grade: the Mission 003 machine had no Docker,
-# so the stack was validated with offline SQL generation instead.
+# TERRAMAP integration environment (Level 2).
+# Run: docker compose up --build
+# Development overrides: docker compose -f docker-compose.yml -f docker-compose.dev.yml up
 
 services:
   db:
     image: postgis/postgis:16-3.4
     container_name: terramap-db
     environment:
-      POSTGRES_USER: terramap
-      POSTGRES_PASSWORD: terramap
-      POSTGRES_DB: terramap
+      POSTGRES_USER: ${TERRAMAP_DB_USER:-terramap}
+      POSTGRES_PASSWORD: ${TERRAMAP_DB_PASSWORD:-terramap}
+      POSTGRES_DB: ${TERRAMAP_DB_NAME:-terramap}
       POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
       - terramap-db-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U terramap -d terramap"]
+      test: ["CMD-SHELL", "pg_isready -U ${TERRAMAP_DB_USER:-terramap} -d ${TERRAMAP_DB_NAME:-terramap}"]
       interval: 5s
       timeout: 5s
       retries: 20
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: terramap-backend
+    env_file: .env
+    environment:
+      TERRAMAP_DATABASE_URL: postgresql+psycopg://${TERRAMAP_DB_USER:-terramap}:${TERRAMAP_DB_PASSWORD:-terramap}@db:5432/${TERRAMAP_DB_NAME:-terramap}
+      TERRAMAP_STORAGE_ROOT: /data
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - terramap-storage:/data
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/v1/health"]
+      interval: 10s
+      timeout: 5s
+      start_period: 20s
+      retries: 5
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: terramap-worker
+    env_file: .env
+    environment:
+      TERRAMAP_DATABASE_URL: postgresql+psycopg://${TERRAMAP_DB_USER:-terramap}:${TERRAMAP_DB_PASSWORD:-terramap}@db:5432/${TERRAMAP_DB_NAME:-terramap}
+      TERRAMAP_STORAGE_ROOT: /data
+    volumes:
+      - terramap-storage:/data
+    command: ["python", "-m", "app.modules.processing.worker", "--poll", "2"]
+    depends_on:
+      db:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: terramap-frontend
+    ports:
+      - "127.0.0.1:5173:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
 
 volumes:
   terramap-db-data:
+  terramap-storage:

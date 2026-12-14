@@ -1,0 +1,252 @@
+{
+  "dataset": "syn-03-aster-vale",
+  "title": "TERRAMAP \u2014 Synthetic GIS Demonstration",
+  "warning": "All displayed geographic features are synthetic test data. They do not represent real-world locations, boundaries, infrastructure, or observations.",
+  "scenario": "Aster Vale is a fictional 4 km \u00d7 4 km study area at 20\u00b0 E, 60\u00b0 N. It is not Khulna, not Bangladesh and not a real place. Four fictional zones contain parcels, waterways and observation sites. Every layer below comes from these files, staged in PostGIS and processed by a real vector job.",
+  "version": {
+    "label": "demo-0001",
+    "status": "published",
+    "crs": "EPSG:4326",
+    "validation_verdict": true,
+    "publication": "published"
+  },
+  "accounts": {
+    "curator": "demo.curator@terramap.local",
+    "analyst": "demo.analyst@terramap.local"
+  },
+  "sources": {
+    "zones": {
+      "id": "b7d7df2a-d287-4a9e-a6b5-e203f51c0b6e",
+      "asset_id": "837cfc50-eba6-4ec5-90c7-ee6462d71a6c",
+      "features": 4,
+      "sha256": "3afa79b4e73c094bde5b434c04e4de9cfc1fa2da12fa7ffd08f338382dcfbec2",
+      "verdict": "valid"
+    },
+    "waterways": {
+      "id": "89925e4e-4fcb-4e55-bb0f-06367a21b2ce",
+      "asset_id": "1369cf6e-7a36-44b5-b46e-814e0f2c3906",
+      "features": 2,
+      "sha256": "6de54006ca5ea7405716392def95f35c8fd1938a2271ee76ed4f4224971e17e4",
+      "verdict": "valid"
+    },
+    "sites": {
+      "id": "4d21426d-0841-4e77-94bc-1ae8334fdc3f",
+      "asset_id": "35cc6064-33fe-46cb-b4c8-492e6204cc6f",
+      "features": 13,
+      "sha256": "8cc5b1b3b5e113d2c55b04e9cd2a877a68a70172de9e23a122674adacf6c7c2c",
+      "verdict": "valid"
+    },
+    "parcels": {
+      "id": "8aa3357c-b19c-451c-a64e-78b4f76b8103",
+      "asset_id": "91100119-08ad-4126-919b-1addb4e97a8c",
+      "features": 30,
+      "sha256": "b6250d2b2b91a1bf6506950f24f678b76317946052e0fbf32169eecb5e5ab9dd",
+      "verdict": "valid"
+    },
+    "invalid": {
+      "id": "bbcb19f6-6811-48ac-8a69-2937f80d4ece",
+      "asset_id": "4041f606-04ad-413b-bf2c-911b8c8f8d88",
+      "features": 2,
+      "sha256": "a71f225bc238230e8ec06d94c6b192c02f4b27e46b93561fd0d1796a71acd776",
+      "verdict": "invalid"
+    }
+  },
+  "jobs": {
+    "buffer": {
+      "id": "2bf1a912-b7df-4bf6-beb5-36d5aa8bd5f4",
+      "operation": "buffer_geodesic",
+      "status": "succeeded",
+      "progress": 100
+    },
+    "intersection": {
+      "id": "55fc8a78-29b1-4542-abf8-659903fdfa8a",
+      "operation": "intersection",
+      "status": "succeeded",
+      "progress": 100
+    },
+    "difference": {
+      "id": "94327a7b-2cb8-4a9e-b6ad-b5b14683ff3f",
+      "operation": "difference",
+      "status": "succeeded",
+      "progress": 100
+    },
+    "repair": {
+      "id": "7eae240e-65f7-46e1-a107-12d83fbb5e14",
+      "operation": "repair_geometry",
+      "status": "succeeded",
+      "progress": 100
+    },
+    "union": {
+      "id": "da34b51a-3fec-46ea-9e44-5d924033e022",
+      "operation": "union",
+      "status": "succeeded",
+      "progress": 100
+    }
+  },
+  "products": {
+    "buffer": {
+      "id": "90393f2c-5833-4e16-a69c-6c04da14b9e2",
+      "operation": "buffer_geodesic",
+      "backend": "postgis",
+      "feature_count": 13,
+      "sha256": "e31563e0b5e23723b78eb0ce2c4f71d04cd9e8fd81cc2613120e7c167e6eabc1",
+      "validation_passed": true
+    },
+    "intersection": {
+      "id": "cb99ea72-30e4-416e-8cd3-f29edd6bd508",
+      "operation": "intersection",
+      "backend": "postgis",
+      "feature_count": 15,
+      "sha256": "a6b844ce66493fc80996dd27b645ccc4c1dd206f599b81b29acd998c612e1847",
+      "validation_passed": true
+    },
+    "difference": {
+      "id": "04e46c3c-eb39-4d5a-b316-3c886646d139",
+      "operation": "difference",
+      "backend": "postgis",
+      "feature_count": 15,
+      "sha256": "52c97f11d5b898bdf436ac3f84b079db33f24e58e09a6776194aa7cc4536348c",
+      "validation_passed": true
+    },
+    "repair": {
+      "id": "57cda602-f304-4f6e-89c4-cad16caf6b83",
+      "operation": "repair_geometry",
+      "backend": "postgis",
+      "feature_count": 2,
+      "sha256": "c8f4c5fb2b0c32a34eb3a1cb53f569ee49de8271b42e29dada82a4428d08cf96",
+      "validation_passed": true
+    },
+    "union": {
+      "id": "f0faecef-d6b6-4e36-bb85-9157a265c991",
+      "operation": "union",
+      "backend": "postgis",
+      "feature_count": 1,
+      "sha256": "e8fd4606c15d1edafa0971fcd506fd657e34645937a81426fb40aa501bcb3c25",
+      "validation_passed": true
+    }
+  },
+  "layers": [
+    {
+      "slug": "syn-aster-zones",
+      "title": "Zones (staged source) \u2014 SYNTHETIC",
+      "asset_id": "837cfc50-eba6-4ec5-90c7-ee6462d71a6c",
+      "role": "raw",
+      "operation": null,
+      "display_order": 10
+    },
+    {
+      "slug": "syn-aster-waterways",
+      "title": "Waterways (staged source) \u2014 SYNTHETIC",
+      "asset_id": "1369cf6e-7a36-44b5-b46e-814e0f2c3906",
+      "role": "raw",
+      "operation": null,
+      "display_order": 20
+    },
+    {
+      "slug": "syn-aster-parcels",
+      "title": "Land parcels (staged source) \u2014 SYNTHETIC",
+      "asset_id": "91100119-08ad-4126-919b-1addb4e97a8c",
+      "role": "raw",
+      "operation": null,
+      "display_order": 30
+    },
+    {
+      "slug": "syn-aster-sites",
+      "title": "Observation sites (staged source) \u2014 SYNTHETIC",
+      "asset_id": "35cc6064-33fe-46cb-b4c8-492e6204cc6f",
+      "role": "raw",
+      "operation": null,
+      "display_order": 40
+    },
+    {
+      "slug": "syn-aster-union",
+      "title": "Derived: dissolved zones \u2014 SYNTHETIC",
+      "asset_id": "7b018274-c2f0-4376-b740-db6af82c1872",
+      "role": "derived",
+      "operation": "union",
+      "display_order": 50
+    },
+    {
+      "slug": "syn-aster-intersection",
+      "title": "Derived: parcels clipped to zone B \u2014 SYNTHETIC",
+      "asset_id": "151efc76-4532-4efe-8ca4-52a2e6cbbde1",
+      "role": "derived",
+      "operation": "intersection",
+      "display_order": 60
+    },
+    {
+      "slug": "syn-aster-difference",
+      "title": "Derived: parcels outside zone A \u2014 SYNTHETIC",
+      "asset_id": "fa2bcded-1de0-4583-a383-45276bce371b",
+      "role": "derived",
+      "operation": "difference",
+      "display_order": 70
+    },
+    {
+      "slug": "syn-aster-buffer",
+      "title": "Derived: 300 m observation buffers \u2014 SYNTHETIC",
+      "asset_id": "233a669a-2cfc-4605-9b87-d6fe53cc7c78",
+      "role": "derived",
+      "operation": "buffer_geodesic",
+      "display_order": 80
+    },
+    {
+      "slug": "syn-aster-repair",
+      "title": "Derived: repaired geometry (audit) \u2014 SYNTHETIC",
+      "asset_id": "049b0166-3859-48b9-a890-e0607000f99f",
+      "role": "derived",
+      "operation": "repair_geometry",
+      "display_order": 90
+    }
+  ],
+  "fixtures": {
+    "zones": {
+      "path": "tests/fixtures/synthetic/aster-vale/zones.geojson",
+      "sha256": "3afa79b4e73c094bde5b434c04e4de9cfc1fa2da12fa7ffd08f338382dcfbec2",
+      "size_bytes": 2321,
+      "features": 4,
+      "geometry_types": [
+        "POLYGON"
+      ]
+    },
+    "waterways": {
+      "path": "tests/fixtures/synthetic/aster-vale/waterways.geojson",
+      "sha256": "6de54006ca5ea7405716392def95f35c8fd1938a2271ee76ed4f4224971e17e4",
+      "size_bytes": 1112,
+      "features": 2,
+      "geometry_types": [
+        "LINESTRING",
+        "MULTILINESTRING"
+      ]
+    },
+    "sites": {
+      "path": "tests/fixtures/synthetic/aster-vale/sites.geojson",
+      "sha256": "8cc5b1b3b5e113d2c55b04e9cd2a877a68a70172de9e23a122674adacf6c7c2c",
+      "size_bytes": 3981,
+      "features": 13,
+      "geometry_types": [
+        "MULTIPOINT",
+        "POINT"
+      ]
+    },
+    "parcels": {
+      "path": "tests/fixtures/synthetic/aster-vale/parcels.geojson",
+      "sha256": "b6250d2b2b91a1bf6506950f24f678b76317946052e0fbf32169eecb5e5ab9dd",
+      "size_bytes": 17277,
+      "features": 30,
+      "geometry_types": [
+        "POLYGON"
+      ]
+    },
+    "invalid": {
+      "path": "tests/fixtures/synthetic/aster-vale/invalid.geojson",
+      "sha256": "a71f225bc238230e8ec06d94c6b192c02f4b27e46b93561fd0d1796a71acd776",
+      "size_bytes": 1104,
+      "features": 2,
+      "geometry_types": [
+        "POLYGON"
+      ]
+    }
+  },
+  "removed_objects": 10
+}

@@ -1,0 +1,67 @@
+{
+  "runs": [
+    {
+      "label": "gdal-venv",
+      "python": "3.14.5",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "packages": [
+        {
+          "module": "rasterio",
+          "imported": true,
+          "import_ms": 987.6968999997189,
+          "peak_traced_kib": 15186.9853515625,
+          "installed_size_mib": 94.8
+        },
+        {
+          "module": "pyarrow",
+          "imported": true,
+          "import_ms": 441.3099000012153,
+          "peak_traced_kib": 10273.248046875,
+          "installed_size_mib": 89.45
+        },
+        {
+          "module": "rio_cogeo",
+          "imported": true,
+          "import_ms": 1716.1707000013848,
+          "peak_traced_kib": 25437.875,
+          "installed_size_mib": 0.14
+        }
+      ]
+    },
+    {
+      "label": "application",
+      "python": "3.14.5",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "packages": [
+        {
+          "module": "shapely",
+          "imported": true,
+          "import_ms": 443.5901999968337,
+          "peak_traced_kib": 9372.873046875,
+          "installed_size_mib": 6.16
+        },
+        {
+          "module": "pyproj",
+          "imported": true,
+          "import_ms": 435.64449999757926,
+          "peak_traced_kib": 8841.1962890625,
+          "installed_size_mib": 24.47
+        },
+        {
+          "module": "tifffile",
+          "imported": true,
+          "import_ms": 484.4659000009415,
+          "peak_traced_kib": 11776.9404296875,
+          "installed_size_mib": 2.51
+        },
+        {
+          "module": "imagecodecs",
+          "imported": true,
+          "import_ms": 373.48389999897336,
+          "peak_traced_kib": 8428.21484375,
+          "installed_size_mib": 46.72
+        }
+      ]
+    }
+  ]
+}

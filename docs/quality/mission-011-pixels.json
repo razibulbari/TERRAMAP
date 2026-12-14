@@ -1,0 +1,2109 @@
+{
+  "generated_at_utc": "2026-12-13T03:01:21Z",
+  "environment": {
+    "python": "3.14.5",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "gdal": "3.12.2",
+    "rasterio": "1.5.2"
+  },
+  "files": [
+    {
+      "file": "byte.tif",
+      "size_bytes": 736,
+      "usable": true,
+      "structure": {
+        "byte_order": "little",
+        "levels": [
+          {
+            "level": 0,
+            "width": 20,
+            "height": 20,
+            "bands": 1,
+            "dtype": "uint8",
+            "compression": "NONE",
+            "compression_code": 1,
+            "predictor": 1,
+            "planar": 1,
+            "tiled": false,
+            "block_shape": [
+              20,
+              20
+            ],
+            "block_count": 1,
+            "nodata": null,
+            "subfile_type": 0
+          }
+        ],
+        "mask_images": 0,
+        "other_images": 0,
+        "source_size": 736
+      },
+      "levels": [
+        [
+          0,
+          20,
+          20
+        ]
+      ],
+      "statistics": {
+        "ours": {
+          "band": 0,
+          "total": 400,
+          "valid": 400,
+          "nodata": 0,
+          "minimum": 74.0,
+          "maximum": 255.0,
+          "mean": 126.765,
+          "stddev": 22.928470838675658,
+          "sum": 50706.0,
+          "sum_of_squares": 6638032.0
+        },
+        "gdal": {
+          "minimum": 74.0,
+          "maximum": 255.0,
+          "mean": 126.765,
+          "valid": 400
+        },
+        "min_equal": true,
+        "max_equal": true,
+        "valid_equal": true,
+        "mean_difference": 0.0,
+        "our_full_read_ms": 0.031,
+        "gdal_full_read_ms": 9.756
+      },
+      "windows": [
+        {
+          "window": [
+            0,
+            0,
+            20,
+            20
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 400,
+          "our_ms": 0.137
+        },
+        {
+          "window": [
+            6,
+            6,
+            20,
+            20
+          ],
+          "clipped": true,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 400,
+          "our_ms": 0.047
+        },
+        {
+          "window": [
+            7,
+            9,
+            40,
+            40
+          ],
+          "clipped": true,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 400,
+          "our_ms": 0.042
+        },
+        {
+          "window": [
+            10,
+            0,
+            1,
+            1
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 400,
+          "our_ms": 0.037
+        }
+      ],
+      "all_equal": true
+    },
+    {
+      "file": "int16.tif",
+      "size_bytes": 1136,
+      "usable": true,
+      "structure": {
+        "byte_order": "little",
+        "levels": [
+          {
+            "level": 0,
+            "width": 20,
+            "height": 20,
+            "bands": 1,
+            "dtype": "int16",
+            "compression": "NONE",
+            "compression_code": 1,
+            "predictor": 1,
+            "planar": 1,
+            "tiled": false,
+            "block_shape": [
+              20,
+              20
+            ],
+            "block_count": 1,
+            "nodata": null,
+            "subfile_type": 0
+          }
+        ],
+        "mask_images": 0,
+        "other_images": 0,
+        "source_size": 1136
+      },
+      "levels": [
+        [
+          0,
+          20,
+          20
+        ]
+      ],
+      "statistics": {
+        "ours": {
+          "band": 0,
+          "total": 400,
+          "valid": 400,
+          "nodata": 0,
+          "minimum": 74.0,
+          "maximum": 255.0,
+          "mean": 126.765,
+          "stddev": 22.928470838675658,
+          "sum": 50706.0,
+          "sum_of_squares": 6638032.0
+        },
+        "gdal": {
+          "minimum": 74.0,
+          "maximum": 255.0,
+          "mean": 126.765,
+          "valid": 400
+        },
+        "min_equal": true,
+        "max_equal": true,
+        "valid_equal": true,
+        "mean_difference": 0.0,
+        "our_full_read_ms": 0.031,
+        "gdal_full_read_ms": 0.068
+      },
+      "windows": [
+        {
+          "window": [
+            0,
+            0,
+            20,
+            20
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 800,
+          "our_ms": 0.083
+        },
+        {
+          "window": [
+            6,
+            6,
+            20,
+            20
+          ],
+          "clipped": true,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 800,
+          "our_ms": 0.034
+        },
+        {
+          "window": [
+            7,
+            9,
+            40,
+            40
+          ],
+          "clipped": true,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 800,
+          "our_ms": 0.032
+        },
+        {
+          "window": [
+            10,
+            0,
+            1,
+            1
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 800,
+          "our_ms": 0.026
+        }
+      ],
+      "all_equal": true
+    },
+    {
+      "file": "float32.tif",
+      "size_bytes": 1936,
+      "usable": true,
+      "structure": {
+        "byte_order": "little",
+        "levels": [
+          {
+            "level": 0,
+            "width": 20,
+            "height": 20,
+            "bands": 1,
+            "dtype": "float32",
+            "compression": "NONE",
+            "compression_code": 1,
+            "predictor": 1,
+            "planar": 1,
+            "tiled": false,
+            "block_shape": [
+              20,
+              20
+            ],
+            "block_count": 1,
+            "nodata": null,
+            "subfile_type": 0
+          }
+        ],
+        "mask_images": 0,
+        "other_images": 0,
+        "source_size": 1936
+      },
+      "levels": [
+        [
+          0,
+          20,
+          20
+        ]
+      ],
+      "statistics": {
+        "ours": {
+          "band": 0,
+          "total": 400,
+          "valid": 400,
+          "nodata": 0,
+          "minimum": 74.0,
+          "maximum": 255.0,
+          "mean": 126.765,
+          "stddev": 22.928470838675658,
+          "sum": 50706.0,
+          "sum_of_squares": 6638032.0
+        },
+        "gdal": {
+          "minimum": 74.0,
+          "maximum": 255.0,
+          "mean": 126.76499938964844,
+          "valid": 400
+        },
+        "min_equal": true,
+        "max_equal": true,
+        "valid_equal": true,
+        "mean_difference": 6.103515630684342e-07,
+        "our_full_read_ms": 0.029,
+        "gdal_full_read_ms": 0.092
+      },
+      "windows": [
+        {
+          "window": [
+            0,
+            0,
+            20,
+            20
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": 0.0,
+          "blocks_read": 1,
+          "bytes_read": 1600,
+          "our_ms": 0.066
+        },
+        {
+          "window": [
+            6,
+            6,
+            20,
+            20
+          ],
+          "clipped": true,
+          "equal": true,
+          "max_abs_difference": 0.0,
+          "blocks_read": 1,
+          "bytes_read": 1600,
+          "our_ms": 0.055
+        },
+        {
+          "window": [
+            7,
+            9,
+            40,
+            40
+          ],
+          "clipped": true,
+          "equal": true,
+          "max_abs_difference": 0.0,
+          "blocks_read": 1,
+          "bytes_read": 1600,
+          "our_ms": 0.037
+        },
+        {
+          "window": [
+            10,
+            0,
+            1,
+            1
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": 0.0,
+          "blocks_read": 1,
+          "bytes_read": 1600,
+          "our_ms": 0.029
+        }
+      ],
+      "all_equal": true
+    },
+    {
+      "file": "rgbsmall.tif",
+      "size_bytes": 5544,
+      "usable": true,
+      "structure": {
+        "byte_order": "little",
+        "levels": [
+          {
+            "level": 0,
+            "width": 50,
+            "height": 50,
+            "bands": 3,
+            "dtype": "uint8",
+            "compression": "DEFLATE",
+            "compression_code": 32946,
+            "predictor": 1,
+            "planar": 2,
+            "tiled": false,
+            "block_shape": [
+              50,
+              50
+            ],
+            "block_count": 3,
+            "nodata": null,
+            "subfile_type": 0
+          }
+        ],
+        "mask_images": 0,
+        "other_images": 0,
+        "source_size": 5544
+      },
+      "levels": [
+        [
+          0,
+          50,
+          50
+        ]
+      ],
+      "statistics": {
+        "ours": {
+          "band": 0,
+          "total": 2500,
+          "valid": 2500,
+          "nodata": 0,
+          "minimum": 0.0,
+          "maximum": 216.0,
+          "mean": 65.4388,
+          "stddev": 47.33717201692556,
+          "sum": 163597.0,
+          "sum_of_squares": 16307611.0
+        },
+        "gdal": {
+          "minimum": 0.0,
+          "maximum": 216.0,
+          "mean": 65.4388,
+          "valid": 2500
+        },
+        "min_equal": true,
+        "max_equal": true,
+        "valid_equal": true,
+        "mean_difference": 0.0,
+        "our_full_read_ms": 0.075,
+        "gdal_full_read_ms": 0.057
+      },
+      "windows": [
+        {
+          "window": [
+            0,
+            0,
+            50,
+            50
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 5193,
+          "our_ms": 0.169
+        },
+        {
+          "window": [
+            16,
+            16,
+            50,
+            50
+          ],
+          "clipped": true,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 5193,
+          "our_ms": 0.088
+        },
+        {
+          "window": [
+            37,
+            39,
+            40,
+            40
+          ],
+          "clipped": true,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 5193,
+          "our_ms": 0.078
+        },
+        {
+          "window": [
+            25,
+            0,
+            1,
+            1
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 5193,
+          "our_ms": 0.076
+        }
+      ],
+      "all_equal": true
+    },
+    {
+      "file": "cog_strile_arrays_zeroified_when_possible.tif",
+      "size_bytes": 1262,
+      "usable": true,
+      "structure": {
+        "byte_order": "little",
+        "levels": [
+          {
+            "level": 0,
+            "width": 20,
+            "height": 20,
+            "bands": 3,
+            "dtype": "uint8",
+            "compression": "LZW",
+            "compression_code": 5,
+            "predictor": 1,
+            "planar": 1,
+            "tiled": true,
+            "block_shape": [
+              16,
+              16
+            ],
+            "block_count": 4,
+            "nodata": null,
+            "subfile_type": 0
+          }
+        ],
+        "mask_images": 1,
+        "other_images": 0,
+        "source_size": 1262
+      },
+      "levels": [
+        [
+          0,
+          20,
+          20
+        ]
+      ],
+      "statistics": {
+        "ours": {
+          "band": 0,
+          "total": 400,
+          "valid": 400,
+          "nodata": 0,
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "stddev": 0.0,
+          "sum": 0.0,
+          "sum_of_squares": 0.0
+        },
+        "gdal": {
+          "minimum": 0.0,
+          "maximum": 0.0,
+          "mean": 0.0,
+          "valid": 400
+        },
+        "min_equal": true,
+        "max_equal": true,
+        "valid_equal": true,
+        "mean_difference": 0.0,
+        "our_full_read_ms": 0.059,
+        "gdal_full_read_ms": 0.05
+      },
+      "windows": [
+        {
+          "window": [
+            0,
+            0,
+            20,
+            20
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 4,
+          "bytes_read": 0,
+          "our_ms": 0.122
+        },
+        {
+          "window": [
+            6,
+            6,
+            20,
+            20
+          ],
+          "clipped": true,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 4,
+          "bytes_read": 0,
+          "our_ms": 0.071
+        },
+        {
+          "window": [
+            7,
+            9,
+            40,
+            40
+          ],
+          "clipped": true,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 4,
+          "bytes_read": 0,
+          "our_ms": 0.058
+        },
+        {
+          "window": [
+            10,
+            0,
+            1,
+            1
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 0,
+          "our_ms": 0.03
+        }
+      ],
+      "all_equal": true
+    },
+    {
+      "file": "classictiff_two_strip_short.tif",
+      "size_bytes": 164,
+      "usable": true,
+      "structure": {
+        "byte_order": "little",
+        "levels": [
+          {
+            "level": 0,
+            "width": 1,
+            "height": 2,
+            "bands": 1,
+            "dtype": "uint8",
+            "compression": "NONE",
+            "compression_code": 1,
+            "predictor": 1,
+            "planar": 1,
+            "tiled": false,
+            "block_shape": [
+              1,
+              1
+            ],
+            "block_count": 2,
+            "nodata": null,
+            "subfile_type": 0
+          }
+        ],
+        "mask_images": 0,
+        "other_images": 0,
+        "source_size": 164
+      },
+      "levels": [
+        [
+          0,
+          1,
+          2
+        ]
+      ],
+      "statistics": {
+        "ours": {
+          "band": 0,
+          "total": 2,
+          "valid": 2,
+          "nodata": 0,
+          "minimum": 115.0,
+          "maximum": 116.0,
+          "mean": 115.5,
+          "stddev": 0.5,
+          "sum": 231.0,
+          "sum_of_squares": 26681.0
+        },
+        "gdal": {
+          "minimum": 115.0,
+          "maximum": 116.0,
+          "mean": 115.5,
+          "valid": 2
+        },
+        "min_equal": true,
+        "max_equal": true,
+        "valid_equal": true,
+        "mean_difference": 0.0,
+        "our_full_read_ms": 0.032,
+        "gdal_full_read_ms": 0.045
+      },
+      "windows": [
+        {
+          "window": [
+            0,
+            0,
+            1,
+            2
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 2,
+          "bytes_read": 2,
+          "our_ms": 0.058
+        },
+        {
+          "window": [
+            0,
+            0,
+            1,
+            2
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 2,
+          "bytes_read": 2,
+          "our_ms": 0.05
+        },
+        {
+          "window": [
+            0,
+            0,
+            40,
+            40
+          ],
+          "clipped": true,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 2,
+          "bytes_read": 2,
+          "our_ms": 0.045
+        },
+        {
+          "window": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 1,
+          "our_ms": 0.032
+        }
+      ],
+      "all_equal": true
+    },
+    {
+      "file": "classictiff_one_strip_be_long.tif",
+      "size_bytes": 147,
+      "usable": true,
+      "structure": {
+        "byte_order": "big",
+        "levels": [
+          {
+            "level": 0,
+            "width": 1,
+            "height": 1,
+            "bands": 1,
+            "dtype": "uint8",
+            "compression": "NONE",
+            "compression_code": 1,
+            "predictor": 1,
+            "planar": 1,
+            "tiled": false,
+            "block_shape": [
+              1,
+              1
+            ],
+            "block_count": 1,
+            "nodata": null,
+            "subfile_type": 0
+          }
+        ],
+        "mask_images": 0,
+        "other_images": 0,
+        "source_size": 147
+      },
+      "levels": [
+        [
+          0,
+          1,
+          1
+        ]
+      ],
+      "statistics": {
+        "ours": {
+          "band": 0,
+          "total": 1,
+          "valid": 1,
+          "nodata": 0,
+          "minimum": 115.0,
+          "maximum": 115.0,
+          "mean": 115.0,
+          "stddev": 0.0,
+          "sum": 115.0,
+          "sum_of_squares": 13225.0
+        },
+        "gdal": {
+          "minimum": 115.0,
+          "maximum": 115.0,
+          "mean": 115.0,
+          "valid": 1
+        },
+        "min_equal": true,
+        "max_equal": true,
+        "valid_equal": true,
+        "mean_difference": 0.0,
+        "our_full_read_ms": 0.033,
+        "gdal_full_read_ms": 0.042
+      },
+      "windows": [
+        {
+          "window": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 1,
+          "our_ms": 0.039
+        },
+        {
+          "window": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 1,
+          "our_ms": 0.04
+        },
+        {
+          "window": [
+            0,
+            0,
+            40,
+            40
+          ],
+          "clipped": true,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 1,
+          "our_ms": 0.036
+        },
+        {
+          "window": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 1,
+          "our_ms": 0.034
+        }
+      ],
+      "all_equal": true
+    },
+    {
+      "file": "empty_nodata.tif",
+      "size_bytes": 159,
+      "usable": true,
+      "structure": {
+        "byte_order": "little",
+        "levels": [
+          {
+            "level": 0,
+            "width": 1,
+            "height": 1,
+            "bands": 1,
+            "dtype": "uint8",
+            "compression": "NONE",
+            "compression_code": 1,
+            "predictor": 1,
+            "planar": 1,
+            "tiled": false,
+            "block_shape": [
+              1,
+              1
+            ],
+            "block_count": 1,
+            "nodata": null,
+            "subfile_type": 0
+          }
+        ],
+        "mask_images": 0,
+        "other_images": 0,
+        "source_size": 159
+      },
+      "levels": [
+        [
+          0,
+          1,
+          1
+        ]
+      ],
+      "statistics": {
+        "ours": {
+          "band": 0,
+          "total": 1,
+          "valid": 1,
+          "nodata": 0,
+          "minimum": 115.0,
+          "maximum": 115.0,
+          "mean": 115.0,
+          "stddev": 0.0,
+          "sum": 115.0,
+          "sum_of_squares": 13225.0
+        },
+        "gdal": {
+          "minimum": 115.0,
+          "maximum": 115.0,
+          "mean": 115.0,
+          "valid": 1
+        },
+        "min_equal": true,
+        "max_equal": true,
+        "valid_equal": true,
+        "mean_difference": 0.0,
+        "our_full_read_ms": 0.155,
+        "gdal_full_read_ms": 0.099
+      },
+      "windows": [
+        {
+          "window": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 1,
+          "our_ms": 0.037
+        },
+        {
+          "window": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 1,
+          "our_ms": 0.047
+        },
+        {
+          "window": [
+            0,
+            0,
+            40,
+            40
+          ],
+          "clipped": true,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 1,
+          "our_ms": 0.055
+        },
+        {
+          "window": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 1,
+          "our_ms": 0.088
+        }
+      ],
+      "all_equal": true
+    },
+    {
+      "file": "generated/gdal_lzw_predictor.tif",
+      "size_bytes": 4216,
+      "usable": true,
+      "structure": {
+        "byte_order": "little",
+        "levels": [
+          {
+            "level": 0,
+            "width": 512,
+            "height": 384,
+            "bands": 1,
+            "dtype": "uint8",
+            "compression": "LZW",
+            "compression_code": 5,
+            "predictor": 2,
+            "planar": 1,
+            "tiled": true,
+            "block_shape": [
+              256,
+              256
+            ],
+            "block_count": 4,
+            "nodata": 0.0,
+            "subfile_type": 0
+          }
+        ],
+        "mask_images": 0,
+        "other_images": 0,
+        "source_size": 4216
+      },
+      "levels": [
+        [
+          0,
+          512,
+          384
+        ]
+      ],
+      "statistics": {
+        "ours": {
+          "band": 0,
+          "total": 196608,
+          "valid": 195840,
+          "nodata": 768,
+          "minimum": 1.0,
+          "maximum": 255.0,
+          "mean": 128.0,
+          "stddev": 73.6115932898254,
+          "sum": 25067520.0,
+          "sum_of_squares": 4269834240.0
+        },
+        "gdal": {
+          "minimum": 1.0,
+          "maximum": 255.0,
+          "mean": 128.0,
+          "valid": 195840
+        },
+        "min_equal": true,
+        "max_equal": true,
+        "valid_equal": true,
+        "mean_difference": 0.0,
+        "our_full_read_ms": 3.649,
+        "gdal_full_read_ms": 0.764
+      },
+      "windows": [
+        {
+          "window": [
+            0,
+            0,
+            64,
+            64
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 926,
+          "our_ms": 1.035
+        },
+        {
+          "window": [
+            170,
+            128,
+            97,
+            61
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 2,
+          "bytes_read": 1852,
+          "our_ms": 1.787
+        },
+        {
+          "window": [
+            499,
+            373,
+            40,
+            40
+          ],
+          "clipped": true,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 968,
+          "our_ms": 0.957
+        },
+        {
+          "window": [
+            256,
+            0,
+            1,
+            1
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 926,
+          "our_ms": 0.89
+        }
+      ],
+      "all_equal": true
+    },
+    {
+      "file": "generated/gdal_lzw_predictor16.tif",
+      "size_bytes": 4198,
+      "usable": true,
+      "structure": {
+        "byte_order": "little",
+        "levels": [
+          {
+            "level": 0,
+            "width": 300,
+            "height": 200,
+            "bands": 1,
+            "dtype": "uint16",
+            "compression": "LZW",
+            "compression_code": 5,
+            "predictor": 2,
+            "planar": 1,
+            "tiled": false,
+            "block_shape": [
+              300,
+              13
+            ],
+            "block_count": 16,
+            "nodata": 65535.0,
+            "subfile_type": 0
+          }
+        ],
+        "mask_images": 0,
+        "other_images": 0,
+        "source_size": 4198
+      },
+      "levels": [
+        [
+          0,
+          300,
+          200
+        ]
+      ],
+      "statistics": {
+        "ours": {
+          "band": 0,
+          "total": 60000,
+          "valid": 60000,
+          "nodata": 0,
+          "minimum": 0.0,
+          "maximum": 13252.0,
+          "mean": 6626.0,
+          "stddev": 3266.60514397848,
+          "sum": 397560000.0,
+          "sum_of_squares": 3274475110000.0
+        },
+        "gdal": {
+          "minimum": 0.0,
+          "maximum": 13252.0,
+          "mean": 6626.0,
+          "valid": 60000
+        },
+        "min_equal": true,
+        "max_equal": true,
+        "valid_equal": true,
+        "mean_difference": 0.0,
+        "our_full_read_ms": 4.436,
+        "gdal_full_read_ms": 0.294
+      },
+      "windows": [
+        {
+          "window": [
+            0,
+            0,
+            64,
+            64
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 5,
+          "bytes_read": 1163,
+          "our_ms": 1.36
+        },
+        {
+          "window": [
+            100,
+            66,
+            97,
+            61
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 5,
+          "bytes_read": 1188,
+          "our_ms": 1.345
+        },
+        {
+          "window": [
+            287,
+            189,
+            40,
+            40
+          ],
+          "clipped": true,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 2,
+          "bytes_read": 378,
+          "our_ms": 0.464
+        },
+        {
+          "window": [
+            150,
+            0,
+            1,
+            1
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 224,
+          "our_ms": 0.284
+        }
+      ],
+      "all_equal": true
+    },
+    {
+      "file": "generated/gdal_deflate_rgb.tif",
+      "size_bytes": 5562,
+      "usable": true,
+      "structure": {
+        "byte_order": "little",
+        "levels": [
+          {
+            "level": 0,
+            "width": 200,
+            "height": 150,
+            "bands": 3,
+            "dtype": "uint8",
+            "compression": "DEFLATE_ADOBE",
+            "compression_code": 8,
+            "predictor": 1,
+            "planar": 1,
+            "tiled": false,
+            "block_shape": [
+              200,
+              32
+            ],
+            "block_count": 5,
+            "nodata": null,
+            "subfile_type": 0
+          }
+        ],
+        "mask_images": 0,
+        "other_images": 0,
+        "source_size": 5562
+      },
+      "levels": [
+        [
+          0,
+          200,
+          150
+        ]
+      ],
+      "statistics": {
+        "ours": {
+          "band": 0,
+          "total": 30000,
+          "valid": 30000,
+          "nodata": 0,
+          "minimum": 0.0,
+          "maximum": 255.0,
+          "mean": 127.50666666666666,
+          "stddev": 73.79671236278453,
+          "sum": 3825200.0,
+          "sum_of_squares": 651117144.0
+        },
+        "gdal": {
+          "minimum": 0.0,
+          "maximum": 255.0,
+          "mean": 127.50666666666666,
+          "valid": 30000
+        },
+        "min_equal": true,
+        "max_equal": true,
+        "valid_equal": true,
+        "mean_difference": 0.0,
+        "our_full_read_ms": 0.279,
+        "gdal_full_read_ms": 0.074
+      },
+      "windows": [
+        {
+          "window": [
+            0,
+            0,
+            64,
+            64
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 2,
+          "bytes_read": 2084,
+          "our_ms": 0.151
+        },
+        {
+          "window": [
+            66,
+            50,
+            97,
+            61
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 3,
+          "bytes_read": 3123,
+          "our_ms": 0.142
+        },
+        {
+          "window": [
+            187,
+            139,
+            40,
+            40
+          ],
+          "clipped": true,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 973,
+          "our_ms": 0.054
+        },
+        {
+          "window": [
+            100,
+            0,
+            1,
+            1
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 1042,
+          "our_ms": 0.063
+        }
+      ],
+      "all_equal": true
+    },
+    {
+      "file": "generated/gdal_packbits.tif",
+      "size_bytes": 91312,
+      "usable": true,
+      "structure": {
+        "byte_order": "little",
+        "levels": [
+          {
+            "level": 0,
+            "width": 300,
+            "height": 300,
+            "bands": 1,
+            "dtype": "uint8",
+            "compression": "PACKBITS",
+            "compression_code": 32773,
+            "predictor": 1,
+            "planar": 1,
+            "tiled": false,
+            "block_shape": [
+              300,
+              64
+            ],
+            "block_count": 5,
+            "nodata": 9.0,
+            "subfile_type": 0
+          }
+        ],
+        "mask_images": 0,
+        "other_images": 0,
+        "source_size": 91312
+      },
+      "levels": [
+        [
+          0,
+          300,
+          300
+        ]
+      ],
+      "statistics": {
+        "ours": {
+          "band": 0,
+          "total": 90000,
+          "valid": 89648,
+          "nodata": 352,
+          "minimum": 0.0,
+          "maximum": 255.0,
+          "mean": 127.9328930929859,
+          "stddev": 73.67504572531796,
+          "sum": 11468928.0,
+          "sum_of_squares": 1953863592.0
+        },
+        "gdal": {
+          "minimum": 0.0,
+          "maximum": 255.0,
+          "mean": 127.9328930929859,
+          "valid": 89648
+        },
+        "min_equal": true,
+        "max_equal": true,
+        "valid_equal": true,
+        "mean_difference": 0.0,
+        "our_full_read_ms": 0.317,
+        "gdal_full_read_ms": 0.354
+      },
+      "windows": [
+        {
+          "window": [
+            0,
+            0,
+            64,
+            64
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 19392,
+          "our_ms": 0.128
+        },
+        {
+          "window": [
+            100,
+            100,
+            97,
+            61
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 2,
+          "bytes_read": 38784,
+          "our_ms": 0.159
+        },
+        {
+          "window": [
+            287,
+            289,
+            40,
+            40
+          ],
+          "clipped": true,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 13332,
+          "our_ms": 0.069
+        },
+        {
+          "window": [
+            150,
+            0,
+            1,
+            1
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 19392,
+          "our_ms": 0.099
+        }
+      ],
+      "all_equal": true
+    },
+    {
+      "file": "generated/gdal_int16_strips.tif",
+      "size_bytes": 19811,
+      "usable": true,
+      "structure": {
+        "byte_order": "little",
+        "levels": [
+          {
+            "level": 0,
+            "width": 120,
+            "height": 90,
+            "bands": 1,
+            "dtype": "int16",
+            "compression": "LZW",
+            "compression_code": 5,
+            "predictor": 1,
+            "planar": 1,
+            "tiled": false,
+            "block_shape": [
+              120,
+              16
+            ],
+            "block_count": 6,
+            "nodata": null,
+            "subfile_type": 0
+          }
+        ],
+        "mask_images": 0,
+        "other_images": 0,
+        "source_size": 19811
+      },
+      "levels": [
+        [
+          0,
+          120,
+          90
+        ]
+      ],
+      "statistics": {
+        "ours": {
+          "band": 0,
+          "total": 10800,
+          "valid": 10800,
+          "nodata": 0,
+          "minimum": -1000.0,
+          "maximum": -138.0,
+          "mean": -569.0,
+          "stddev": 189.9267402623092,
+          "sum": -6145200.0,
+          "sum_of_squares": 3886198200.0
+        },
+        "gdal": {
+          "minimum": -1000.0,
+          "maximum": -138.0,
+          "mean": -569.0,
+          "valid": 10800
+        },
+        "min_equal": true,
+        "max_equal": true,
+        "valid_equal": true,
+        "mean_difference": 0.0,
+        "our_full_read_ms": 13.305,
+        "gdal_full_read_ms": 0.067
+      },
+      "windows": [
+        {
+          "window": [
+            0,
+            0,
+            64,
+            64
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 4,
+          "bytes_read": 13629,
+          "our_ms": 9.014
+        },
+        {
+          "window": [
+            40,
+            30,
+            97,
+            61
+          ],
+          "clipped": true,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 5,
+          "bytes_read": 15997,
+          "our_ms": 10.521
+        },
+        {
+          "window": [
+            107,
+            79,
+            40,
+            40
+          ],
+          "clipped": true,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 2,
+          "bytes_read": 5774,
+          "our_ms": 4.609
+        },
+        {
+          "window": [
+            60,
+            0,
+            1,
+            1
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 3406,
+          "our_ms": 2.397
+        }
+      ],
+      "all_equal": true
+    },
+    {
+      "file": "generated/gdal_rgb_planar.tif",
+      "size_bytes": 24390,
+      "usable": true,
+      "structure": {
+        "byte_order": "little",
+        "levels": [
+          {
+            "level": 0,
+            "width": 100,
+            "height": 80,
+            "bands": 3,
+            "dtype": "uint8",
+            "compression": "NONE",
+            "compression_code": 1,
+            "predictor": 1,
+            "planar": 2,
+            "tiled": false,
+            "block_shape": [
+              100,
+              80
+            ],
+            "block_count": 3,
+            "nodata": null,
+            "subfile_type": 0
+          }
+        ],
+        "mask_images": 0,
+        "other_images": 0,
+        "source_size": 24390
+      },
+      "levels": [
+        [
+          0,
+          100,
+          80
+        ]
+      ],
+      "statistics": {
+        "ours": {
+          "band": 0,
+          "total": 8000,
+          "valid": 8000,
+          "nodata": 0,
+          "minimum": 0.0,
+          "maximum": 255.0,
+          "mean": 127.36,
+          "stddev": 73.8651365665833,
+          "sum": 1018880.0,
+          "sum_of_squares": 173413024.0
+        },
+        "gdal": {
+          "minimum": 0.0,
+          "maximum": 255.0,
+          "mean": 127.36,
+          "valid": 8000
+        },
+        "min_equal": true,
+        "max_equal": true,
+        "valid_equal": true,
+        "mean_difference": 0.0,
+        "our_full_read_ms": 0.054,
+        "gdal_full_read_ms": 0.06
+      },
+      "windows": [
+        {
+          "window": [
+            0,
+            0,
+            64,
+            64
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 24000,
+          "our_ms": 0.072
+        },
+        {
+          "window": [
+            33,
+            26,
+            97,
+            61
+          ],
+          "clipped": true,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 24000,
+          "our_ms": 0.065
+        },
+        {
+          "window": [
+            87,
+            69,
+            40,
+            40
+          ],
+          "clipped": true,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 24000,
+          "our_ms": 0.056
+        },
+        {
+          "window": [
+            50,
+            0,
+            1,
+            1
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 24000,
+          "our_ms": 0.054
+        }
+      ],
+      "all_equal": true
+    },
+    {
+      "file": "generated/gdal_cog_uint16.tif",
+      "size_bytes": 126649,
+      "usable": true,
+      "structure": {
+        "byte_order": "little",
+        "levels": [
+          {
+            "level": 0,
+            "width": 512,
+            "height": 512,
+            "bands": 1,
+            "dtype": "uint16",
+            "compression": "DEFLATE_ADOBE",
+            "compression_code": 8,
+            "predictor": 1,
+            "planar": 1,
+            "tiled": true,
+            "block_shape": [
+              256,
+              256
+            ],
+            "block_count": 4,
+            "nodata": 0.0,
+            "subfile_type": 0
+          },
+          {
+            "level": 1,
+            "width": 256,
+            "height": 256,
+            "bands": 1,
+            "dtype": "uint16",
+            "compression": "DEFLATE_ADOBE",
+            "compression_code": 8,
+            "predictor": 1,
+            "planar": 1,
+            "tiled": true,
+            "block_shape": [
+              256,
+              256
+            ],
+            "block_count": 1,
+            "nodata": 0.0,
+            "subfile_type": 1
+          },
+          {
+            "level": 2,
+            "width": 128,
+            "height": 128,
+            "bands": 1,
+            "dtype": "uint16",
+            "compression": "DEFLATE_ADOBE",
+            "compression_code": 8,
+            "predictor": 1,
+            "planar": 1,
+            "tiled": true,
+            "block_shape": [
+              256,
+              256
+            ],
+            "block_count": 1,
+            "nodata": 0.0,
+            "subfile_type": 1
+          }
+        ],
+        "mask_images": 0,
+        "other_images": 0,
+        "source_size": 126649
+      },
+      "levels": [
+        [
+          0,
+          512,
+          512
+        ],
+        [
+          1,
+          256,
+          256
+        ],
+        [
+          2,
+          128,
+          128
+        ]
+      ],
+      "statistics": {
+        "ours": {
+          "band": 0,
+          "total": 262144,
+          "valid": 262143,
+          "nodata": 1,
+          "minimum": 11.0,
+          "maximum": 24528.0,
+          "mean": 12264.04678362573,
+          "stddev": 5705.1707169980455,
+          "sum": 3214934016.0,
+          "sum_of_squares": 47960586584064.0
+        },
+        "gdal": {
+          "minimum": 11.0,
+          "maximum": 24528.0,
+          "mean": 12264.04678362573,
+          "valid": 262143
+        },
+        "min_equal": true,
+        "max_equal": true,
+        "valid_equal": true,
+        "mean_difference": 0.0,
+        "our_full_read_ms": 0.649,
+        "gdal_full_read_ms": 0.858
+      },
+      "windows": [
+        {
+          "window": [
+            0,
+            0,
+            64,
+            64
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 22905,
+          "our_ms": 0.151
+        },
+        {
+          "window": [
+            170,
+            170,
+            97,
+            61
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 2,
+          "bytes_read": 45809,
+          "our_ms": 0.286
+        },
+        {
+          "window": [
+            499,
+            501,
+            40,
+            40
+          ],
+          "clipped": true,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 22906,
+          "our_ms": 0.125
+        },
+        {
+          "window": [
+            256,
+            0,
+            1,
+            1
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 22904,
+          "our_ms": 0.142
+        }
+      ],
+      "all_equal": true
+    },
+    {
+      "file": "generated/tifffile_lzw_pyramid.tif",
+      "size_bytes": 12930,
+      "usable": true,
+      "structure": {
+        "byte_order": "little",
+        "levels": [
+          {
+            "level": 0,
+            "width": 128,
+            "height": 96,
+            "bands": 1,
+            "dtype": "uint8",
+            "compression": "LZW",
+            "compression_code": 5,
+            "predictor": 1,
+            "planar": 1,
+            "tiled": true,
+            "block_shape": [
+              32,
+              32
+            ],
+            "block_count": 12,
+            "nodata": null,
+            "subfile_type": 0
+          },
+          {
+            "level": 1,
+            "width": 64,
+            "height": 48,
+            "bands": 1,
+            "dtype": "uint8",
+            "compression": "LZW",
+            "compression_code": 5,
+            "predictor": 1,
+            "planar": 1,
+            "tiled": true,
+            "block_shape": [
+              16,
+              16
+            ],
+            "block_count": 12,
+            "nodata": null,
+            "subfile_type": 1
+          },
+          {
+            "level": 2,
+            "width": 32,
+            "height": 24,
+            "bands": 1,
+            "dtype": "uint8",
+            "compression": "LZW",
+            "compression_code": 5,
+            "predictor": 1,
+            "planar": 1,
+            "tiled": true,
+            "block_shape": [
+              16,
+              16
+            ],
+            "block_count": 4,
+            "nodata": null,
+            "subfile_type": 1
+          }
+        ],
+        "mask_images": 0,
+        "other_images": 0,
+        "source_size": 12930
+      },
+      "levels": [
+        [
+          0,
+          128,
+          96
+        ],
+        [
+          1,
+          64,
+          48
+        ],
+        [
+          2,
+          32,
+          24
+        ]
+      ],
+      "statistics": {
+        "ours": {
+          "band": 0,
+          "total": 12288,
+          "valid": 12288,
+          "nodata": 0,
+          "minimum": 0.0,
+          "maximum": 255.0,
+          "mean": 127.64583333333333,
+          "stddev": 73.83737467777112,
+          "sum": 1568512.0,
+          "sum_of_squares": 267207680.0
+        },
+        "gdal": {
+          "minimum": 0.0,
+          "maximum": 255.0,
+          "mean": 127.64583333333333,
+          "valid": 12288
+        },
+        "min_equal": true,
+        "max_equal": true,
+        "valid_equal": true,
+        "mean_difference": 0.0,
+        "our_full_read_ms": 7.664,
+        "gdal_full_read_ms": 0.068
+      },
+      "windows": [
+        {
+          "window": [
+            0,
+            0,
+            64,
+            64
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 4,
+          "bytes_read": 2940,
+          "our_ms": 2.309
+        },
+        {
+          "window": [
+            42,
+            32,
+            97,
+            61
+          ],
+          "clipped": true,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 6,
+          "bytes_read": 4410,
+          "our_ms": 4.35
+        },
+        {
+          "window": [
+            115,
+            85,
+            40,
+            40
+          ],
+          "clipped": true,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 735,
+          "our_ms": 0.66
+        },
+        {
+          "window": [
+            64,
+            0,
+            1,
+            1
+          ],
+          "clipped": false,
+          "equal": true,
+          "max_abs_difference": null,
+          "blocks_read": 1,
+          "bytes_read": 735,
+          "our_ms": 0.64
+        }
+      ],
+      "all_equal": true
+    },
+    {
+      "file": "generated/truncated_byte.tif",
+      "size_bytes": 368,
+      "usable": false,
+      "situation": "RASTER_TRUNCATED",
+      "message": "the file is 368 bytes; bytes 408 to 410 are outside it"
+    }
+  ],
+  "summary": {
+    "files": 17,
+    "compared": 16,
+    "agreement": 16,
+    "refused": [
+      {
+        "file": "generated/truncated_byte.tif",
+        "situation": "RASTER_TRUNCATED"
+      }
+    ]
+  }
+}

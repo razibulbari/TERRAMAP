@@ -1,0 +1,82 @@
+{
+ "crs": {
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::4326"
+  },
+  "type": "name"
+ },
+ "features": [
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      20.001,
+      60.01
+     ],
+     [
+      20.012,
+      60.014
+     ],
+     [
+      20.024,
+      60.012
+     ],
+     [
+      20.039,
+      60.018
+     ]
+    ],
+    "type": "LineString"
+   },
+   "id": "creek-01",
+   "properties": {
+    "class": "minor",
+    "flow": "perennial",
+    "name": "Aster Creek",
+    "synthetic": true
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       20.004,
+       60.031
+      ],
+      [
+       20.015,
+       60.028
+      ],
+      [
+       20.021,
+       60.03
+      ]
+     ],
+     [
+      [
+       20.021,
+       60.03
+      ],
+      [
+       20.031,
+       60.026
+      ]
+     ]
+    ],
+    "type": "MultiLineString"
+   },
+   "id": "brook-02",
+   "properties": {
+    "class": "minor",
+    "flow": "seasonal",
+    "name": "Vale Brook",
+    "synthetic": true
+   },
+   "type": "Feature"
+  }
+ ],
+ "name": "SYNTHETIC Aster Vale demonstration",
+ "type": "FeatureCollection"
+}

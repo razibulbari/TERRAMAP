@@ -1,0 +1,197 @@
+{
+  "reader": {
+    "library": "rasterio",
+    "version": "1.5.2",
+    "gdal": "3.12.2"
+  },
+  "cases": [
+    {
+      "name": "uint8-single",
+      "pixel_equal": true,
+      "band_sha256_match": true,
+      "metadata": {
+        "width": 37,
+        "height": 23,
+        "bands": 1,
+        "dtype": "uint8",
+        "nodata": 255.0,
+        "crs": "EPSG:32646",
+        "transform": [
+          30.0,
+          0.0,
+          500000.0,
+          0.0,
+          -30.0,
+          2500000.0
+        ],
+        "compression": null,
+        "tiled": false,
+        "block_shapes": [
+          [
+            8,
+            37
+          ]
+        ],
+        "overview_count": 0,
+        "mask_flags": [
+          8
+        ]
+      },
+      "source_sha256": "c4e9a83582bb07b305018f38418195ef36986ba251c84c639ccd78728a3cf6dc"
+    },
+    {
+      "name": "uint16-two-band",
+      "pixel_equal": true,
+      "band_sha256_match": true,
+      "metadata": {
+        "width": 48,
+        "height": 33,
+        "bands": 2,
+        "dtype": "uint16",
+        "nodata": 65535.0,
+        "crs": "EPSG:32646",
+        "transform": [
+          30.0,
+          0.0,
+          500000.0,
+          0.0,
+          -30.0,
+          2500000.0
+        ],
+        "compression": null,
+        "tiled": false,
+        "block_shapes": [
+          [
+            16,
+            48
+          ],
+          [
+            16,
+            48
+          ]
+        ],
+        "overview_count": 0,
+        "mask_flags": [
+          8
+        ]
+      },
+      "source_sha256": "a12f9b25dbc25d0b92776cbbb6864cf995768aa6f8ce73167c194e3fda1d9f70"
+    },
+    {
+      "name": "float32-single",
+      "pixel_equal": true,
+      "band_sha256_match": true,
+      "metadata": {
+        "width": 29,
+        "height": 41,
+        "bands": 1,
+        "dtype": "float32",
+        "nodata": -9999.0,
+        "crs": "EPSG:32646",
+        "transform": [
+          30.0,
+          0.0,
+          500000.0,
+          0.0,
+          -30.0,
+          2500000.0
+        ],
+        "compression": null,
+        "tiled": false,
+        "block_shapes": [
+          [
+            32,
+            29
+          ]
+        ],
+        "overview_count": 0,
+        "mask_flags": [
+          8
+        ]
+      },
+      "source_sha256": "e374e03c99a3145ef1f5ba2a9c85feef31e3003f973ff25eeb79af74eb89f437"
+    },
+    {
+      "name": "float32-no-nodata",
+      "pixel_equal": true,
+      "band_sha256_match": true,
+      "metadata": {
+        "width": 31,
+        "height": 17,
+        "bands": 1,
+        "dtype": "float32",
+        "nodata": null,
+        "crs": "EPSG:32646",
+        "transform": [
+          30.0,
+          0.0,
+          500000.0,
+          0.0,
+          -30.0,
+          2500000.0
+        ],
+        "compression": null,
+        "tiled": false,
+        "block_shapes": [
+          [
+            16,
+            31
+          ]
+        ],
+        "overview_count": 0,
+        "mask_flags": [
+          1
+        ]
+      },
+      "source_sha256": "c701afa7f5f45b20e6667efea0e8a3ccd14c35d32b53a5973f3050184421200b"
+    },
+    {
+      "name": "edge-strips",
+      "pixel_equal": true,
+      "band_sha256_match": true,
+      "metadata": {
+        "width": 19,
+        "height": 17,
+        "bands": 1,
+        "dtype": "uint8",
+        "nodata": 0.0,
+        "crs": "EPSG:32646",
+        "transform": [
+          30.0,
+          0.0,
+          500000.0,
+          0.0,
+          -30.0,
+          2500000.0
+        ],
+        "compression": null,
+        "tiled": false,
+        "block_shapes": [
+          [
+            5,
+            19
+          ]
+        ],
+        "overview_count": 0,
+        "mask_flags": [
+          8
+        ]
+      },
+      "source_sha256": "0d50801ffb2d7b393b33d0a524e93a2a2eaa8d5520de3f66b86a3ca7c17c0640"
+    }
+  ],
+  "disagreements": [],
+  "notes": [
+    "TERRAMAP writes uncompressed, stripped, little-endian GeoTIFF with projected GeoKeys only.",
+    "No overviews are written, so Rasterio reports 0 overviews; this is a documented limitation, not COG compliance.",
+    "The float32 nodata value is written as text in GDAL_NODATA and read back exactly by Rasterio."
+  ],
+  "environment": {
+    "platform": "Windows 11, local scratch database and filesystem storage",
+    "rasterio": "1.5.2",
+    "gdal": "3.12.2",
+    "terramap_writer": "backend/app/modules/processing/writer.py (Mission 013/014)",
+    "fixtures": "5 synthetic rasters, 19x17 to 48x41, uint8/uint16/float32, 1-2 bands",
+    "production_dependency": false
+  }
+}

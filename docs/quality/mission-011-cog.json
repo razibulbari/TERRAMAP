@@ -1,0 +1,154 @@
+{
+  "generated_at_utc": "2026-12-13T03:01:09Z",
+  "environment": {
+    "python": "3.14.5",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "cog": "tests\\fixtures\\external\\generated\\gdal_cog_uint16.tif",
+  "validation": {
+    "available": true,
+    "is_cog": true,
+    "errors": [],
+    "warnings": []
+  },
+  "structure": {
+    "byte_order": "little",
+    "levels": [
+      {
+        "level": 0,
+        "width": 512,
+        "height": 512,
+        "bands": 1,
+        "dtype": "uint16",
+        "compression": "DEFLATE_ADOBE",
+        "compression_code": 8,
+        "predictor": 1,
+        "planar": 1,
+        "tiled": true,
+        "block_shape": [
+          256,
+          256
+        ],
+        "block_count": 4,
+        "nodata": 0.0,
+        "subfile_type": 0
+      },
+      {
+        "level": 1,
+        "width": 256,
+        "height": 256,
+        "bands": 1,
+        "dtype": "uint16",
+        "compression": "DEFLATE_ADOBE",
+        "compression_code": 8,
+        "predictor": 1,
+        "planar": 1,
+        "tiled": true,
+        "block_shape": [
+          256,
+          256
+        ],
+        "block_count": 1,
+        "nodata": 0.0,
+        "subfile_type": 1
+      },
+      {
+        "level": 2,
+        "width": 128,
+        "height": 128,
+        "bands": 1,
+        "dtype": "uint16",
+        "compression": "DEFLATE_ADOBE",
+        "compression_code": 8,
+        "predictor": 1,
+        "planar": 1,
+        "tiled": true,
+        "block_shape": [
+          256,
+          256
+        ],
+        "block_count": 1,
+        "nodata": 0.0,
+        "subfile_type": 1
+      }
+    ],
+    "mask_images": 0,
+    "other_images": 0,
+    "source_size": 126649
+  },
+  "overview_levels": [
+    [
+      1,
+      256,
+      256
+    ],
+    [
+      2,
+      128,
+      128
+    ]
+  ],
+  "local_full_read": {
+    "ms": 0.988,
+    "peak_kib": 1127.5,
+    "bytes_read": 91622,
+    "file_bytes": 126649
+  },
+  "local_window_256": {
+    "ms": 0.188,
+    "peak_kib": 614.9,
+    "bytes_read": 22906,
+    "blocks_read": 1,
+    "fraction_of_file": 0.1809
+  },
+  "local_single_tile": {
+    "ms": 0.24,
+    "peak_kib": 614.9,
+    "bytes_read": 22905,
+    "blocks_read": 1
+  },
+  "overview_reads": {
+    "1": {
+      "size": [
+        256,
+        256
+      ],
+      "ms": 0.201,
+      "peak_kib": 614.9,
+      "bytes_read": 22874
+    },
+    "2": {
+      "size": [
+        128,
+        128
+      ],
+      "ms": 0.149,
+      "peak_kib": 507.3,
+      "bytes_read": 11001
+    }
+  },
+  "best_level_for_128x128": 2,
+  "http_range": {
+    "supported": true,
+    "ms": 2.845,
+    "peak_kib": 615.8,
+    "bytes_read": 22906,
+    "http_requests": 15,
+    "same_values_as_local": true,
+    "url": "http://127.0.0.1:<ephemeral>/gdal_cog_uint16.tif"
+  },
+  "large_uncompressed": {
+    "file_bytes": 16777862,
+    "window_256_ms": 0.797,
+    "window_256_peak_kib": 836.3,
+    "window_256_bytes_read": 1048576,
+    "window_256_fraction": 0.0625,
+    "full_ms": 9.407,
+    "full_peak_kib": 17158.2
+  },
+  "http_range_ignored": {
+    "refused": true,
+    "situation": "RASTER_RANGE_UNSUPPORTED",
+    "message": "the server answered 200 to a byte-range request"
+  }
+}

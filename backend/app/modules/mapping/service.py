@@ -25,8 +25,10 @@ from __future__ import annotations
 
 import json
 import uuid
+from dataclasses import dataclass
+from typing import Any
 
-from sqlalchemy import Select, func, select
+from sqlalchemy import Select, func, select, text
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -42,7 +44,11 @@ from app.modules.mapping.schemas import (
     LayerVersionOut,
     MapLayerOut,
 )
+from app.modules.catalog.derived_validation import product_for_asset
 from app.modules.publication.models import Layer, LayerTileset, Style
+from app.modules.storage.factory import get_storage
+from app.modules.vector.models import VectorProfile, VectorSource
+from app.modules.vector.tiles import mvt_layer_name, render_tile
 from app.modules.reference.models import License, Publisher
 from app.modules.iam.policy import Actor
 
@@ -122,8 +128,13 @@ def _resolve_source(
     layer: Layer,
     tileset: LayerTileset | None,
     synthetic: bool,
+    has_staged: bool,
 ) -> tuple[LayerSourceOut, bool, str | None]:
-    """Decide the source type, whether it can be drawn, and why not."""
+    """Decide the source type, whether it can be drawn, and why not.
+
+    The delivery mode is a backend decision. A client reads `source.type` and
+    never guesses from the layer title or the tile mode alone.
+    """
     settings = get_settings()
     prefix = settings.api_v1_prefix.rstrip("/")
 
@@ -148,11 +159,75 @@ def _resolve_source(
     if layer.tile_mode == "pmtiles":
         if tileset is None:
             return LayerSourceOut(type="pmtiles"), False, "NO_TILESET"
-        # An archive exists, but the byte-range route is not implemented yet.
-        return LayerSourceOut(type="pmtiles"), False, "SERVING_NOT_IMPLEMENTED"
+        # ADR-018 defers archive delivery: no byte-range route exists yet, and an
+        # archive must not be advertised as drawable before it can be served.
+        return LayerSourceOut(type="pmtiles"), False, "PMTILES_DELIVERY_DEFERRED"
 
-    # on_demand: the request-time renderer does not exist yet.
-    return LayerSourceOut(type="mvt"), False, "SERVING_NOT_IMPLEMENTED"
+    # on_demand: request-time vector tiles from the staged PostGIS source.
+    if has_staged:
+        return (
+            LayerSourceOut(
+                type="mvt",
+                url=f"{prefix}/layers/{layer.slug}/tiles/{{z}}/{{x}}/{{y}}.mvt",
+                layer=mvt_layer_name(layer.slug),
+            ),
+            True,
+            None,
+        )
+    return LayerSourceOut(type="mvt"), False, "NO_STAGED_SOURCE"
+
+
+def _asset_facts(session: Session, layer: Layer) -> dict[str, Any]:
+    """What the layer renders: origin, operation, count, validation and checksum.
+
+    A null field means the layer has no asset link yet, which is the case for the
+    original in-API grid fixture. Nothing is inferred from the layer title.
+    """
+    facts: dict[str, Any] = {
+        "origin": None,
+        "operation": None,
+        "feature_count": None,
+        "validation_status": None,
+        "asset_format": None,
+        "asset_sha256": None,
+    }
+    if layer.asset_id is None:
+        return facts
+    asset = session.get(Asset, layer.asset_id)
+    if asset is None:
+        return facts
+    facts["origin"] = "derived" if asset.role == "derived" else "source"
+    facts["asset_format"] = asset.format
+    facts["asset_sha256"] = asset.sha256
+    if asset.role == "derived":
+        product = product_for_asset(session, asset.id)
+        if product is not None:
+            facts["operation"] = product.operation
+            facts["feature_count"] = product.feature_count
+            facts["validation_status"] = (
+                "passed" if (product.validation or {}).get("passed") else "failed"
+            )
+    else:
+        profile = session.get(VectorProfile, asset.id)
+        if profile is not None:
+            facts["feature_count"] = profile.feature_count
+        else:
+            source = session.scalars(
+                select(VectorSource).where(VectorSource.asset_id == asset.id)
+            ).first()
+            if source is not None:
+                facts["feature_count"] = source.feature_count
+    return facts
+
+
+def _staged_source(session: Session, asset_id: uuid.UUID | None) -> VectorSource | None:
+    if asset_id is None:
+        return None
+    return session.scalars(
+        select(VectorSource)
+        .where(VectorSource.asset_id == asset_id)
+        .order_by(VectorSource.created_at.desc())
+    ).first()
 
 
 def _describe(session: Session, layer: Layer, dataset: Dataset) -> MapLayerOut | None:
@@ -169,7 +244,8 @@ def _describe(session: Session, layer: Layer, dataset: Dataset) -> MapLayerOut |
         .limit(1)
     ).first()
 
-    source, renderable, reason = _resolve_source(layer, tileset, synthetic)
+    has_staged = _staged_source(session, layer.asset_id) is not None
+    source, renderable, reason = _resolve_source(layer, tileset, synthetic, has_staged)
 
     if renderable and version.crs_srid not in RENDERABLE_SRIDS:
         renderable = False
@@ -191,6 +267,7 @@ def _describe(session: Session, layer: Layer, dataset: Dataset) -> MapLayerOut |
         if style is not None:
             legend = style.legend
 
+    facts = _asset_facts(session, layer)
     return MapLayerOut(
         slug=layer.slug,
         title=layer.title,
@@ -231,6 +308,7 @@ def _describe(session: Session, layer: Layer, dataset: Dataset) -> MapLayerOut |
         extent_source=extent_source,
         legend=legend,
         attribution=_attribution(session, dataset, licence),
+        **facts,
     )
 
 
@@ -293,6 +371,51 @@ def _synthetic_grid() -> dict:
     return {"type": "FeatureCollection", "features": features}
 
 
+def _postgis_features(
+    session: Session, source: VectorSource, *, limit: int
+) -> tuple[list[dict[str, Any]], bool]:
+    total = int(
+        session.scalar(
+            text("SELECT count(*) FROM vector_source_feature WHERE source_id = :id"),
+            {"id": str(source.id)},
+        )
+        or 0
+    )
+    rows = session.execute(
+        text(
+            "SELECT feature_ref, properties, ST_AsGeoJSON(geom, 7) "
+            "FROM vector_source_feature WHERE source_id = :id ORDER BY id LIMIT :limit"
+        ),
+        {"id": str(source.id), "limit": limit},
+    ).all()
+    features = [
+        {
+            "type": "Feature",
+            "id": row[0],
+            "geometry": json.loads(row[2]),
+            "properties": row[1],
+        }
+        for row in rows
+        if row[2] is not None
+    ]
+    return features, total > len(features)
+
+
+def _artifact_features(payload: bytes, *, limit: int) -> tuple[list[dict[str, Any]], bool, dict[str, Any]]:
+    document = json.loads(payload.decode("utf-8"))
+    if document.get("type") != "FeatureCollection":
+        raise AppError(
+            code=ErrorCode.LAYER_NOT_RENDERABLE,
+            message="the stored artifact is not a FeatureCollection",
+            status=409,
+        )
+    features = document.get("features") or []
+    return features[:limit], len(features) > limit, document
+
+
+DATA_LIMIT = 5000
+
+
 def get_layer_data(session: Session, slug: str, actor: Actor | None) -> LayerDataOut:
     layer = _single_layer(session, slug, actor)
     if not layer.renderable or layer.source.type != "geojson":
@@ -301,10 +424,394 @@ def get_layer_data(session: Session, slug: str, actor: Actor | None) -> LayerDat
             message="this layer has no data endpoint",
             status=409,
         )
+    if layer.asset_sha256 is None:
+        # The original in-API grid fixture: generated, labelled, not a dataset.
+        return LayerDataOut(
+            layer=layer.slug,
+            synthetic=layer.synthetic,
+            crs=REFERENCE_CRS,
+            note=SYNTHETIC_NOTE if layer.synthetic else "No note recorded.",
+            data=_synthetic_grid(),
+        )
+
+    row = session.scalars(select(Layer).where(Layer.slug == slug)).first()
+    if row is None:
+        raise NotFoundError("map layer not found")
+    facts = _asset_facts(session, row)
+    asset = session.get(Asset, row.asset_id) if row.asset_id else None
+    if asset is None:
+        raise NotFoundError("map layer asset not found")
+    if asset.crs_srid != 4326:
+        raise AppError(
+            code=ErrorCode.LAYER_NOT_RENDERABLE,
+            message=(
+                f"the layer asset is stored in EPSG:{asset.crs_srid}; the map draws "
+                "EPSG:4326 only and this route never reprojects"
+            ),
+            status=409,
+        )
+
+    source = session.scalars(
+        select(VectorSource).where(VectorSource.asset_id == asset.id).order_by(
+            VectorSource.created_at.desc()
+        )
+    ).first()
+    if source is not None:
+        features, truncated = _postgis_features(session, source, limit=DATA_LIMIT)
+        validation = source.validation or {}
+    else:
+        try:
+            payload = get_storage().read(asset.storage_key)
+        except Exception as error:  # noqa: BLE001 - a missing object is a verdict
+            raise AppError(
+                code=ErrorCode.STORAGE_ERROR,
+                message=f"the layer artifact could not be read: {type(error).__name__}",
+                status=502,
+            ) from error
+        features, truncated, document = _artifact_features(payload, limit=DATA_LIMIT)
+        validation = {"crs_member": (document.get("crs") or {}).get("properties", {}).get("name")}
+
     return LayerDataOut(
         layer=layer.slug,
         synthetic=layer.synthetic,
         crs=REFERENCE_CRS,
         note=SYNTHETIC_NOTE if layer.synthetic else "No note recorded.",
-        data=_synthetic_grid(),
+        data={"type": "FeatureCollection", "features": features},
+        feature_count=len(features),
+        truncated=truncated,
+        origin=facts["origin"],
+        operation=facts["operation"],
+        validation=validation or None,
     )
+
+
+# ---------------------------------------------------------------------------
+# Vector tile and feature delivery (Mission 016, D2 and F3)
+# ---------------------------------------------------------------------------
+
+
+@dataclass(slots=True)
+class TileResponse:
+    body: bytes
+    feature_count: int
+    truncated: bool
+    etag: str | None
+    cache_control: str
+    not_modified: bool
+    duration_ms: float
+    extent: int
+    buffer: int
+    min_zoom: int
+    max_zoom: int
+    layer_name: str
+
+
+FEATURE_LIST_LIMIT = 200
+ARTIFACT_SCAN_LIMIT = 5_000
+
+
+def _layer_row(session: Session, slug: str) -> Layer:
+    row = session.scalars(select(Layer).where(Layer.slug == slug)).first()
+    if row is None:
+        raise NotFoundError("map layer not found")
+    return row
+
+
+def _tile_cache_control(row: Layer, actor: Actor | None) -> str:
+    """A shared cache is used only for a public immutable layer.
+
+    An authenticated response is never marked public: a shared cache must not
+    serve one user's response to another user, and the permission check above
+    has already run.
+    """
+    settings = get_settings()
+    if actor is None and row.is_public and row.cache_policy == "public_immutable":
+        return f"public, max-age={settings.vector_tile_public_max_age_seconds}, immutable"
+    return "private, no-store"
+
+
+def get_layer_tile(
+    session: Session,
+    slug: str,
+    *,
+    z: int,
+    x: int,
+    y: int,
+    actor: Actor | None,
+    if_none_match: str | None = None,
+) -> TileResponse:
+    layer = _single_layer(session, slug, actor)
+    if not layer.renderable or layer.source.type != "mvt":
+        raise AppError(
+            code=ErrorCode.LAYER_NOT_RENDERABLE,
+            message="this layer is not served as vector tiles",
+            status=409,
+        )
+    row = _layer_row(session, slug)
+    version = latest_published_version(session, row.dataset_id)
+    if version is None:
+        raise NotFoundError("map layer not found")
+    source = _staged_source(session, row.asset_id)
+    if source is None:
+        raise AppError(
+            code=ErrorCode.LAYER_NOT_RENDERABLE,
+            message="the layer has no staged source to tile",
+            status=409,
+        )
+    result = render_tile(
+        session,
+        source=source,
+        layer_slug=row.slug,
+        version_label=version.version_label,
+        z=z,
+        x=x,
+        y=y,
+        min_zoom=row.min_zoom,
+        max_zoom=row.max_zoom,
+        settings=get_settings(),
+    )
+    cache_control = _tile_cache_control(row, actor)
+    etag = result.etag if cache_control.startswith("public") else None
+    not_modified = bool(etag and if_none_match and if_none_match.strip() == etag)
+    return TileResponse(
+        body=b"" if not_modified else result.body,
+        feature_count=result.feature_count,
+        truncated=result.truncated,
+        etag=etag,
+        cache_control=cache_control,
+        not_modified=not_modified,
+        duration_ms=result.duration_ms,
+        extent=result.extent,
+        buffer=result.buffer,
+        min_zoom=result.min_zoom,
+        max_zoom=result.max_zoom,
+        layer_name=mvt_layer_name(row.slug),
+    )
+
+
+def _feature_items_from_source(
+    session: Session,
+    source: VectorSource,
+    *,
+    bbox: list[float] | None,
+    limit: int,
+) -> list[dict[str, Any]]:
+    clauses = ["source_id = :source_id"]
+    params: dict[str, Any] = {"source_id": str(source.id), "limit": limit}
+    if bbox is not None:
+        clauses.append(
+            "geom && ST_MakeEnvelope(:minx, :miny, :maxx, :maxy, :srid)"
+        )
+        params.update(
+            {"minx": bbox[0], "miny": bbox[1], "maxx": bbox[2], "maxy": bbox[3],
+             "srid": source.crs_srid}
+        )
+    rows = session.execute(
+        text(
+            "SELECT feature_ref, properties FROM vector_source_feature "  # noqa: S608
+            f"WHERE {' AND '.join(clauses)} ORDER BY id LIMIT :limit"
+        ),
+        params,
+    ).all()
+    return [
+        {"feature_ref": row[0], "properties": row[1], "authoritative": True}
+        for row in rows
+    ]
+
+
+def _artifact_document(session: Session, layer: Layer) -> tuple[list[dict], str]:
+    if layer.asset_id is None:
+        return [], REFERENCE_CRS
+    asset = session.get(Asset, layer.asset_id)
+    if asset is None:
+        raise NotFoundError("map layer asset not found")
+    if asset.crs_srid != 4326:
+        raise AppError(
+            code=ErrorCode.LAYER_NOT_RENDERABLE,
+            message=(
+                f"the layer asset is stored in EPSG:{asset.crs_srid}; this route reads "
+                "EPSG:4326 only and never reprojects"
+            ),
+            status=409,
+        )
+    try:
+        payload = get_storage().read(asset.storage_key)
+    except Exception as error:  # noqa: BLE001 - a missing object is a verdict
+        raise AppError(
+            code=ErrorCode.STORAGE_ERROR,
+            message=f"the layer artifact could not be read: {type(error).__name__}",
+            status=502,
+        ) from error
+    document = json.loads(payload.decode("utf-8"))
+    return list(document.get("features") or [])[:ARTIFACT_SCAN_LIMIT], REFERENCE_CRS
+
+
+def _in_bbox(feature: dict[str, Any], bbox: list[float] | None) -> bool:
+    """A plain envelope test for a stored artifact, not a geometry predicate."""
+    if bbox is None:
+        return True
+    geometry = feature.get("geometry") or {}
+    coordinates = geometry.get("coordinates")
+    if not coordinates:
+        return False
+    xs: list[float] = []
+    ys: list[float] = []
+
+    def walk(value: Any) -> None:
+        if isinstance(value, (list, tuple)) and len(value) >= 2 and all(
+            isinstance(item, (int, float)) for item in value[:2]
+        ):
+            xs.append(float(value[0]))
+            ys.append(float(value[1]))
+            return
+        if isinstance(value, (list, tuple)):
+            for item in value:
+                walk(item)
+
+    walk(coordinates)
+    if not xs or not ys:
+        return False
+    return not (max(xs) < bbox[0] or min(xs) > bbox[2] or max(ys) < bbox[1] or min(ys) > bbox[3])
+
+
+def _validated_bbox(raw: list[float] | None) -> list[float] | None:
+    if raw is None:
+        return None
+    if len(raw) != 4:
+        raise AppError(
+            code=ErrorCode.VECTOR_QUERY_INVALID,
+            message="bbox must be [minx, miny, maxx, maxy]",
+            status=422,
+        )
+    minx, miny, maxx, maxy = (float(value) for value in raw)
+    if not (minx < maxx and miny < maxy):
+        raise AppError(
+            code=ErrorCode.VECTOR_QUERY_INVALID,
+            message="bbox must have minx < maxx and miny < maxy",
+            status=422,
+        )
+    return [minx, miny, maxx, maxy]
+
+
+def list_layer_features(
+    session: Session,
+    slug: str,
+    *,
+    actor: Actor | None,
+    bbox: list[float] | None = None,
+    limit: int = 50,
+) -> dict[str, Any]:
+    """A bounded, permission-checked feature list for the map's text alternative."""
+    layer = _single_layer(session, slug, actor)
+    if layer.kind != "vector":
+        raise AppError(
+            code=ErrorCode.LAYER_NOT_RENDERABLE,
+            message="this layer is not a vector layer",
+            status=409,
+        )
+    if limit < 1 or limit > FEATURE_LIST_LIMIT:
+        raise AppError(
+            code=ErrorCode.VECTOR_QUERY_INVALID,
+            message=f"limit must be 1..{FEATURE_LIST_LIMIT}",
+            status=422,
+        )
+    box = _validated_bbox(bbox)
+    row = _layer_row(session, slug)
+    source = _staged_source(session, row.asset_id)
+    items: list[dict[str, Any]]
+    truncated = False
+    if source is not None:
+        items = _feature_items_from_source(session, source, bbox=box, limit=limit)
+        total = int(
+            session.scalar(
+                text("SELECT count(*) FROM vector_source_feature WHERE source_id = :id"),
+                {"id": str(source.id)},
+            )
+            or 0
+        )
+        truncated = total > len(items)
+    else:
+        features, _crs = _artifact_document(session, row)
+        matching = [feature for feature in features if _in_bbox(feature, box)]
+        items = [
+            {
+                "feature_ref": str(feature.get("id")),
+                "properties": feature.get("properties") or {},
+                "authoritative": True,
+            }
+            for feature in matching[:limit]
+        ]
+        truncated = len(matching) > len(items)
+    return {
+        "layer": layer.slug,
+        "title": layer.title,
+        "crs": REFERENCE_CRS,
+        "delivery": layer.source.type,
+        "feature_count": layer.feature_count,
+        "count": len(items),
+        "truncated": truncated,
+        "items": items,
+    }
+
+
+def get_layer_feature(
+    session: Session,
+    slug: str,
+    feature_ref: str,
+    *,
+    actor: Actor | None,
+) -> dict[str, Any]:
+    """The authoritative record behind one feature.
+
+    A vector tile carries clipped, quantised geometry and a subset of attributes.
+    This route returns the staged (or adopted artifact) record instead, so a
+    reader can tell the two apart.
+    """
+    layer = _single_layer(session, slug, actor)
+    row = _layer_row(session, slug)
+    source = _staged_source(session, row.asset_id)
+    if source is not None:
+        record = session.execute(
+            text(
+                "SELECT feature_ref, properties, ST_AsGeoJSON(geom, 9),"
+                " GeometryType(geom), ST_SRID(geom)"
+                " FROM vector_source_feature"
+                " WHERE source_id = :source_id AND feature_ref = :ref LIMIT 1"
+            ),
+            {"source_id": str(source.id), "ref": feature_ref},
+        ).one_or_none()
+        if record is None:
+            raise NotFoundError("feature not found in this layer")
+        return {
+            "layer": layer.slug,
+            "feature_ref": record[0],
+            "properties": record[1],
+            "geometry": json.loads(record[2]),
+            "geometry_type": record[3],
+            "crs": f"EPSG:{record[4]}",
+            "authoritative": True,
+            "origin": "staged",
+            "note": (
+                "This is the staged geometry in its source CRS. A vector tile shows a "
+                "clipped and quantised copy in Web Mercator and must not be used as "
+                "analytical geometry."
+            ),
+        }
+    features, crs = _artifact_document(session, row)
+    for feature in features:
+        if str(feature.get("id")) == feature_ref:
+            return {
+                "layer": layer.slug,
+                "feature_ref": feature_ref,
+                "properties": feature.get("properties") or {},
+                "geometry": feature.get("geometry"),
+                "geometry_type": (feature.get("geometry") or {}).get("type"),
+                "crs": crs,
+                "authoritative": True,
+                "origin": "derived_artifact",
+                "note": (
+                    "This is the adopted derived artifact. Its provenance is recorded on "
+                    "the version, not on the map layer."
+                ),
+            }
+    raise NotFoundError("feature not found in this layer")
