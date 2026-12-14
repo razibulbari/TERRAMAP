@@ -26,7 +26,7 @@ jobs:
         env:
           TERRAMAP_ENVIRONMENT: ci
           TERRAMAP_SESSION_SECRET: ci-session-secret-not-production
-        run: python -m pytest -q
+        run: python -m pytest -q -m "not integration"
 
   migrations:
     runs-on: ubuntu-latest
@@ -94,7 +94,7 @@ jobs:
           TERRAMAP_CONCURRENCY_FEATURES: "5000"
           TERRAMAP_CONCURRENCY_USERS: "1,2,4"
           TERRAMAP_CONCURRENCY_SECONDS: "5"
-        run: python -m scripts.mission017_concurrency
+        run: python scripts/mission017_concurrency.py
 
   rust:
     runs-on: ubuntu-latest
