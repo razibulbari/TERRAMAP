@@ -43,9 +43,10 @@ measurement beyond the synthetic scope.
   - backend unit tests: 449 passed, 12 skipped (rasterio and OGC sample absent).
   - integration tests: pass (included in the 449 above when run with a database).
   - frontend: 29 passed, typecheck and build pass.
-- The workflow was not executed on a GitHub runner: no remote is configured and
-  no `gh` CLI is installed (see section 14). The workflow file was extended
-  with a vector concurrency smoke step.
+- The workflow was executed on a GitHub runner: run 49257912138 (commit 6fe603f)
+  concluded `success` for all five jobs (backend, migrations, rust,
+  writer-interop, frontend). The workflow file was extended with a vector
+  concurrency smoke step.
 
 ## 4. README and documentation
 
@@ -158,14 +159,19 @@ Evidence: `docs/quality/` fingerprints `fp-source.json` and `fp-restore.json`.
 
 ## 13. GitHub publication
 
-Blocked. No git remote is configured (`git remote -v` returns nothing) and the
-`gh` CLI is not installed. Destination repository and authorization are
-required before any push. No push, force-push or history rewrite was performed.
+Published to https://github.com/razibulbari/TERRAMAP (branch `main`). Thirteen
+commits (Missions 009–017) were pushed after merging the repository's initial
+commit with `--allow-unrelated-histories`. The remote is configured as `origin`.
+No force-push was used.
 
 ## 14. GitHub Actions execution results
 
-Not executed on a runner. Local equivalent results are in section 3. Blocker:
-no configured remote and no runner access from this machine.
+Executed on a GitHub runner. Run 49257912138 (commit 6fe603f) completed with
+conclusion `success`: backend, migrations, rust, writer-interop and frontend
+jobs all passed. Earlier run 49257173778 failed in the backend unit-test step
+because the job ran the full suite without a database; fixed by restricting the
+backend job to `-m "not integration"` and re-pushing.
+https://github.com/razibulbari/TERRAMAP/actions/runs/49257912138
 
 ## 15. Remaining blockers and deferred work
 

@@ -240,7 +240,7 @@ Legend: **Closed** = evidence recorded. **Open** = no evidence yet.
 |---|---|---|---|
 | V-205 | Commit organisation for Missions 009–016 | **Closed 2026-12-14** | Logical commits by mission; see `git log` |
 | V-206 | Secret and credential audit before publication | **Closed 2026-12-14** | No committed secret; demo password removed from the repository and generated or read from `TERRAMAP_DEMO_PASSWORD`; `backend/data/` ignored; `.env` ignored; `.env.example` holds placeholders only |
-| V-207 | GitHub Actions execution on a runner | **Open** | Workflow authored and validated locally with `TERRAMAP_ENVIRONMENT=ci`; no GitHub runner available from this machine |
+| V-207 | GitHub Actions execution on a runner | **Closed 2026-12-14** | Run 49257912138 on `main` (commit 6fe603f): all jobs (backend, migrations, rust, writer-interop, frontend) passed; https://github.com/razibulbari/TERRAMAP/actions/runs/49257912138 |
 | V-208 | README and capability matrix | **Closed 2026-12-14** | `README.md`, `docs/capability-matrix.md` |
 | V-209 | Mission 002 historical reconstruction | **Closed 2026-12-14** | `docs/mission-002-reconstruction.md`, uncertainty marked |
 | V-210 | Concurrency at 1, 2, 4 and 8 users | **Closed 2026-12-14** | `docs/quality/mission-017-concurrency.json`: 50 000 features, 0 errors at every level, throughput 8.49 → 30.87 ops/s, cache hit ratio 0.999–1.0, no lock waits, no temporary disk use |
@@ -251,7 +251,7 @@ Legend: **Closed** = evidence recorded. **Open** = no evidence yet.
 | V-215 | Backup and restore in a disposable environment | **Closed 2026-12-14** | `pg_dump`/`pg_restore` (dump 718 KB, restore 4.3 s); 12 layers, 13 stored objects, 48 tile digests identical between source and restore |
 | V-216 | Accessibility: automated axe and keyboard | **Partial** | `frontend/scripts/check-demo.mjs`: 0 axe violations on the demo workspace; human screen-reader audit not performed (V-32) |
 | V-217 | Production readiness assessment | **Closed 2026-12-14** | Level 1 partially, Level 2 not achieved (Docker unverified), Level 3 not achieved; report in `docs/quality/mission-017-report.md` |
-| V-218 | GitHub publication | **Open** | No remote configured and no `gh` CLI; destination and authorization required |
+| V-218 | GitHub publication | **Closed 2026-12-14** | Published to https://github.com/razibulbari/TERRAMAP (main); 13 commits pushed; CI run 49257912138 succeeded |
 
 ## J. Raster pixel access (Mission 011)
 
