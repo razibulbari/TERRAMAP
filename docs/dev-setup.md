@@ -184,3 +184,10 @@ images were not built or run; see `docs/quality/mission-017-report.md`.
 - Use Git Bash. Paths use forward slashes.
 - The virtual environment interpreter is `.venv/Scripts/python.exe`.
 - `docker compose` needs Docker Desktop running.
+- Development environment locations (D: is the primary drive): repository
+  `D:\Development\TERRAMAP`; venv in the repository; npm cache
+  `D:\Development\Caches\npm-cache`; pip cache `D:\Development\Caches\pip`;
+  Cargo/Rustup `D:\Development\Environments\cargo` and `rustup`; npm global
+  packages `D:\Development\Environments\npm-global`; portable PostgreSQL
+  `D:\Development\Tools\postgresql-portable`. See
+  `docs/quality/development-environment-migration.md`.

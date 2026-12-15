@@ -127,10 +127,13 @@ Files added: `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf`,
 In progress. The Windows features `Microsoft-Windows-Subsystem-Linux` and
 `VirtualMachinePlatform` were enabled successfully; a reboot is required before
 WSL2 and Docker Desktop can start. The Docker Desktop installer (577 MB) is
-downloaded at `C:/tmp/docker-install/DockerDesktopInstaller.exe`. After the
-reboot, install it, start Docker Desktop, then run `docker compose up --build`
-and walk the 17 steps in the mission. The images and Compose lifecycle have not
-yet been executed.
+downloaded. On 2026-12-15 the installer was moved to
+`D:/Development/Installers/DockerDesktopInstaller.exe` and the development
+environment was relocated to D: (see
+`docs/quality/development-environment-migration.md`). After the reboot,
+install Docker Desktop with its installation and WSL data paths on D:, start
+Docker Desktop, then run `docker compose up --build` and walk the 17 steps in
+the mission. The images and Compose lifecycle have not yet been executed.
 
 ## 11. Backup and restore
 
