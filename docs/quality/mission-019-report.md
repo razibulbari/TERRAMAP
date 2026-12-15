@@ -254,7 +254,10 @@ Local results observed on 2026-12-15:
   invalid-subtract warning in `test_rust_engine::test_nan_and_infinity`; not
   failures and not introduced by Mission 019.
 
-CI: pending push; recorded in §15 after observation.
+CI: GitHub Actions run **49617038715** on commit `e2fab05`
+(`https://github.com/razibulbari/TERRAMAP/actions/runs/49617038715`) completed
+with conclusion **success**. All five jobs passed: `rust`, `backend`,
+`writer-interop`, `frontend`, `migrations`. See §15.
 
 ## 11. Docker and backup/restore results
 
@@ -350,8 +353,9 @@ permissions, storage, migrations or frontend code. No existing test was weakened
 ## 15. Git commits and remote push confirmation
 
 - **Implementation commit:** `6799bd6` — `feat(qualification): add source qualification gates and evidence manifest` (qualification module, 22 unit tests, scripts, source/qualification manifests and 500 000-feature benchmark evidence).
-- **Documentation/evidence commit:** the commit that adds this report and the Mission 019 documentation set. Its hash is recorded in the follow-up docs-only commit after the push, together with the observed CI result and remote hash.
-- **CI:** pending first push; recorded in the follow-up docs-only commit after observation.
+- **Documentation/evidence commit:** `e2fab05f6afed0e365535ccbb6b5552e2dc518f8` — `docs(mission-019): record source inventory, boundary, CRS and readiness evidence` (this report, six evidence documents, ADR-019, updated README/capability/register).
+- **CI:** GitHub Actions run **49617038715** on `e2fab05` completed `success`: `rust`, `backend`, `writer-interop`, `frontend` and `migrations` all passed. https://github.com/razibulbari/TERRAMAP/actions/runs/49617038715
+- **Remote hash verification:** after `git push origin main`, `git ls-remote origin refs/heads/main` returned `e2fab05f6afed0e365535ccbb6b5552e2dc518f8`, equal to local HEAD. This follow-up docs-only commit records the CI result and triggers its own CI run; no implementation code changed after `6799bd6`.
 
 ## 16. Open blockers and risks
 
