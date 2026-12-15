@@ -11,10 +11,11 @@ Statuses reflect recorded evidence, not implementation intent. See
 | Catalogue and region browsing with licence gate | Mission 005/006; `test_api_catalog` |
 | Raster processing pipeline, derived products and adoption | Mission 013/014; `test_processing_pipeline`, `test_version_adoption` |
 | Vector processing on PostGIS (staging, validation, repair, queries, joins, jobs, provenance) | Mission 015/016; `test_vector_processing`, `test_vector_tiles` |
-| On-demand MVT vector tiles with authorization and cache policy | Mission 016; `test_vector_tiles` (17 tests) |
+| On-demand MVT vector tiles with authorization, buffer clipping and cache policy | Mission 016/018; `test_vector_tiles` (17 tests), `test_geospatial_correctness_postgis` |
 | Synthetic Aster Vale demonstration map (12 layers, 5 jobs) | Mission 015/016; `frontend/scripts/check-demo.mjs` (0 axe violations) |
 | Concurrency 1/2/4/8 users with zero errors | Mission 017; `docs/quality/mission-017-concurrency.json` |
-| Backup and restore in a disposable environment | Mission 017; `docs/quality/` fingerprints (12 layers, 13 objects, 48 tiles identical) |
+| Backup and restore in a disposable environment | Mission 017; `docs/quality/` fingerprints (12 layers, 13 objects, 48 tiles identical). Mission 018 Docker run: 737 389-byte dump, equal fingerprints, 13 storage objects |
+| Geospatial correctness baseline (analytic vector algebra, CRS/units, raster pixel and NoData/NaN parity, tolerances) | Mission 018; 16 unit + 22 integration tests, `docs/quality/mission-018-report.md`, `mission-018-bench.json` / `.md`, `mission-018-fixtures.json`, `mission-018-demo.json` |
 
 ## Implemented but partially verified
 
@@ -22,9 +23,12 @@ Statuses reflect recorded evidence, not implementation intent. See
 |---|---|
 | Attribute filters at 500 000 features | 733 ms p95, scan over JSONB (V-203) |
 | Staging memory and time at 500 000 features | 753 MB peak, 280.7 s (V-203) |
-| Rust accelerator | Optional, off by default; not exercised in CI |
+| Rust accelerator | Optional, off by default; not installed in the runtime Docker image; local `cargo` absent in Mission 018 (V-234) |
 | Accessibility (automated) | axe 0 violations on the demo workspace; no human screen-reader audit (V-32) |
-| CI execution | Workflow authored and run locally with `TERRAMAP_ENVIRONMENT=ci`; not run on a GitHub runner |
+| CI execution | Workflow runs on GitHub Actions (Mission 017 run 49257912138 passed); Mission 018 run recorded in `docs/quality/mission-018-report.md` V-235 |
+| Geodesic buffer accuracy | Polygonal approximation with configured segment count; vertex error 0.098 % at 100 m with 64 segments; demo uses 16 segments |
+| Raster georeferencing | Affine GeoTIFF tags only; ModelTransformation unsupported; four raster operations (`summary_statistics`, `masked_statistics`, `range_mask`, `window_extract`) |
+| 500 000-feature profile | Mission 016 reference only; not re-run in the Mission 018 baseline (V-203/V-234) |
 
 ## Experimental
 

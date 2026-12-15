@@ -1,6 +1,6 @@
 # TERRAMAP — Verification task register
 
-Updated after Mission 017 (2026-12-14). Statuses reflect evidence, not
+Updated after Mission 018 (2026-12-15). Statuses reflect evidence, not
 implementation intent.
 
 Legend: **Closed** = evidence recorded. **Open** = no evidence yet.
@@ -252,6 +252,28 @@ Legend: **Closed** = evidence recorded. **Open** = no evidence yet.
 | V-216 | Accessibility: automated axe and keyboard | **Partial** | `frontend/scripts/check-demo.mjs`: 0 axe violations on the demo workspace; human screen-reader audit not performed (V-32) |
 | V-217 | Production readiness assessment | **Closed 2026-12-15** | Level 1 achieved; Level 2 achieved for single-host Docker Compose on synthetic data (lifecycle verified 2026-12-15); Level 3 not achieved; report in `docs/quality/mission-017-report.md` |
 | V-218 | GitHub publication | **Closed 2026-12-14** | Published to https://github.com/razibulbari/TERRAMAP (main); 13 commits pushed; CI run 49257912138 succeeded |
+
+## P. Geospatial correctness and scientific reliability baseline (Mission 018)
+
+| ID | Task | Status | Evidence |
+|---|---|---|---|
+| V-219 | Demo adoption conflict root cause and fix | **Closed 2026-12-15** | The Mission 017 conflict came from complementary overlays that partitioned the parcel extent, not from the adoption layer. Overlays made distinct; demo now yields buffer 13, intersection 6 (0.00016268 deg², sha `8d3a78b11587…`), difference 20 (0.0007072 deg², sha `4d60046f36aa…`), repair 2, union 1; 12 layers. `docs/quality/mission-018-demo.json`; unit tests in `test_geospatial_correctness` |
+| V-220 | Analytic vector operation correctness | **Closed 2026-12-15** | `test_geospatial_correctness_postgis.py`: rectangle algebra for `intersection`, `difference`, `symmetric_difference`, `union`, `clip`, `count_within`; planar area/length/distance, projected buffer ring, simplify, empty results, attribute/bbox queries and joins |
+| V-221 | Invalid-input refusal enforced for measurements and simplify | **Closed 2026-12-15** | `runner._refuse_invalid_geometries` raises `VECTOR_GEOMETRY_INVALID` with `invalid_count` and writes no product for `area`, `length`, `distance`, `simplify`; `test_declared_invalid_input_refusal_is_enforced` |
+| V-222 | Polygon length returns perimeter | **Closed 2026-12-15** | `measurement.py` uses `ST_Perimeter` for polygons/multipolygons; analytic length test expects total 66 including polygon perimeters; old zero result fixed |
+| V-223 | CRS, axis, unit and transform fail-safe behaviour | **Closed 2026-12-15** | UTM 31N central meridian `(500000, 0)` within 1e-5 m; WGS 84 round trip within 1e-9° including Bangladesh zones; missing/unknown CRS refused (`CRS_UNKNOWN`); non-4326 geographic and projected-only refusals; `test_utm_control_point_on_the_central_meridian`, `test_transform_round_trip_within_tolerance_and_bangladesh_zones`, `test_crs_kinds_and_units_are_not_silently_assumed`, `test_missing_crs_and_unusable_measurement_modes_fail_safely` |
+| V-224 | Datum declaration and transformation, missing grid refusal | **Closed 2026-12-15** | EPSG:27700 is refused with `CRS_GRID_UNAVAILABLE` naming the grid; declaration and transformation are distinct; `test_missing_transformation_grid_is_refused_not_ballparked`, `test_datum_declaration_and_transformation_remain_distinct` |
+| V-225 | Raster metadata, pixels, windows and NoData/NaN parity | **Closed 2026-12-15** | Synthetic GeoTIFF metadata and windows exact; stats match independent NumPy; NaN excluded with or without declared NoData and either `ignore_nodata`; NumPy/Rust parity within 1e-12; `test_synthetic_geotiff_metadata_is_exact`, `test_synthetic_pixels_and_windows_are_exact`, `test_nodata_and_nan_are_never_measurements` |
+| V-226 | Integrity, provenance, immutability and failed-job no-product | **Closed 2026-12-15** | Staging preserves coordinates and refuses missing CRS; invalid jobs write no product; source checksums unchanged; adoption suite (70 tests) and full integration suite pass; no schema change (head 0018) |
+| V-227 | MVT clipping, buffer coverage, count and attributes | **Closed 2026-12-15** | `tiles.py` expands source envelope by tile buffer, filters `ST_AsMVTGeom(...) IS NOT NULL` before order/limit, counts kept rows only; decoded tile matches independent Web Mercator pixel calculation; `test_mvt_tile_counts_only_clipped_features_and_keeps_attributes` |
+| V-228 | Tolerance policy and equivalence categories | **Closed 2026-12-15** | Byte/structural/coordinate/topological/measurement categories distinct (`test_equivalence_categories_are_distinct`); explicit tolerances recorded in `docs/quality/mission-018-report.md` §4; equatorial geodesic control value checked |
+| V-229 | Authorization and security boundaries on analytical routes | **Closed 2026-12-15** | `test_authorization_on_analytical_routes_is_enforced`; anonymous/viewer refusals and internal-only 404s on vector routes and tiles; no storage key or path leakage; licence/publication gates unchanged |
+| V-230 | Performance baseline and regression thresholds | **Closed 2026-12-15** | `docs/quality/mission-018-bench.json` / `.md`: 1k/10k/100k/200k synthetic features, 0 ceiling failures; raster 512² windows; Mission 016 reference included; geodesic buffer skipped above 10k; 500 000 not re-run (V-234) |
+| V-231 | Docker clean build, fresh database, demo and backup regression | **Closed 2026-12-15** | `docker compose build --no-cache backend worker` exit 0; backend/worker healthy; health and ready true; fresh DB migrations 0001–0018 and seed pass; backup/restore equal (737 389-byte dump, 13 objects, 12 layers, 13 assets, 20 211 features; manifest sha `e192c441…`); disposable DBs dropped |
+| V-232 | Full regression after Mission 018 | **Closed 2026-12-15** | Backend unit 278 passed, 12 skipped, 211 deselected; integration 211 passed (46 s); frontend 29 passed, typecheck and build pass; new tests: 16 unit + 22 integration; no existing test weakened |
+| V-233 | Documentation and fixture manifest | **Closed 2026-12-15** | `docs/quality/mission-018-report.md`, `mission-018-fixtures.json` (8 fixtures, tracked files unchanged), bench evidence; `docs/vector-processing.md`, `README.md`, `docs/capability-matrix.md`, this register. No new ADR needed |
+| V-234 | Remaining correctness and environment limitations | **Open** | Local `cargo` absent (Rust tests/clippy not run locally); `terramap_spatial` not installed in the runtime Docker image (NumPy default); 500 000-feature profile not re-run; geodesic buffer polygonal; ModelTransformation unsupported; four raster operations only |
+| V-235 | GitHub Actions and publication after Mission 018 | **Pending** | Push to `main` and CI verification in progress; result and run ID to be recorded here and in `docs/quality/mission-018-report.md` §9 |
 
 ## J. Raster pixel access (Mission 011)
 

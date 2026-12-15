@@ -1,4 +1,4 @@
-# Vector processing (Missions 015 and 016)
+# Vector processing (Missions 015, 016 and 018)
 
 This document describes the vector subsystem: how a raw vector asset becomes a
 staged PostGIS source, how it is validated, queried, joined and processed, and
@@ -47,7 +47,7 @@ Checks before a row is written:
 
 - the asset is a registered raw asset and its bytes hash to the asset SHA-256;
 - the CRS is declared in the file header, a `crs` member, or the asset row with a
-  recognised declaration; otherwise staging is refused with `VECTOR_CRS_UNKNOWN`.
+  recognised declaration; otherwise staging is refused with `CRS_UNKNOWN`.
   EPSG:4326 is never assumed;
 - feature IDs are strings, at most 120 characters; attributes are capped at 200
   columns;
@@ -122,7 +122,7 @@ behaviour and empty-result behaviour. Summary:
 | `difference` | features | source CRS, overlay in the same CRS |
 | `distance` | result | projected unit or metres (geodesic) |
 | `intersection` | features | source CRS, overlay in the same CRS |
-| `length` | result | projected unit or metres (geodesic) |
+| `length` | result | projected unit or metres (geodesic); polygons use perimeter |
 | `repair_geometry` | features | source CRS; `ST_MakeValid` |
 | `simplify` | features | projected only, tolerance in CRS linear unit |
 | `symmetric_difference` | features | source CRS |
@@ -133,6 +133,13 @@ row with the source and output SHA-256, operation/version, parameters, backend
 (`postgis`), software versions, CRS, feature counts, geometry types, dropped
 empty geometries and validation. `intersection` and `clip` filter features that
 do not meet the overlay; `difference` keeps non-overlapping features unchanged.
+
+Mission 018 enforcement: `area`, `length`, `distance` and `simplify` refuse any
+source containing invalid geometry with `VECTOR_GEOMETRY_INVALID` and write no
+product; run `repair_geometry` first. `length` measures polygons with
+`ST_Perimeter` (perimeter) and lines with `ST_Length`; the old zero result for
+polygons is fixed. Analytic tests and tolerances are in
+`docs/quality/mission-018-report.md`.
 
 ## 6. CRS and measurement rules
 
@@ -239,12 +246,19 @@ code widens a permission.
 
 `python -m scripts.mission015_demo` (local environment only) rebuilds the Aster
 Vale dataset at 20° E 60° N: 4 zones, 2 waterways, 13 observation sites,
-30 parcels and an invalid-geometry fixture, all generated deterministically.
-It stages and validates five sources, runs five jobs (`union`, `intersection`,
-`difference`, `buffer_geodesic` at 300 m, `repair_geometry`), adopts the five
-products into one draft version, validates and publishes it, and creates nine
-non-public layers. The licence `SYNTH-ASTER-VALE-1.0` allows internal view and
-analysis only. The frontend page is labelled
+30 parcels and an invalid-geometry fixture, all generated deterministically;
+Mission 016 adds 20 000 points, 120 complex polygons and 40 long lines, for eight
+staged sources. It stages and validates all eight sources, runs five jobs
+(`union`, `intersection`, `difference`, `buffer_geodesic` at 300 m,
+`repair_geometry`), adopts the five products into one draft version, validates
+and publishes it, and creates 12 non-public layers (the three large sources use
+on-demand MVT). The Mission 018 overlays are distinct: intersection clips parcels
+to `(20.028, 60.012)–(20.040, 60.030)` and difference removes
+`(20.001, 60.001)–(20.016, 60.039)`; the earlier complementary overlays produced
+two mathematically identical outputs. `docs/quality/mission-018-fixtures.json`
+records the SHA-256, size, count and geometry types of the eight deterministic
+fixtures. The licence `SYNTH-ASTER-VALE-1.0` allows internal view and analysis
+only. The frontend page is labelled
 **TERRAMAP — Synthetic GIS Demonstration** and shows the persistent warning
 about synthetic data.
 
@@ -255,22 +269,27 @@ about synthetic data.
 - No reprojection. Geographic sources other than EPSG:4326 cannot be measured
   geodesically, joined with another CRS or rendered.
 - Z and M geometry is refused, not converted.
-- Map layer data is a GeoJSON development path capped at 5 000 features; vector
-  tiles (PMTiles/on-demand) are not implemented for these layers.
+- Small layers use the GeoJSON development path capped at 5 000 features; large
+  staged sources use on-demand MVT tiles. PMTiles archive delivery is deferred
+  (ADR-018).
 - `nearest` joins evaluate a distance search per source feature; at 100 000
   features the measurement is bounded by the pair limit and the statement
   timeout, not by a precomputed index structure.
 - Repair uses `ST_MakeValid` only. It is auditable but not a scientific
   endorsement of the repaired shape.
-- The 200 000-feature threshold (V-10) remains provisional;
-  `docs/quality/mission-015-bench.json` measures up to 100 000 synthetic
-  features on one machine.
+- The 200 000-feature threshold (V-10) remains provisional and per operation;
+  Mission 016 measures up to 500 000 synthetic features and Mission 018
+  re-baselines 1 000 to 200 000 (`docs/quality/mission-018-bench.json`).
 - Vector job throughput and memory are measured for one worker; concurrency
   limits are those of the Mission 013 worker.
 
 ---
 
 # Part II — Mission 016: performance and scalable delivery
+
+Mission 018 correctness fixes to this subsystem (invalid-input refusal, polygon
+perimeter length, tile buffer/null filtering) are recorded in
+`docs/quality/mission-018-report.md` and `docs/verification-tasks.md` (V-219 …).
 
 Mission 016 keeps every Mission 015 guarantee and adds measured performance
 work, a reproducible benchmark, server-rendered vector tiles, feature
@@ -374,9 +393,12 @@ GET /api/v1/layers/{slug}/tiles/{z}/{x}/{y}.mvt
 `app/modules/vector/tiles.py` builds one SQL statement:
 
 - `ST_TileEnvelope(z, x, y)` gives the Web Mercator tile;
-- `geom && ST_Transform(envelope, 4326)` is the index filter;
+- the tile envelope is expanded by the configured buffer, transformed to the
+  source SRID, and used in the index filter `geom && source_envelope` so
+  features that only touch the tile buffer are not dropped;
 - `ST_AsMVTGeom(ST_Transform(geom, 3857), envelope, extent, buffer, TRUE)` clips
-  and quantises;
+  and quantises; rows where the result is `NULL` are removed before the stable
+  `ORDER BY` and `LIMIT`, and only kept rows are counted;
 - `ST_AsMVT(row, layer_name, extent, 'geom')` encodes the tile.
 
 Configuration: `TERRAMAP_VECTOR_TILE_EXTENT` (4 096),

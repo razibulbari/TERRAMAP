@@ -30,8 +30,10 @@ See `docs/capability-matrix.md` for the full matrix. In short:
 - Implemented and verified: authentication, catalogue and region browsing,
   licence-gated layer discovery, raster processing pipeline with derived
   products and adoption, vector processing on PostGIS (staging, validation,
-  repair, queries, joins, jobs, provenance), on-demand MVT vector tiles, and
-  the synthetic Aster Vale demonstration map.
+  repair, queries, joins, jobs, provenance), on-demand MVT vector tiles, the
+  synthetic Aster Vale demonstration map, and a geospatial correctness
+  baseline (analytic vector/raster tests, explicit tolerances; see
+  `docs/quality/mission-018-report.md`).
 - Deferred: PMTiles archive delivery (ADR-018), S3/MinIO storage adapters,
   STAC generation, rasterio/GDAL adoption.
 - Blocked: real datasets and licence approval (V-01 to V-08).
@@ -124,9 +126,9 @@ npm run build
 
 The CI workflow (`.github/workflows/ci.yml`) runs backend unit tests, the
 migration chain and integration tests against a PostGIS service, the Rust
-extension, a writer interoperability check and the frontend checks. The
-workflow passed on GitHub Actions (run 49257912138); see
-`docs/quality/mission-017-report.md`.
+extension, a writer interoperability check and the frontend checks. The workflow passed on GitHub Actions (run 49257912138 for Mission 017); the
+Mission 018 run is recorded in `docs/quality/mission-018-report.md` and
+`docs/verification-tasks.md` V-235.
 
 ## Current limitations
 
@@ -138,7 +140,12 @@ workflow passed on GitHub Actions (run 49257912138); see
 - S3 and MinIO storage adapters are not implemented.
 - STAC generation is not implemented.
 - The 200 000-feature threshold is provisional and varies by operation
-  (see `docs/vector-processing.md`).
+  (see `docs/vector-processing.md`). The Mission 018 baseline covers up to
+  200 000 features; 500 000 was not re-run.
+- Raster georeferencing supports affine GeoTIFF tags only; ModelTransformation
+  is unsupported. Geodesic buffers use a polygonal approximation.
+- The Rust accelerator is not installed in the runtime Docker image; NumPy is
+  the default backend there.
 - A human screen-reader audit has not been performed.
 
 ## Licensing and publication safeguards
