@@ -273,7 +273,7 @@ Legend: **Closed** = evidence recorded. **Open** = no evidence yet.
 | V-232 | Full regression after Mission 018 | **Closed 2026-12-15** | Backend unit 278 passed, 12 skipped, 211 deselected; integration 211 passed (46 s); frontend 29 passed, typecheck and build pass; new tests: 16 unit + 22 integration; no existing test weakened |
 | V-233 | Documentation and fixture manifest | **Closed 2026-12-15** | `docs/quality/mission-018-report.md`, `mission-018-fixtures.json` (8 fixtures, tracked files unchanged), bench evidence; `docs/vector-processing.md`, `README.md`, `docs/capability-matrix.md`, this register. No new ADR needed |
 | V-234 | Remaining correctness and environment limitations | **Open** | Local `cargo` absent (Rust tests/clippy not run locally); `terramap_spatial` not installed in the runtime Docker image (NumPy default); 500 000-feature profile not re-run; geodesic buffer polygonal; ModelTransformation unsupported; four raster operations only |
-| V-235 | GitHub Actions and publication after Mission 018 | **Pending** | Push to `main` and CI verification in progress; result and run ID to be recorded here and in `docs/quality/mission-018-report.md` §9 |
+| V-235 | GitHub Actions and publication after Mission 018 | **Closed 2026-12-15** | Three logical commits pushed to `main` (implementation `b36e887`). CI run 49531107882 on `b36e887` concluded `success`: migrations, backend, frontend, rust, writer-interop all passed; https://github.com/razibulbari/TERRAMAP/actions/runs/49531107882. Remote hash verified against local. `docs/quality/mission-018-report.md` §9 |
 
 ## J. Raster pixel access (Mission 011)
 

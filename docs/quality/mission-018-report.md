@@ -176,8 +176,13 @@ invalid-input refusal, MVT buffer/filter, demo scope, limits),
 this report, benchmark evidence and fixture manifest. No new ADR was needed:
 the fixes conform to ADR-007, ADR-016 and ADR-017.
 
-GitHub Actions: CI result and run ID are recorded in `docs/verification-tasks.md`
-V-235 and appended to this section after the push.
+GitHub Actions: run **49531107882** on implementation commit `b36e887`
+(`https://github.com/razibulbari/TERRAMAP/actions/runs/49531107882`) completed
+with conclusion `success`. All five jobs passed: migrations, backend, frontend,
+rust, writer-interop. Remote `main` was verified after the push; a
+documentation-only follow-up commit triggers its own CI run. Local and CI
+Rust checks are both recorded: local `cargo` was absent, the GitHub Rust job
+passed.
 
 Remaining limits (open):
 - 500 000-feature profile not re-run in this baseline (V-203/V-234).
