@@ -134,7 +134,12 @@ def measurement_sql(name: str, plan: MeasurementPlan) -> str:
     if name == "area":
         return f"ST_Area({expression})"
     if name == "length":
-        return f"ST_Length({expression})"
+        # ST_Length returns zero for polygons; the declared contract says a
+        # polygon measures its perimeter (Mission 018 found the zero result).
+        return (
+            "CASE WHEN GeometryType(geom) IN ('POLYGON', 'MULTIPOLYGON') "
+            f"THEN ST_Perimeter({expression}) ELSE ST_Length({expression}) END"
+        )
     raise VectorError("VECTOR_UNKNOWN_OPERATION", f"{name!r} is not a measurement")
 
 

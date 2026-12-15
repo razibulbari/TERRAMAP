@@ -165,22 +165,44 @@ def render_tile(
         "layer": mvt_layer_name(layer_slug),
     }
     tag_sql = _tag_select(tags, params)
-    tag_sql = (",\n         " + tag_sql) if tag_sql else ""
+    tag_sql = (",\n               " + tag_sql) if tag_sql else ""
+    body_columns = "geom, feature_ref" + "".join(
+        f', "{name}"' for name, _numeric in tags
+    )
     sql = text(
         f"""
         WITH env AS (
             SELECT ST_TileEnvelope(:z, :x, :y) AS mercator
         ),
-        body AS (
-            SELECT ST_AsMVTGeom(
+        bounds AS (
+            SELECT mercator,
+                   ST_Transform(
+                       ST_Expand(
+                           mercator,
+                           (ST_XMax(mercator) - ST_XMin(mercator))
+                           * CAST(:buffer AS double precision)
+                           / CAST(:extent AS double precision)
+                       ),
+                       :srid
+                   ) AS source_envelope
+            FROM env
+        ),
+        candidates AS (
+            SELECT f.id AS feature_id,
+                   ST_AsMVTGeom(
                        ST_Transform(f.geom, {TILE_CRS_SRID}),
-                       env.mercator, :extent, :buffer, TRUE
+                       bounds.mercator, :extent, :buffer, TRUE
                    ) AS geom,
                    f.feature_ref AS feature_ref{tag_sql}
-            FROM vector_source_feature f, env
+            FROM vector_source_feature f, bounds
             WHERE f.source_id = :source_id
-              AND f.geom && ST_Transform(env.mercator, :srid)
-            ORDER BY f.id
+              AND f.geom && bounds.source_envelope
+        ),
+        body AS (
+            SELECT {body_columns}
+            FROM candidates
+            WHERE geom IS NOT NULL
+            ORDER BY feature_id
             LIMIT :limit
         )
         SELECT ST_AsMVT(body.*, :layer, :extent, 'geom') AS tile,

@@ -374,8 +374,14 @@ def write_fixtures(directory: Path = FIXTURE_DIR) -> dict[str, Any]:
         payload = json.dumps(document, indent=1, sort_keys=True).encode("utf-8") + b"\n"
         path = directory / f"{name}.geojson"
         path.write_bytes(payload)
+        try:
+            recorded_path = str(path.resolve().relative_to(BACKEND.resolve())).replace(os.sep, "/")
+        except ValueError:
+            # A caller-supplied directory outside backend/ (for example a test
+            # temp folder) keeps just the file name rather than leaking a host path.
+            recorded_path = path.name
         manifest["files"][name] = {
-            "path": str(path.relative_to(BACKEND)).replace(os.sep, "/"),
+            "path": recorded_path,
             "sha256": hashlib.sha256(payload).hexdigest(),
             "size_bytes": len(payload),
             "features": len(document["features"]),
@@ -421,8 +427,11 @@ LAYER_SPECS = (
 OPERATIONS = (
     # key, source, operation, parameters
     ("buffer", "sites", "buffer_geodesic", {"distance": 300, "segments": 16}),
-    ("intersection", "parcels", "intersection", {"overlay": _polygon(20.021, 60.001, 20.039, 60.038)}),
-    ("difference", "parcels", "difference", {"overlay": _polygon(20.001, 60.001, 20.021, 60.039)}),
+    # Mission 018: the overlays must not partition the parcel extent, or the
+    # intersection and difference results are mathematically identical. The
+    # intersection takes an east-north band; the difference removes a west strip.
+    ("intersection", "parcels", "intersection", {"overlay": _polygon(20.028, 60.012, 20.040, 60.030)}),
+    ("difference", "parcels", "difference", {"overlay": _polygon(20.001, 60.001, 20.016, 60.039)}),
     ("repair", "invalid", "repair_geometry", {}),
     ("union", "zones", "union", {}),
 )

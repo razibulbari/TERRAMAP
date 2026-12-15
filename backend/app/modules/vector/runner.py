@@ -242,6 +242,33 @@ def _union_batch(
              "geometry": json.loads(row[0])}]
 
 
+def _refuse_invalid_geometries(
+    session: Session, *, source: VectorSource, operation: str
+) -> None:
+    """Enforce the declared invalid-input refusal for measuring operations.
+
+    PostGIS area, length and distance happily return a number for a bow-tie or
+    overlapping ring. Mission 018 found that the declared `VECTOR_GEOMETRY_INVALID`
+    refusal was never enforced for these operations or for simplify.
+    """
+    invalid = int(
+        session.scalar(
+            text(
+                "SELECT count(*) FROM vector_source_feature "
+                "WHERE source_id = :source_id AND NOT ST_IsValid(geom)"
+            ),
+            {"source_id": str(source.id)},
+        )
+        or 0
+    )
+    if invalid:
+        raise VectorError(
+            "VECTOR_GEOMETRY_INVALID",
+            f"{operation} refuses invalid input geometry; run repair_geometry first",
+            {"invalid_count": invalid},
+        )
+
+
 def _measure(
     session: Session,
     *,
@@ -250,6 +277,8 @@ def _measure(
     parameters: dict[str, Any],
     settings: Settings,
 ) -> dict[str, Any]:
+    if operation in ("area", "length", "distance"):
+        _refuse_invalid_geometries(session, source=source, operation=operation)
     plan = measurement_plan(
         source.crs_srid, require_projected=operation in ("buffer", "simplify")
     )
@@ -580,6 +609,8 @@ def execute_vector_job(
             return "succeeded"
 
         repair = _repair_metadata(session, source) if job.operation == "repair_geometry" else None
+        if job.operation == "simplify":
+            _refuse_invalid_geometries(session, source=source, operation="simplify")
 
         def batches(limit: int, offset: int) -> list[dict[str, Any]]:
             try:

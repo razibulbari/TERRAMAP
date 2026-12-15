@@ -78,15 +78,16 @@ def _rust():
 
 
 def _masked(values: np.ndarray, nodata: float | None, ignore_nodata: bool) -> np.ndarray:
-    """A flat float64 array with the invalid samples removed."""
+    """A flat float64 array with the invalid samples removed.
+
+    NaN is never a measurement, whether or not a NoData value is declared and
+    whether or not NoData is kept. Mission 018 found that a declared NoData
+    value bypassed the NaN filter in the NumPy reference path.
+    """
     flat = np.asarray(values, dtype=np.float64).ravel()
-    if not ignore_nodata:
+    flat = flat[~np.isnan(flat)]
+    if not ignore_nodata or nodata is None or np.isnan(nodata):
         return flat
-    if nodata is None:
-        # A float raster may still hold NaN. NaN is never a measurement.
-        return flat[~np.isnan(flat)]
-    if np.isnan(nodata):
-        return flat[~np.isnan(flat)]
     return flat[flat != nodata]
 
 
