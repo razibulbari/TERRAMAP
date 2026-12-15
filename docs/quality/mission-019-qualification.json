@@ -1,0 +1,2751 @@
+{
+  "mission": "019",
+  "evaluated_from": "docs/quality/mission-019-sources.json",
+  "source_count": 34,
+  "status_counts": {
+    "QUARANTINED": 12,
+    "REJECTED": 3,
+    "METADATA_REVIEWED": 1,
+    "LICENCE_REVIEWED": 18
+  },
+  "duplicate_source_ids": [],
+  "duplicate_checksums": {},
+  "any_allowed_to_ingest": false,
+  "any_allowed_to_publish": false,
+  "any_allowed_to_redistribute": false,
+  "assessments": [
+    {
+      "source_id": "ADM-01",
+      "claimed_status": "QUARANTINED",
+      "effective_status": "QUARANTINED",
+      "permissions": {
+        "internal_view": false,
+        "internal_analysis": false,
+        "public_view": false,
+        "public_download": false,
+        "redistribution": false
+      },
+      "allowed_to_ingest": false,
+      "allowed_to_publish": false,
+      "allowed_to_redistribute": false,
+      "findings": [
+        {
+          "rule_code": "QUAL_STATUS_VALID",
+          "severity": "blocking",
+          "passed": true,
+          "message": "status QUARANTINED is known",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_IDENTITY_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "source identity fields are present",
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "rule_code": "QUAL_METADATA_RECORDED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "coverage, format, lineage and temporal metadata are recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_TEMPORAL_DATES_DISTINCT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "observation/boundary dates and publication/release dates are separate",
+          "detail": {
+            "temporal": {
+              "observation_or_boundary": "boundaries created 2010-01-01; aligned to BBS updates as of March 2025; valid from 2023-05-21",
+              "publication_or_release": "reviewed/edited 2025-06-01; dataset version 03",
+              "version_date": "v03",
+              "processing_date": "quality assured/configured/published by OCHA FIS and HDX; exact date not stated"
+            }
+          }
+        },
+        {
+          "rule_code": "QUAL_TECHNICAL_NOT_CLAIMED",
+          "severity": "info",
+          "passed": true,
+          "message": "technical qualification is not claimed; file-level CRS and geometry remain unverified",
+          "detail": {
+            "declared_crs": "not stated in HDX metadata or resource page; secondary page says EPSG:4326 (not verified)",
+            "actual_crs_status": "not_verified"
+          }
+        },
+        {
+          "rule_code": "QUAL_RESTRICTIVE_STATUS",
+          "severity": "info",
+          "passed": true,
+          "message": "QUARANTINED source resolves to no permissions",
+          "detail": {
+            "status": "QUARANTINED"
+          }
+        }
+      ],
+      "summary": {
+        "total": 6,
+        "blocking_failed": 0,
+        "warning_failed": 0
+      }
+    },
+    {
+      "source_id": "ADM-02",
+      "claimed_status": "QUARANTINED",
+      "effective_status": "QUARANTINED",
+      "permissions": {
+        "internal_view": false,
+        "internal_analysis": false,
+        "public_view": false,
+        "public_download": false,
+        "redistribution": false
+      },
+      "allowed_to_ingest": false,
+      "allowed_to_publish": false,
+      "allowed_to_redistribute": false,
+      "findings": [
+        {
+          "rule_code": "QUAL_STATUS_VALID",
+          "severity": "blocking",
+          "passed": true,
+          "message": "status QUARANTINED is known",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_IDENTITY_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "source identity fields are present",
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "rule_code": "QUAL_METADATA_RECORDED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "coverage, format, lineage and temporal metadata are recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_TEMPORAL_DATES_DISTINCT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "observation/boundary dates and publication/release dates are separate",
+          "detail": {
+            "temporal": {
+              "observation_or_boundary": "not stated for the district boundary geometry",
+              "publication_or_release": "catalogue product record dated 2023 (upazila GIS, ongoing); exact release not stated",
+              "version_date": "not stated",
+              "processing_date": "not stated"
+            }
+          }
+        },
+        {
+          "rule_code": "QUAL_TECHNICAL_NOT_CLAIMED",
+          "severity": "info",
+          "passed": true,
+          "message": "technical qualification is not claimed; file-level CRS and geometry remain unverified",
+          "detail": {
+            "declared_crs": "BUTM 2010, WGS84 datum, Transverse Mercator (NSDI catalogue record; not file-verified)",
+            "actual_crs_status": "not_verified"
+          }
+        },
+        {
+          "rule_code": "QUAL_RESTRICTIVE_STATUS",
+          "severity": "info",
+          "passed": true,
+          "message": "QUARANTINED source resolves to no permissions",
+          "detail": {
+            "status": "QUARANTINED"
+          }
+        }
+      ],
+      "summary": {
+        "total": 6,
+        "blocking_failed": 0,
+        "warning_failed": 0
+      }
+    },
+    {
+      "source_id": "ADM-03",
+      "claimed_status": "QUARANTINED",
+      "effective_status": "QUARANTINED",
+      "permissions": {
+        "internal_view": false,
+        "internal_analysis": false,
+        "public_view": false,
+        "public_download": false,
+        "redistribution": false
+      },
+      "allowed_to_ingest": false,
+      "allowed_to_publish": false,
+      "allowed_to_redistribute": false,
+      "findings": [
+        {
+          "rule_code": "QUAL_STATUS_VALID",
+          "severity": "blocking",
+          "passed": true,
+          "message": "status QUARANTINED is known",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_IDENTITY_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "source identity fields are present",
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "rule_code": "QUAL_METADATA_RECORDED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "coverage, format, lineage and temporal metadata are recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_TEMPORAL_DATES_DISTINCT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "observation/boundary dates and publication/release dates are separate",
+          "detail": {
+            "temporal": {
+              "observation_or_boundary": "varies by product; Khulna city GIS listed 2012-2016",
+              "publication_or_release": "catalogue accessed 2026-12-15; product dates vary",
+              "version_date": "not stated",
+              "processing_date": "not stated"
+            }
+          }
+        },
+        {
+          "rule_code": "QUAL_TECHNICAL_NOT_CLAIMED",
+          "severity": "info",
+          "passed": true,
+          "message": "technical qualification is not claimed; file-level CRS and geometry remain unverified",
+          "detail": {
+            "declared_crs": "varies; one catalogue entry states BUTM 2010, WGS84 datum, Transverse Mercator",
+            "actual_crs_status": "not_verified"
+          }
+        },
+        {
+          "rule_code": "QUAL_RESTRICTIVE_STATUS",
+          "severity": "info",
+          "passed": true,
+          "message": "QUARANTINED source resolves to no permissions",
+          "detail": {
+            "status": "QUARANTINED"
+          }
+        }
+      ],
+      "summary": {
+        "total": 6,
+        "blocking_failed": 0,
+        "warning_failed": 0
+      }
+    },
+    {
+      "source_id": "ADM-04",
+      "claimed_status": "QUARANTINED",
+      "effective_status": "QUARANTINED",
+      "permissions": {
+        "internal_view": false,
+        "internal_analysis": false,
+        "public_view": false,
+        "public_download": false,
+        "redistribution": false
+      },
+      "allowed_to_ingest": false,
+      "allowed_to_publish": false,
+      "allowed_to_redistribute": false,
+      "findings": [
+        {
+          "rule_code": "QUAL_STATUS_VALID",
+          "severity": "blocking",
+          "passed": true,
+          "message": "status QUARANTINED is known",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_IDENTITY_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "source identity fields are present",
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "rule_code": "QUAL_METADATA_RECORDED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "coverage, format, lineage and temporal metadata are recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_TEMPORAL_DATES_DISTINCT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "observation/boundary dates and publication/release dates are separate",
+          "detail": {
+            "temporal": {
+              "observation_or_boundary": "boundary year 2020 (API represented year); source integration date 2023-01-19",
+              "publication_or_release": "build date 2023-12-12; geoBoundaries v6 release",
+              "version_date": "v6 (commit referenced by API)",
+              "processing_date": "2023-12-12 build; exact processing pipeline date not stated"
+            }
+          }
+        },
+        {
+          "rule_code": "QUAL_TECHNICAL_NOT_CLAIMED",
+          "severity": "info",
+          "passed": true,
+          "message": "technical qualification is not claimed; file-level CRS and geometry remain unverified",
+          "detail": {
+            "declared_crs": "not stated in geoBoundaries API; method paper mentions WGS84 standardisation (not file-verified)",
+            "actual_crs_status": "not_verified"
+          }
+        },
+        {
+          "rule_code": "QUAL_RESTRICTIVE_STATUS",
+          "severity": "info",
+          "passed": true,
+          "message": "QUARANTINED source resolves to no permissions",
+          "detail": {
+            "status": "QUARANTINED"
+          }
+        }
+      ],
+      "summary": {
+        "total": 6,
+        "blocking_failed": 0,
+        "warning_failed": 0
+      }
+    },
+    {
+      "source_id": "ADM-05",
+      "claimed_status": "QUARANTINED",
+      "effective_status": "QUARANTINED",
+      "permissions": {
+        "internal_view": false,
+        "internal_analysis": false,
+        "public_view": false,
+        "public_download": false,
+        "redistribution": false
+      },
+      "allowed_to_ingest": false,
+      "allowed_to_publish": false,
+      "allowed_to_redistribute": false,
+      "findings": [
+        {
+          "rule_code": "QUAL_STATUS_VALID",
+          "severity": "blocking",
+          "passed": true,
+          "message": "status QUARANTINED is known",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_IDENTITY_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "source identity fields are present",
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "rule_code": "QUAL_METADATA_RECORDED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "coverage, format, lineage and temporal metadata are recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_TEMPORAL_DATES_DISTINCT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "observation/boundary dates and publication/release dates are separate",
+          "detail": {
+            "temporal": {
+              "observation_or_boundary": "boundary vintage not established for Bangladesh",
+              "publication_or_release": "catalog metadata last updated 2026-10-21; version 3",
+              "version_date": "v3",
+              "processing_date": "not stated"
+            }
+          }
+        },
+        {
+          "rule_code": "QUAL_TECHNICAL_NOT_CLAIMED",
+          "severity": "info",
+          "passed": true,
+          "message": "technical qualification is not claimed; file-level CRS and geometry remain unverified",
+          "detail": {
+            "declared_crs": "not stated in reviewed catalog page",
+            "actual_crs_status": "not_verified"
+          }
+        },
+        {
+          "rule_code": "QUAL_RESTRICTIVE_STATUS",
+          "severity": "info",
+          "passed": true,
+          "message": "QUARANTINED source resolves to no permissions",
+          "detail": {
+            "status": "QUARANTINED"
+          }
+        }
+      ],
+      "summary": {
+        "total": 6,
+        "blocking_failed": 0,
+        "warning_failed": 0
+      }
+    },
+    {
+      "source_id": "ADM-06",
+      "claimed_status": "REJECTED",
+      "effective_status": "REJECTED",
+      "permissions": {
+        "internal_view": false,
+        "internal_analysis": false,
+        "public_view": false,
+        "public_download": false,
+        "redistribution": false
+      },
+      "allowed_to_ingest": false,
+      "allowed_to_publish": false,
+      "allowed_to_redistribute": false,
+      "findings": [
+        {
+          "rule_code": "QUAL_STATUS_VALID",
+          "severity": "blocking",
+          "passed": true,
+          "message": "status REJECTED is known",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_IDENTITY_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "source identity fields are present",
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "rule_code": "QUAL_METADATA_RECORDED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "coverage, format, lineage and temporal metadata are recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_TEMPORAL_DATES_DISTINCT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "observation/boundary dates and publication/release dates are separate",
+          "detail": {
+            "temporal": {
+              "observation_or_boundary": "boundary date not stated by provider",
+              "publication_or_release": "GADM v4.1; exact release date not verified",
+              "version_date": "4.1",
+              "processing_date": "not stated"
+            }
+          }
+        },
+        {
+          "rule_code": "QUAL_TECHNICAL_NOT_CLAIMED",
+          "severity": "info",
+          "passed": true,
+          "message": "technical qualification is not claimed; file-level CRS and geometry remain unverified",
+          "detail": {
+            "declared_crs": "not established from reviewed provider metadata",
+            "actual_crs_status": "not_verified"
+          }
+        },
+        {
+          "rule_code": "QUAL_RESTRICTIVE_STATUS",
+          "severity": "info",
+          "passed": true,
+          "message": "REJECTED source resolves to no permissions",
+          "detail": {
+            "status": "REJECTED"
+          }
+        }
+      ],
+      "summary": {
+        "total": 6,
+        "blocking_failed": 0,
+        "warning_failed": 0
+      }
+    },
+    {
+      "source_id": "ADM-07",
+      "claimed_status": "REJECTED",
+      "effective_status": "REJECTED",
+      "permissions": {
+        "internal_view": false,
+        "internal_analysis": false,
+        "public_view": false,
+        "public_download": false,
+        "redistribution": false
+      },
+      "allowed_to_ingest": false,
+      "allowed_to_publish": false,
+      "allowed_to_redistribute": false,
+      "findings": [
+        {
+          "rule_code": "QUAL_STATUS_VALID",
+          "severity": "blocking",
+          "passed": true,
+          "message": "status REJECTED is known",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_IDENTITY_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "source identity fields are present",
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "rule_code": "QUAL_METADATA_RECORDED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "coverage, format, lineage and temporal metadata are recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_TEMPORAL_DATES_DISTINCT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "observation/boundary dates and publication/release dates are separate",
+          "detail": {
+            "temporal": {
+              "observation_or_boundary": "boundary validation period not verified for Bangladesh",
+              "publication_or_release": "metadata publication date 2014-12-19; GAUL 2015",
+              "version_date": "2015",
+              "processing_date": "not stated"
+            }
+          }
+        },
+        {
+          "rule_code": "QUAL_TECHNICAL_NOT_CLAIMED",
+          "severity": "info",
+          "passed": true,
+          "message": "technical qualification is not claimed; file-level CRS and geometry remain unverified",
+          "detail": {
+            "declared_crs": "not verified from inspected ADM2 metadata",
+            "actual_crs_status": "not_verified"
+          }
+        },
+        {
+          "rule_code": "QUAL_RESTRICTIVE_STATUS",
+          "severity": "info",
+          "passed": true,
+          "message": "REJECTED source resolves to no permissions",
+          "detail": {
+            "status": "REJECTED"
+          }
+        }
+      ],
+      "summary": {
+        "total": 6,
+        "blocking_failed": 0,
+        "warning_failed": 0
+      }
+    },
+    {
+      "source_id": "ADM-08",
+      "claimed_status": "METADATA_REVIEWED",
+      "effective_status": "METADATA_REVIEWED",
+      "permissions": {
+        "internal_view": false,
+        "internal_analysis": false,
+        "public_view": false,
+        "public_download": false,
+        "redistribution": false
+      },
+      "allowed_to_ingest": false,
+      "allowed_to_publish": false,
+      "allowed_to_redistribute": false,
+      "findings": [
+        {
+          "rule_code": "QUAL_STATUS_VALID",
+          "severity": "blocking",
+          "passed": true,
+          "message": "status METADATA_REVIEWED is known",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_IDENTITY_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "source identity fields are present",
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "rule_code": "QUAL_METADATA_RECORDED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "coverage, format, lineage and temporal metadata are recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_TEMPORAL_DATES_DISTINCT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "observation/boundary dates and publication/release dates are separate",
+          "detail": {
+            "temporal": {
+              "observation_or_boundary": "boundary date not verified for Bangladesh",
+              "publication_or_release": "GAUL 2024 and GAUL 2025 catalog records; exact dates not verified",
+              "version_date": "2024/2025",
+              "processing_date": "not verified"
+            }
+          }
+        },
+        {
+          "rule_code": "QUAL_TECHNICAL_NOT_CLAIMED",
+          "severity": "info",
+          "passed": true,
+          "message": "technical qualification is not claimed; file-level CRS and geometry remain unverified",
+          "detail": {
+            "declared_crs": "not verified",
+            "actual_crs_status": "not_verified"
+          }
+        }
+      ],
+      "summary": {
+        "total": 5,
+        "blocking_failed": 0,
+        "warning_failed": 0
+      }
+    },
+    {
+      "source_id": "ADM-09",
+      "claimed_status": "REJECTED",
+      "effective_status": "REJECTED",
+      "permissions": {
+        "internal_view": false,
+        "internal_analysis": false,
+        "public_view": false,
+        "public_download": false,
+        "redistribution": false
+      },
+      "allowed_to_ingest": false,
+      "allowed_to_publish": false,
+      "allowed_to_redistribute": false,
+      "findings": [
+        {
+          "rule_code": "QUAL_STATUS_VALID",
+          "severity": "blocking",
+          "passed": true,
+          "message": "status REJECTED is known",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_IDENTITY_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "source identity fields are present",
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "rule_code": "QUAL_METADATA_RECORDED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "coverage, format, lineage and temporal metadata are recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_TEMPORAL_DATES_DISTINCT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "observation/boundary dates and publication/release dates are separate",
+          "detail": {
+            "temporal": {
+              "observation_or_boundary": "rolling edits; extract timestamp is not a boundary vintage",
+              "publication_or_release": "rolling latest extract; access date 2026-12-15",
+              "version_date": "rolling",
+              "processing_date": "Geofabrik extract generation date; not a survey date"
+            }
+          }
+        },
+        {
+          "rule_code": "QUAL_TECHNICAL_NOT_CLAIMED",
+          "severity": "info",
+          "passed": true,
+          "message": "technical qualification is not claimed; file-level CRS and geometry remain unverified",
+          "detail": {
+            "declared_crs": "not verified for a filtered Khulna boundary extract",
+            "actual_crs_status": "not_verified"
+          }
+        },
+        {
+          "rule_code": "QUAL_RESTRICTIVE_STATUS",
+          "severity": "info",
+          "passed": true,
+          "message": "REJECTED source resolves to no permissions",
+          "detail": {
+            "status": "REJECTED"
+          }
+        }
+      ],
+      "summary": {
+        "total": 6,
+        "blocking_failed": 0,
+        "warning_failed": 0
+      }
+    },
+    {
+      "source_id": "TER-01",
+      "claimed_status": "LICENCE_REVIEWED",
+      "effective_status": "LICENCE_REVIEWED",
+      "permissions": {
+        "internal_view": false,
+        "internal_analysis": false,
+        "public_view": false,
+        "public_download": false,
+        "redistribution": false
+      },
+      "allowed_to_ingest": false,
+      "allowed_to_publish": false,
+      "allowed_to_redistribute": false,
+      "findings": [
+        {
+          "rule_code": "QUAL_STATUS_VALID",
+          "severity": "blocking",
+          "passed": true,
+          "message": "status LICENCE_REVIEWED is known",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_IDENTITY_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "source identity fields are present",
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "rule_code": "QUAL_METADATA_RECORDED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "coverage, format, lineage and temporal metadata are recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_TEMPORAL_DATES_DISTINCT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "observation/boundary dates and publication/release dates are separate",
+          "detail": {
+            "temporal": {
+              "observation_or_boundary": "TanDEM-X bistatic SAR acquisitions 2011-2015; static product",
+              "publication_or_release": "delivery release 2024_1; Product Handbook v6.1 dated 2026-10-09",
+              "version_date": "2024_1",
+              "processing_date": "Product Handbook v6.1 2026-10-09; editing/filling chronology not fully stated"
+            }
+          }
+        },
+        {
+          "rule_code": "QUAL_TECHNICAL_NOT_CLAIMED",
+          "severity": "info",
+          "passed": true,
+          "message": "technical qualification is not claimed; file-level CRS and geometry remain unverified",
+          "detail": {
+            "declared_crs": "EPSG:4326 horizontal, EGM2008 (EPSG:3855) vertical, metres; Product Handbook declaration not file-verified",
+            "actual_crs_status": "not_verified"
+          }
+        },
+        {
+          "rule_code": "QUAL_LICENCE_EVIDENCE_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "licence evidence is recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_PERMISSIONS_DOCUMENTED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "all five permissions and term assessments are documented",
+          "detail": null
+        }
+      ],
+      "summary": {
+        "total": 7,
+        "blocking_failed": 0,
+        "warning_failed": 0
+      }
+    },
+    {
+      "source_id": "TER-02",
+      "claimed_status": "LICENCE_REVIEWED",
+      "effective_status": "LICENCE_REVIEWED",
+      "permissions": {
+        "internal_view": false,
+        "internal_analysis": false,
+        "public_view": false,
+        "public_download": false,
+        "redistribution": false
+      },
+      "allowed_to_ingest": false,
+      "allowed_to_publish": false,
+      "allowed_to_redistribute": false,
+      "findings": [
+        {
+          "rule_code": "QUAL_STATUS_VALID",
+          "severity": "blocking",
+          "passed": true,
+          "message": "status LICENCE_REVIEWED is known",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_IDENTITY_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "source identity fields are present",
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "rule_code": "QUAL_METADATA_RECORDED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "coverage, format, lineage and temporal metadata are recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_TEMPORAL_DATES_DISTINCT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "observation/boundary dates and publication/release dates are separate",
+          "detail": {
+            "temporal": {
+              "observation_or_boundary": "TanDEM-X bistatic SAR acquisitions 2011-2015; static product",
+              "publication_or_release": "delivery release 2024_1; Product Handbook v6.1 dated 2026-10-09",
+              "version_date": "2024_1",
+              "processing_date": "Product Handbook v6.1 2026-10-09"
+            }
+          }
+        },
+        {
+          "rule_code": "QUAL_TECHNICAL_NOT_CLAIMED",
+          "severity": "info",
+          "passed": true,
+          "message": "technical qualification is not claimed; file-level CRS and geometry remain unverified",
+          "detail": {
+            "declared_crs": "EPSG:4326 horizontal, EGM2008 vertical, metres; not file-verified",
+            "actual_crs_status": "not_verified"
+          }
+        },
+        {
+          "rule_code": "QUAL_LICENCE_EVIDENCE_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "licence evidence is recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_PERMISSIONS_DOCUMENTED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "all five permissions and term assessments are documented",
+          "detail": null
+        }
+      ],
+      "summary": {
+        "total": 7,
+        "blocking_failed": 0,
+        "warning_failed": 0
+      }
+    },
+    {
+      "source_id": "TER-03",
+      "claimed_status": "LICENCE_REVIEWED",
+      "effective_status": "LICENCE_REVIEWED",
+      "permissions": {
+        "internal_view": false,
+        "internal_analysis": false,
+        "public_view": false,
+        "public_download": false,
+        "redistribution": false
+      },
+      "allowed_to_ingest": false,
+      "allowed_to_publish": false,
+      "allowed_to_redistribute": false,
+      "findings": [
+        {
+          "rule_code": "QUAL_STATUS_VALID",
+          "severity": "blocking",
+          "passed": true,
+          "message": "status LICENCE_REVIEWED is known",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_IDENTITY_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "source identity fields are present",
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "rule_code": "QUAL_METADATA_RECORDED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "coverage, format, lineage and temporal metadata are recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_TEMPORAL_DATES_DISTINCT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "observation/boundary dates and publication/release dates are separate",
+          "detail": {
+            "temporal": {
+              "observation_or_boundary": "Shuttle Radar Topography Mission 2000-02-11 to 2000-02-21",
+              "publication_or_release": "SRTMGL1 version 003; exact release date not verified",
+              "version_date": "003",
+              "processing_date": "void-filled using ASTER GDEM2, GMTED2010 and NED; exact date not verified"
+            }
+          }
+        },
+        {
+          "rule_code": "QUAL_TECHNICAL_NOT_CLAIMED",
+          "severity": "info",
+          "passed": true,
+          "message": "technical qualification is not claimed; file-level CRS and geometry remain unverified",
+          "detail": {
+            "declared_crs": "WGS84 horizontal, EGM96 vertical, metres; USGS specification not file-verified",
+            "actual_crs_status": "not_verified"
+          }
+        },
+        {
+          "rule_code": "QUAL_LICENCE_EVIDENCE_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "licence evidence is recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_PERMISSIONS_DOCUMENTED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "all five permissions and term assessments are documented",
+          "detail": null
+        }
+      ],
+      "summary": {
+        "total": 7,
+        "blocking_failed": 0,
+        "warning_failed": 0
+      }
+    },
+    {
+      "source_id": "TER-04",
+      "claimed_status": "LICENCE_REVIEWED",
+      "effective_status": "LICENCE_REVIEWED",
+      "permissions": {
+        "internal_view": false,
+        "internal_analysis": false,
+        "public_view": false,
+        "public_download": false,
+        "redistribution": false
+      },
+      "allowed_to_ingest": false,
+      "allowed_to_publish": false,
+      "allowed_to_redistribute": false,
+      "findings": [
+        {
+          "rule_code": "QUAL_STATUS_VALID",
+          "severity": "blocking",
+          "passed": true,
+          "message": "status LICENCE_REVIEWED is known",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_IDENTITY_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "source identity fields are present",
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "rule_code": "QUAL_METADATA_RECORDED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "coverage, format, lineage and temporal metadata are recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_TEMPORAL_DATES_DISTINCT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "observation/boundary dates and publication/release dates are separate",
+          "detail": {
+            "temporal": {
+              "observation_or_boundary": "derived from SRTM acquisitions 2000-02-11 to 2000-02-21",
+              "publication_or_release": "NASADEM published 2020; version 001",
+              "version_date": "001",
+              "processing_date": "2020 release; ICESat-controlled reprocessing of SRTM"
+            }
+          }
+        },
+        {
+          "rule_code": "QUAL_TECHNICAL_NOT_CLAIMED",
+          "severity": "info",
+          "passed": true,
+          "message": "technical qualification is not claimed; file-level CRS and geometry remain unverified",
+          "detail": {
+            "declared_crs": "WGS84 horizontal, EGM96 vertical for merged integer HGT; User Guide warning not file-verified",
+            "actual_crs_status": "not_verified"
+          }
+        },
+        {
+          "rule_code": "QUAL_LICENCE_EVIDENCE_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "licence evidence is recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_PERMISSIONS_DOCUMENTED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "all five permissions and term assessments are documented",
+          "detail": null
+        }
+      ],
+      "summary": {
+        "total": 7,
+        "blocking_failed": 0,
+        "warning_failed": 0
+      }
+    },
+    {
+      "source_id": "TER-05",
+      "claimed_status": "LICENCE_REVIEWED",
+      "effective_status": "LICENCE_REVIEWED",
+      "permissions": {
+        "internal_view": false,
+        "internal_analysis": false,
+        "public_view": false,
+        "public_download": false,
+        "redistribution": false
+      },
+      "allowed_to_ingest": false,
+      "allowed_to_publish": false,
+      "allowed_to_redistribute": false,
+      "findings": [
+        {
+          "rule_code": "QUAL_STATUS_VALID",
+          "severity": "blocking",
+          "passed": true,
+          "message": "status LICENCE_REVIEWED is known",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_IDENTITY_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "source identity fields are present",
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "rule_code": "QUAL_METADATA_RECORDED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "coverage, format, lineage and temporal metadata are recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_TEMPORAL_DATES_DISTINCT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "observation/boundary dates and publication/release dates are separate",
+          "detail": {
+            "temporal": {
+              "observation_or_boundary": "ALOS PRISM acquisitions 2006-2011; static composite",
+              "publication_or_release": "v4.1 for Bangladesh; exact release date not verified",
+              "version_date": "4.1",
+              "processing_date": "not stated"
+            }
+          }
+        },
+        {
+          "rule_code": "QUAL_TECHNICAL_NOT_CLAIMED",
+          "severity": "info",
+          "passed": true,
+          "message": "technical qualification is not claimed; file-level CRS and geometry remain unverified",
+          "detail": {
+            "declared_crs": "ITRF97/GRS80 product definition, EGM96 vertical, metres; JAXA docs not file-verified",
+            "actual_crs_status": "not_verified"
+          }
+        },
+        {
+          "rule_code": "QUAL_LICENCE_EVIDENCE_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "licence evidence is recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_PERMISSIONS_DOCUMENTED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "all five permissions and term assessments are documented",
+          "detail": null
+        }
+      ],
+      "summary": {
+        "total": 7,
+        "blocking_failed": 0,
+        "warning_failed": 0
+      }
+    },
+    {
+      "source_id": "TER-06",
+      "claimed_status": "QUARANTINED",
+      "effective_status": "QUARANTINED",
+      "permissions": {
+        "internal_view": false,
+        "internal_analysis": false,
+        "public_view": false,
+        "public_download": false,
+        "redistribution": false
+      },
+      "allowed_to_ingest": false,
+      "allowed_to_publish": false,
+      "allowed_to_redistribute": false,
+      "findings": [
+        {
+          "rule_code": "QUAL_STATUS_VALID",
+          "severity": "blocking",
+          "passed": true,
+          "message": "status QUARANTINED is known",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_IDENTITY_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "source identity fields are present",
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "rule_code": "QUAL_METADATA_RECORDED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "coverage, format, lineage and temporal metadata are recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_TEMPORAL_DATES_DISTINCT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "observation/boundary dates and publication/release dates are separate",
+          "detail": {
+            "temporal": {
+              "observation_or_boundary": "static composite derived from SRTM (2000), AW3D30 (2006-2011) and Viewfinder Panoramas",
+              "publication_or_release": "v1.0.3 dated 2018-10-15",
+              "version_date": "1.0.3",
+              "processing_date": "2018-10-15"
+            }
+          }
+        },
+        {
+          "rule_code": "QUAL_TECHNICAL_NOT_CLAIMED",
+          "severity": "info",
+          "passed": true,
+          "message": "technical qualification is not claimed; file-level CRS and geometry remain unverified",
+          "detail": {
+            "declared_crs": "WGS84 horizontal, EGM96 vertical, metres; MERIT page not file-verified",
+            "actual_crs_status": "not_verified"
+          }
+        },
+        {
+          "rule_code": "QUAL_RESTRICTIVE_STATUS",
+          "severity": "info",
+          "passed": true,
+          "message": "QUARANTINED source resolves to no permissions",
+          "detail": {
+            "status": "QUARANTINED"
+          }
+        }
+      ],
+      "summary": {
+        "total": 6,
+        "blocking_failed": 0,
+        "warning_failed": 0
+      }
+    },
+    {
+      "source_id": "HYD-01",
+      "claimed_status": "LICENCE_REVIEWED",
+      "effective_status": "LICENCE_REVIEWED",
+      "permissions": {
+        "internal_view": false,
+        "internal_analysis": false,
+        "public_view": false,
+        "public_download": false,
+        "redistribution": false
+      },
+      "allowed_to_ingest": false,
+      "allowed_to_publish": false,
+      "allowed_to_redistribute": false,
+      "findings": [
+        {
+          "rule_code": "QUAL_STATUS_VALID",
+          "severity": "blocking",
+          "passed": true,
+          "message": "status LICENCE_REVIEWED is known",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_IDENTITY_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "source identity fields are present",
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "rule_code": "QUAL_METADATA_RECORDED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "coverage, format, lineage and temporal metadata are recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_TEMPORAL_DATES_DISTINCT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "observation/boundary dates and publication/release dates are separate",
+          "detail": {
+            "temporal": {
+              "observation_or_boundary": "derived primarily from SRTM (February 2000); static model-derived layers",
+              "publication_or_release": "HydroSHEDS v1.1; exact release date not verified",
+              "version_date": "1.1",
+              "processing_date": "conditioning, void filling, stream burning and upscaling; dates not stated"
+            }
+          }
+        },
+        {
+          "rule_code": "QUAL_TECHNICAL_NOT_CLAIMED",
+          "severity": "info",
+          "passed": true,
+          "message": "technical qualification is not claimed; file-level CRS and geometry remain unverified",
+          "detail": {
+            "declared_crs": "WGS84 horizontal, EGM96 vertical for DEM/CON, metres; Technical Documentation not file-verified",
+            "actual_crs_status": "not_verified"
+          }
+        },
+        {
+          "rule_code": "QUAL_LICENCE_EVIDENCE_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "licence evidence is recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_PERMISSIONS_DOCUMENTED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "all five permissions and term assessments are documented",
+          "detail": null
+        }
+      ],
+      "summary": {
+        "total": 7,
+        "blocking_failed": 0,
+        "warning_failed": 0
+      }
+    },
+    {
+      "source_id": "HYD-02",
+      "claimed_status": "LICENCE_REVIEWED",
+      "effective_status": "LICENCE_REVIEWED",
+      "permissions": {
+        "internal_view": false,
+        "internal_analysis": false,
+        "public_view": false,
+        "public_download": false,
+        "redistribution": false
+      },
+      "allowed_to_ingest": false,
+      "allowed_to_publish": false,
+      "allowed_to_redistribute": false,
+      "findings": [
+        {
+          "rule_code": "QUAL_STATUS_VALID",
+          "severity": "blocking",
+          "passed": true,
+          "message": "status LICENCE_REVIEWED is known",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_IDENTITY_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "source identity fields are present",
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "rule_code": "QUAL_METADATA_RECORDED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "coverage, format, lineage and temporal metadata are recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_TEMPORAL_DATES_DISTINCT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "observation/boundary dates and publication/release dates are separate",
+          "detail": {
+            "temporal": {
+              "observation_or_boundary": "derived from SRTM-based HydroSHEDS; static network; discharge modelled for 1971-2000",
+              "publication_or_release": "HydroRIVERS v1.0; exact release date not verified",
+              "version_date": "1.0",
+              "processing_date": "derived from HydroSHEDS flow direction, upstream area and discharge grids"
+            }
+          }
+        },
+        {
+          "rule_code": "QUAL_TECHNICAL_NOT_CLAIMED",
+          "severity": "info",
+          "passed": true,
+          "message": "technical qualification is not claimed; file-level CRS and geometry remain unverified",
+          "detail": {
+            "declared_crs": "WGS84; Technical Documentation not file-verified",
+            "actual_crs_status": "not_verified"
+          }
+        },
+        {
+          "rule_code": "QUAL_LICENCE_EVIDENCE_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "licence evidence is recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_PERMISSIONS_DOCUMENTED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "all five permissions and term assessments are documented",
+          "detail": null
+        }
+      ],
+      "summary": {
+        "total": 7,
+        "blocking_failed": 0,
+        "warning_failed": 0
+      }
+    },
+    {
+      "source_id": "HYD-03",
+      "claimed_status": "LICENCE_REVIEWED",
+      "effective_status": "LICENCE_REVIEWED",
+      "permissions": {
+        "internal_view": false,
+        "internal_analysis": false,
+        "public_view": false,
+        "public_download": false,
+        "redistribution": false
+      },
+      "allowed_to_ingest": false,
+      "allowed_to_publish": false,
+      "allowed_to_redistribute": false,
+      "findings": [
+        {
+          "rule_code": "QUAL_STATUS_VALID",
+          "severity": "blocking",
+          "passed": true,
+          "message": "status LICENCE_REVIEWED is known",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_IDENTITY_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "source identity fields are present",
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "rule_code": "QUAL_METADATA_RECORDED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "coverage, format, lineage and temporal metadata are recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_TEMPORAL_DATES_DISTINCT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "observation/boundary dates and publication/release dates are separate",
+          "detail": {
+            "temporal": {
+              "observation_or_boundary": "derived from SRTM-based HydroSHEDS (SRTM 2000); model-derived basin polygons",
+              "publication_or_release": "HydroBASINS v1.c; exact release date not verified",
+              "version_date": "1.c",
+              "processing_date": "derived from HydroSHEDS flow-direction grids"
+            }
+          }
+        },
+        {
+          "rule_code": "QUAL_TECHNICAL_NOT_CLAIMED",
+          "severity": "info",
+          "passed": true,
+          "message": "technical qualification is not claimed; file-level CRS and geometry remain unverified",
+          "detail": {
+            "declared_crs": "WGS84; Technical Documentation not file-verified",
+            "actual_crs_status": "not_verified"
+          }
+        },
+        {
+          "rule_code": "QUAL_LICENCE_EVIDENCE_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "licence evidence is recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_PERMISSIONS_DOCUMENTED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "all five permissions and term assessments are documented",
+          "detail": null
+        }
+      ],
+      "summary": {
+        "total": 7,
+        "blocking_failed": 0,
+        "warning_failed": 0
+      }
+    },
+    {
+      "source_id": "HYD-04",
+      "claimed_status": "QUARANTINED",
+      "effective_status": "QUARANTINED",
+      "permissions": {
+        "internal_view": false,
+        "internal_analysis": false,
+        "public_view": false,
+        "public_download": false,
+        "redistribution": false
+      },
+      "allowed_to_ingest": false,
+      "allowed_to_publish": false,
+      "allowed_to_redistribute": false,
+      "findings": [
+        {
+          "rule_code": "QUAL_STATUS_VALID",
+          "severity": "blocking",
+          "passed": true,
+          "message": "status QUARANTINED is known",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_IDENTITY_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "source identity fields are present",
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "rule_code": "QUAL_METADATA_RECORDED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "coverage, format, lineage and temporal metadata are recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_TEMPORAL_DATES_DISTINCT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "observation/boundary dates and publication/release dates are separate",
+          "detail": {
+            "temporal": {
+              "observation_or_boundary": "static hydrography derived from composite MERIT DEM and water masks; inputs SRTM 2000 and AW3D30 2006-2011",
+              "publication_or_release": "v1.0.1 dated 2019-06-10",
+              "version_date": "1.0.1",
+              "processing_date": "2019-06-10"
+            }
+          }
+        },
+        {
+          "rule_code": "QUAL_TECHNICAL_NOT_CLAIMED",
+          "severity": "info",
+          "passed": true,
+          "message": "technical qualification is not claimed; file-level CRS and geometry remain unverified",
+          "detail": {
+            "declared_crs": "WGS84 horizontal, EGM96 vertical, metres; MERIT Hydro page not file-verified",
+            "actual_crs_status": "not_verified"
+          }
+        },
+        {
+          "rule_code": "QUAL_RESTRICTIVE_STATUS",
+          "severity": "info",
+          "passed": true,
+          "message": "QUARANTINED source resolves to no permissions",
+          "detail": {
+            "status": "QUARANTINED"
+          }
+        }
+      ],
+      "summary": {
+        "total": 6,
+        "blocking_failed": 0,
+        "warning_failed": 0
+      }
+    },
+    {
+      "source_id": "HYD-05",
+      "claimed_status": "LICENCE_REVIEWED",
+      "effective_status": "LICENCE_REVIEWED",
+      "permissions": {
+        "internal_view": false,
+        "internal_analysis": false,
+        "public_view": false,
+        "public_download": false,
+        "redistribution": false
+      },
+      "allowed_to_ingest": false,
+      "allowed_to_publish": false,
+      "allowed_to_redistribute": false,
+      "findings": [
+        {
+          "rule_code": "QUAL_STATUS_VALID",
+          "severity": "blocking",
+          "passed": true,
+          "message": "status LICENCE_REVIEWED is known",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_IDENTITY_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "source identity fields are present",
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "rule_code": "QUAL_METADATA_RECORDED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "coverage, format, lineage and temporal metadata are recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_TEMPORAL_DATES_DISTINCT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "observation/boundary dates and publication/release dates are separate",
+          "detail": {
+            "temporal": {
+              "observation_or_boundary": "Landsat observations 1984-03-16 to 2024-12-31; v1.4 (1984-2021) deprecated",
+              "publication_or_release": "v1.5; Data Users Guide v5; occurrence >100% anomaly corrected 2026-11-10",
+              "version_date": "1.5",
+              "processing_date": "Landsat Collection 1/2 classification; exact processing date not stated"
+            }
+          }
+        },
+        {
+          "rule_code": "QUAL_TECHNICAL_NOT_CLAIMED",
+          "severity": "info",
+          "passed": true,
+          "message": "technical qualification is not claimed; file-level CRS and geometry remain unverified",
+          "detail": {
+            "declared_crs": "EPSG:4326 (FAO mirrored ISO metadata); not file-verified",
+            "actual_crs_status": "not_verified"
+          }
+        },
+        {
+          "rule_code": "QUAL_LICENCE_EVIDENCE_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "licence evidence is recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_PERMISSIONS_DOCUMENTED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "all five permissions and term assessments are documented",
+          "detail": null
+        }
+      ],
+      "summary": {
+        "total": 7,
+        "blocking_failed": 0,
+        "warning_failed": 0
+      }
+    },
+    {
+      "source_id": "HYD-06",
+      "claimed_status": "QUARANTINED",
+      "effective_status": "QUARANTINED",
+      "permissions": {
+        "internal_view": false,
+        "internal_analysis": false,
+        "public_view": false,
+        "public_download": false,
+        "redistribution": false
+      },
+      "allowed_to_ingest": false,
+      "allowed_to_publish": false,
+      "allowed_to_redistribute": false,
+      "findings": [
+        {
+          "rule_code": "QUAL_STATUS_VALID",
+          "severity": "blocking",
+          "passed": true,
+          "message": "status QUARANTINED is known",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_IDENTITY_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "source identity fields are present",
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "rule_code": "QUAL_METADATA_RECORDED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "coverage, format, lineage and temporal metadata are recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_TEMPORAL_DATES_DISTINCT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "observation/boundary dates and publication/release dates are separate",
+          "detail": {
+            "temporal": {
+              "observation_or_boundary": "event date 2024-06-01; single observation, not a time series",
+              "publication_or_release": "seed record publication date 2024-06-01; not re-verified in Mission 019",
+              "version_date": "2024-06-01",
+              "processing_date": "not verified"
+            }
+          }
+        },
+        {
+          "rule_code": "QUAL_TECHNICAL_NOT_CLAIMED",
+          "severity": "info",
+          "passed": true,
+          "message": "technical qualification is not claimed; file-level CRS and geometry remain unverified",
+          "detail": {
+            "declared_crs": "unknown; seed crs_srid is null",
+            "actual_crs_status": "not_verified"
+          }
+        },
+        {
+          "rule_code": "QUAL_RESTRICTIVE_STATUS",
+          "severity": "info",
+          "passed": true,
+          "message": "QUARANTINED source resolves to no permissions",
+          "detail": {
+            "status": "QUARANTINED"
+          }
+        }
+      ],
+      "summary": {
+        "total": 6,
+        "blocking_failed": 0,
+        "warning_failed": 0
+      }
+    },
+    {
+      "source_id": "HYD-07",
+      "claimed_status": "QUARANTINED",
+      "effective_status": "QUARANTINED",
+      "permissions": {
+        "internal_view": false,
+        "internal_analysis": false,
+        "public_view": false,
+        "public_download": false,
+        "redistribution": false
+      },
+      "allowed_to_ingest": false,
+      "allowed_to_publish": false,
+      "allowed_to_redistribute": false,
+      "findings": [
+        {
+          "rule_code": "QUAL_STATUS_VALID",
+          "severity": "blocking",
+          "passed": true,
+          "message": "status QUARANTINED is known",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_IDENTITY_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "source identity fields are present",
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "rule_code": "QUAL_METADATA_RECORDED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "coverage, format, lineage and temporal metadata are recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_TEMPORAL_DATES_DISTINCT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "observation/boundary dates and publication/release dates are separate",
+          "detail": {
+            "temporal": {
+              "observation_or_boundary": "observed station water level/discharge/rainfall records; FFWC forecasts are model-derived",
+              "publication_or_release": "rolling web portals; access date 2026-12-15",
+              "version_date": "rolling",
+              "processing_date": "portal publication dates vary"
+            }
+          }
+        },
+        {
+          "rule_code": "QUAL_TECHNICAL_NOT_CLAIMED",
+          "severity": "info",
+          "passed": true,
+          "message": "technical qualification is not claimed; file-level CRS and geometry remain unverified",
+          "detail": {
+            "declared_crs": "not verified for BRIMS exports",
+            "actual_crs_status": "not_verified"
+          }
+        },
+        {
+          "rule_code": "QUAL_RESTRICTIVE_STATUS",
+          "severity": "info",
+          "passed": true,
+          "message": "QUARANTINED source resolves to no permissions",
+          "detail": {
+            "status": "QUARANTINED"
+          }
+        }
+      ],
+      "summary": {
+        "total": 6,
+        "blocking_failed": 0,
+        "warning_failed": 0
+      }
+    },
+    {
+      "source_id": "ENV-02",
+      "claimed_status": "LICENCE_REVIEWED",
+      "effective_status": "LICENCE_REVIEWED",
+      "permissions": {
+        "internal_view": false,
+        "internal_analysis": false,
+        "public_view": false,
+        "public_download": false,
+        "redistribution": false
+      },
+      "allowed_to_ingest": false,
+      "allowed_to_publish": false,
+      "allowed_to_redistribute": false,
+      "findings": [
+        {
+          "rule_code": "QUAL_STATUS_VALID",
+          "severity": "blocking",
+          "passed": true,
+          "message": "status LICENCE_REVIEWED is known",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_IDENTITY_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "source identity fields are present",
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "rule_code": "QUAL_METADATA_RECORDED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "coverage, format, lineage and temporal metadata are recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_TEMPORAL_DATES_DISTINCT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "observation/boundary dates and publication/release dates are separate",
+          "detail": {
+            "temporal": {
+              "observation_or_boundary": "maps represent 2020 and 2021; v100 released October 2021; v200 released 2022-10-28",
+              "publication_or_release": "v100 2021-10; v200 2022-10-28; Product User Manual v2.0",
+              "version_date": "v200",
+              "processing_date": "Sentinel-1/2 processing by ESA WorldCover consortium; exact date not stated"
+            }
+          }
+        },
+        {
+          "rule_code": "QUAL_TECHNICAL_NOT_CLAIMED",
+          "severity": "info",
+          "passed": true,
+          "message": "technical qualification is not claimed; file-level CRS and geometry remain unverified",
+          "detail": {
+            "declared_crs": "EPSG:4326; product documentation not file-verified",
+            "actual_crs_status": "not_verified"
+          }
+        },
+        {
+          "rule_code": "QUAL_LICENCE_EVIDENCE_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "licence evidence is recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_PERMISSIONS_DOCUMENTED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "all five permissions and term assessments are documented",
+          "detail": null
+        }
+      ],
+      "summary": {
+        "total": 7,
+        "blocking_failed": 0,
+        "warning_failed": 0
+      }
+    },
+    {
+      "source_id": "ENV-03",
+      "claimed_status": "LICENCE_REVIEWED",
+      "effective_status": "LICENCE_REVIEWED",
+      "permissions": {
+        "internal_view": false,
+        "internal_analysis": false,
+        "public_view": false,
+        "public_download": false,
+        "redistribution": false
+      },
+      "allowed_to_ingest": false,
+      "allowed_to_publish": false,
+      "allowed_to_redistribute": false,
+      "findings": [
+        {
+          "rule_code": "QUAL_STATUS_VALID",
+          "severity": "blocking",
+          "passed": true,
+          "message": "status LICENCE_REVIEWED is known",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_IDENTITY_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "source identity fields are present",
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "rule_code": "QUAL_METADATA_RECORDED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "coverage, format, lineage and temporal metadata are recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_TEMPORAL_DATES_DISTINCT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "observation/boundary dates and publication/release dates are separate",
+          "detail": {
+            "temporal": {
+              "observation_or_boundary": "reference years 2015-2019; each annual map uses a three-year epoch",
+              "publication_or_release": "Product User Manual issued 2021-03-31; collection 3",
+              "version_date": "3.0",
+              "processing_date": "2021 PUM; exact map production dates not stated"
+            }
+          }
+        },
+        {
+          "rule_code": "QUAL_TECHNICAL_NOT_CLAIMED",
+          "severity": "info",
+          "passed": true,
+          "message": "technical qualification is not claimed; file-level CRS and geometry remain unverified",
+          "detail": {
+            "declared_crs": "EPSG:4326; product documentation not file-verified",
+            "actual_crs_status": "not_verified"
+          }
+        },
+        {
+          "rule_code": "QUAL_LICENCE_EVIDENCE_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "licence evidence is recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_PERMISSIONS_DOCUMENTED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "all five permissions and term assessments are documented",
+          "detail": null
+        }
+      ],
+      "summary": {
+        "total": 7,
+        "blocking_failed": 0,
+        "warning_failed": 0
+      }
+    },
+    {
+      "source_id": "ENV-04",
+      "claimed_status": "LICENCE_REVIEWED",
+      "effective_status": "LICENCE_REVIEWED",
+      "permissions": {
+        "internal_view": false,
+        "internal_analysis": false,
+        "public_view": false,
+        "public_download": false,
+        "redistribution": false
+      },
+      "allowed_to_ingest": false,
+      "allowed_to_publish": false,
+      "allowed_to_redistribute": false,
+      "findings": [
+        {
+          "rule_code": "QUAL_STATUS_VALID",
+          "severity": "blocking",
+          "passed": true,
+          "message": "status LICENCE_REVIEWED is known",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_IDENTITY_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "source identity fields are present",
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "rule_code": "QUAL_METADATA_RECORDED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "coverage, format, lineage and temporal metadata are recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_TEMPORAL_DATES_DISTINCT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "observation/boundary dates and publication/release dates are separate",
+          "detail": {
+            "temporal": {
+              "observation_or_boundary": "Sentinel-2 L1C acquisitions from 2015-06-27 to present; near-real-time per scene",
+              "publication_or_release": "model/paper published 2022; V1 collection",
+              "version_date": "V1",
+              "processing_date": "near-real-time prediction per suitable scene; exact dates are scene metadata"
+            }
+          }
+        },
+        {
+          "rule_code": "QUAL_TECHNICAL_NOT_CLAIMED",
+          "severity": "info",
+          "passed": true,
+          "message": "technical qualification is not claimed; file-level CRS and geometry remain unverified",
+          "detail": {
+            "declared_crs": "native Sentinel-2 scene geometry/UTM; no single global CRS",
+            "actual_crs_status": "not_verified"
+          }
+        },
+        {
+          "rule_code": "QUAL_LICENCE_EVIDENCE_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "licence evidence is recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_PERMISSIONS_DOCUMENTED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "all five permissions and term assessments are documented",
+          "detail": null
+        }
+      ],
+      "summary": {
+        "total": 7,
+        "blocking_failed": 0,
+        "warning_failed": 0
+      }
+    },
+    {
+      "source_id": "ENV-05",
+      "claimed_status": "LICENCE_REVIEWED",
+      "effective_status": "LICENCE_REVIEWED",
+      "permissions": {
+        "internal_view": false,
+        "internal_analysis": false,
+        "public_view": false,
+        "public_download": false,
+        "redistribution": false
+      },
+      "allowed_to_ingest": false,
+      "allowed_to_publish": false,
+      "allowed_to_redistribute": false,
+      "findings": [
+        {
+          "rule_code": "QUAL_STATUS_VALID",
+          "severity": "blocking",
+          "passed": true,
+          "message": "status LICENCE_REVIEWED is known",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_IDENTITY_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "source identity fields are present",
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "rule_code": "QUAL_METADATA_RECORDED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "coverage, format, lineage and temporal metadata are recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_TEMPORAL_DATES_DISTINCT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "observation/boundary dates and publication/release dates are separate",
+          "detail": {
+            "temporal": {
+              "observation_or_boundary": "annual products 2001-present; v006 decommissioned 2023-07-31 so v6.1 applies",
+              "publication_or_release": "v6.1; exact publication date not verified",
+              "version_date": "6.1",
+              "processing_date": "annual processing after each observation year"
+            }
+          }
+        },
+        {
+          "rule_code": "QUAL_TECHNICAL_NOT_CLAIMED",
+          "severity": "info",
+          "passed": true,
+          "message": "technical qualification is not claimed; file-level CRS and geometry remain unverified",
+          "detail": {
+            "declared_crs": "MODIS sinusoidal grid; exact EPSG not verified",
+            "actual_crs_status": "not_verified"
+          }
+        },
+        {
+          "rule_code": "QUAL_LICENCE_EVIDENCE_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "licence evidence is recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_PERMISSIONS_DOCUMENTED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "all five permissions and term assessments are documented",
+          "detail": null
+        }
+      ],
+      "summary": {
+        "total": 7,
+        "blocking_failed": 0,
+        "warning_failed": 0
+      }
+    },
+    {
+      "source_id": "ENV-06",
+      "claimed_status": "QUARANTINED",
+      "effective_status": "QUARANTINED",
+      "permissions": {
+        "internal_view": false,
+        "internal_analysis": false,
+        "public_view": false,
+        "public_download": false,
+        "redistribution": false
+      },
+      "allowed_to_ingest": false,
+      "allowed_to_publish": false,
+      "allowed_to_redistribute": false,
+      "findings": [
+        {
+          "rule_code": "QUAL_STATUS_VALID",
+          "severity": "blocking",
+          "passed": true,
+          "message": "status QUARANTINED is known",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_IDENTITY_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "source identity fields are present",
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "rule_code": "QUAL_METADATA_RECORDED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "coverage, format, lineage and temporal metadata are recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_TEMPORAL_DATES_DISTINCT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "observation/boundary dates and publication/release dates are separate",
+          "detail": {
+            "temporal": {
+              "observation_or_boundary": "land-cover reference year 2015; BFI field inventory 2016-2019",
+              "publication_or_release": "Atlas published 2020; national report 2019/2021",
+              "version_date": "2015",
+              "processing_date": "2015 land-cover mapping; 2016-2019 inventory"
+            }
+          }
+        },
+        {
+          "rule_code": "QUAL_TECHNICAL_NOT_CLAIMED",
+          "severity": "info",
+          "passed": true,
+          "message": "technical qualification is not claimed; file-level CRS and geometry remain unverified",
+          "detail": {
+            "declared_crs": "BUTM2010 Transverse Mercator, WGS84 datum (BFI documentation; not file-verified)",
+            "actual_crs_status": "not_verified"
+          }
+        },
+        {
+          "rule_code": "QUAL_RESTRICTIVE_STATUS",
+          "severity": "info",
+          "passed": true,
+          "message": "QUARANTINED source resolves to no permissions",
+          "detail": {
+            "status": "QUARANTINED"
+          }
+        }
+      ],
+      "summary": {
+        "total": 6,
+        "blocking_failed": 0,
+        "warning_failed": 0
+      }
+    },
+    {
+      "source_id": "SAT-01",
+      "claimed_status": "LICENCE_REVIEWED",
+      "effective_status": "LICENCE_REVIEWED",
+      "permissions": {
+        "internal_view": false,
+        "internal_analysis": false,
+        "public_view": false,
+        "public_download": false,
+        "redistribution": false
+      },
+      "allowed_to_ingest": false,
+      "allowed_to_publish": false,
+      "allowed_to_redistribute": false,
+      "findings": [
+        {
+          "rule_code": "QUAL_STATUS_VALID",
+          "severity": "blocking",
+          "passed": true,
+          "message": "status LICENCE_REVIEWED is known",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_IDENTITY_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "source identity fields are present",
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "rule_code": "QUAL_METADATA_RECORDED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "coverage, format, lineage and temporal metadata are recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_TEMPORAL_DATES_DISTINCT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "observation/boundary dates and publication/release dates are separate",
+          "detail": {
+            "temporal": {
+              "observation_or_boundary": "Level-1 from 1972-present; global Level-2 from 1982-present; acquisition dates vary by scene",
+              "publication_or_release": "Collection 2; scene processing dates are separate metadata fields",
+              "version_date": "Collection 2",
+              "processing_date": "processing date is a per-scene metadata field, distinct from acquisition"
+            }
+          }
+        },
+        {
+          "rule_code": "QUAL_TECHNICAL_NOT_CLAIMED",
+          "severity": "info",
+          "passed": true,
+          "message": "technical qualification is not claimed; file-level CRS and geometry remain unverified",
+          "detail": {
+            "declared_crs": "UTM/WGS84 scene projection; per-scene metadata not file-verified",
+            "actual_crs_status": "not_verified"
+          }
+        },
+        {
+          "rule_code": "QUAL_LICENCE_EVIDENCE_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "licence evidence is recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_PERMISSIONS_DOCUMENTED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "all five permissions and term assessments are documented",
+          "detail": null
+        }
+      ],
+      "summary": {
+        "total": 7,
+        "blocking_failed": 0,
+        "warning_failed": 0
+      }
+    },
+    {
+      "source_id": "SAT-02",
+      "claimed_status": "LICENCE_REVIEWED",
+      "effective_status": "LICENCE_REVIEWED",
+      "permissions": {
+        "internal_view": false,
+        "internal_analysis": false,
+        "public_view": false,
+        "public_download": false,
+        "redistribution": false
+      },
+      "allowed_to_ingest": false,
+      "allowed_to_publish": false,
+      "allowed_to_redistribute": false,
+      "findings": [
+        {
+          "rule_code": "QUAL_STATUS_VALID",
+          "severity": "blocking",
+          "passed": true,
+          "message": "status LICENCE_REVIEWED is known",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_IDENTITY_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "source identity fields are present",
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "rule_code": "QUAL_METADATA_RECORDED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "coverage, format, lineage and temporal metadata are recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_TEMPORAL_DATES_DISTINCT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "observation/boundary dates and publication/release dates are separate",
+          "detail": {
+            "temporal": {
+              "observation_or_boundary": "L1C archive from 2015-07-04; L2A global operational from 2018-12-13; acquisition dates per scene",
+              "publication_or_release": "current processing baselines; reprocessing has occurred",
+              "version_date": "Collection 1 / current baseline",
+              "processing_date": "processing baseline and processing dates are separate scene metadata"
+            }
+          }
+        },
+        {
+          "rule_code": "QUAL_TECHNICAL_NOT_CLAIMED",
+          "severity": "info",
+          "passed": true,
+          "message": "technical qualification is not claimed; file-level CRS and geometry remain unverified",
+          "detail": {
+            "declared_crs": "UTM/WGS84 per tile; per-scene metadata not file-verified",
+            "actual_crs_status": "not_verified"
+          }
+        },
+        {
+          "rule_code": "QUAL_LICENCE_EVIDENCE_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "licence evidence is recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_PERMISSIONS_DOCUMENTED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "all five permissions and term assessments are documented",
+          "detail": null
+        }
+      ],
+      "summary": {
+        "total": 7,
+        "blocking_failed": 0,
+        "warning_failed": 0
+      }
+    },
+    {
+      "source_id": "HUM-03",
+      "claimed_status": "LICENCE_REVIEWED",
+      "effective_status": "LICENCE_REVIEWED",
+      "permissions": {
+        "internal_view": false,
+        "internal_analysis": false,
+        "public_view": false,
+        "public_download": false,
+        "redistribution": false
+      },
+      "allowed_to_ingest": false,
+      "allowed_to_publish": false,
+      "allowed_to_redistribute": false,
+      "findings": [
+        {
+          "rule_code": "QUAL_STATUS_VALID",
+          "severity": "blocking",
+          "passed": true,
+          "message": "status LICENCE_REVIEWED is known",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_IDENTITY_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "source identity fields are present",
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "rule_code": "QUAL_METADATA_RECORDED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "coverage, format, lineage and temporal metadata are recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_TEMPORAL_DATES_DISTINCT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "observation/boundary dates and publication/release dates are separate",
+          "detail": {
+            "temporal": {
+              "observation_or_boundary": "annual estimates 2015-2030; Bangladesh 100 m production date 2025-09-01",
+              "publication_or_release": "R2025A v1 alpha release; may change",
+              "version_date": "R2025A v1",
+              "processing_date": "2025-09-01 production date"
+            }
+          }
+        },
+        {
+          "rule_code": "QUAL_TECHNICAL_NOT_CLAIMED",
+          "severity": "info",
+          "passed": true,
+          "message": "technical qualification is not claimed; file-level CRS and geometry remain unverified",
+          "detail": {
+            "declared_crs": "EPSG:4326; not file-verified",
+            "actual_crs_status": "not_verified"
+          }
+        },
+        {
+          "rule_code": "QUAL_LICENCE_EVIDENCE_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "licence evidence is recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_PERMISSIONS_DOCUMENTED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "all five permissions and term assessments are documented",
+          "detail": null
+        }
+      ],
+      "summary": {
+        "total": 7,
+        "blocking_failed": 0,
+        "warning_failed": 0
+      }
+    },
+    {
+      "source_id": "HUM-04",
+      "claimed_status": "LICENCE_REVIEWED",
+      "effective_status": "LICENCE_REVIEWED",
+      "permissions": {
+        "internal_view": false,
+        "internal_analysis": false,
+        "public_view": false,
+        "public_download": false,
+        "redistribution": false
+      },
+      "allowed_to_ingest": false,
+      "allowed_to_publish": false,
+      "allowed_to_redistribute": false,
+      "findings": [
+        {
+          "rule_code": "QUAL_STATUS_VALID",
+          "severity": "blocking",
+          "passed": true,
+          "message": "status LICENCE_REVIEWED is known",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_IDENTITY_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "source identity fields are present",
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "rule_code": "QUAL_METADATA_RECORDED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "coverage, format, lineage and temporal metadata are recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_TEMPORAL_DATES_DISTINCT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "observation/boundary dates and publication/release dates are separate",
+          "detail": {
+            "temporal": {
+              "observation_or_boundary": "five-year estimates 1975-2030; 1975-2020 census/GPW-based, 2025-2030 projections",
+              "publication_or_release": "GHSL Data Package 2023",
+              "version_date": "R2023A",
+              "processing_date": "2023 package publication"
+            }
+          }
+        },
+        {
+          "rule_code": "QUAL_TECHNICAL_NOT_CLAIMED",
+          "severity": "info",
+          "passed": true,
+          "message": "technical qualification is not claimed; file-level CRS and geometry remain unverified",
+          "detail": {
+            "declared_crs": "ESRI:54009 (Mollweide) and EPSG:4326 variant; not file-verified",
+            "actual_crs_status": "not_verified"
+          }
+        },
+        {
+          "rule_code": "QUAL_LICENCE_EVIDENCE_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "licence evidence is recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_PERMISSIONS_DOCUMENTED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "all five permissions and term assessments are documented",
+          "detail": null
+        }
+      ],
+      "summary": {
+        "total": 7,
+        "blocking_failed": 0,
+        "warning_failed": 0
+      }
+    },
+    {
+      "source_id": "HUM-05",
+      "claimed_status": "LICENCE_REVIEWED",
+      "effective_status": "LICENCE_REVIEWED",
+      "permissions": {
+        "internal_view": false,
+        "internal_analysis": false,
+        "public_view": false,
+        "public_download": false,
+        "redistribution": false
+      },
+      "allowed_to_ingest": false,
+      "allowed_to_publish": false,
+      "allowed_to_redistribute": false,
+      "findings": [
+        {
+          "rule_code": "QUAL_STATUS_VALID",
+          "severity": "blocking",
+          "passed": true,
+          "message": "status LICENCE_REVIEWED is known",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_IDENTITY_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "source identity fields are present",
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "rule_code": "QUAL_METADATA_RECORDED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "coverage, format, lineage and temporal metadata are recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_TEMPORAL_DATES_DISTINCT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "observation/boundary dates and publication/release dates are separate",
+          "detail": {
+            "temporal": {
+              "observation_or_boundary": "CIESIN settlement estimates for 2015 based on census and ~0.5 m imagery; HDX resources labelled 2020 with 2019-2021 dates",
+              "publication_or_release": "Bangladesh v1.5 HDX resources dated 2019-2021",
+              "version_date": "1.5",
+              "processing_date": "resource dates 2019-2021; source imagery date varies spatially"
+            }
+          }
+        },
+        {
+          "rule_code": "QUAL_TECHNICAL_NOT_CLAIMED",
+          "severity": "info",
+          "passed": true,
+          "message": "technical qualification is not claimed; file-level CRS and geometry remain unverified",
+          "detail": {
+            "declared_crs": "EPSG:4326; not file-verified",
+            "actual_crs_status": "not_verified"
+          }
+        },
+        {
+          "rule_code": "QUAL_LICENCE_EVIDENCE_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "licence evidence is recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_PERMISSIONS_DOCUMENTED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "all five permissions and term assessments are documented",
+          "detail": null
+        }
+      ],
+      "summary": {
+        "total": 7,
+        "blocking_failed": 0,
+        "warning_failed": 0
+      }
+    },
+    {
+      "source_id": "HUM-06",
+      "claimed_status": "QUARANTINED",
+      "effective_status": "QUARANTINED",
+      "permissions": {
+        "internal_view": false,
+        "internal_analysis": false,
+        "public_view": false,
+        "public_download": false,
+        "redistribution": false
+      },
+      "allowed_to_ingest": false,
+      "allowed_to_publish": false,
+      "allowed_to_redistribute": false,
+      "findings": [
+        {
+          "rule_code": "QUAL_STATUS_VALID",
+          "severity": "blocking",
+          "passed": true,
+          "message": "status QUARANTINED is known",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_IDENTITY_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "source identity fields are present",
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "rule_code": "QUAL_METADATA_RECORDED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "coverage, format, lineage and temporal metadata are recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_TEMPORAL_DATES_DISTINCT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "observation/boundary dates and publication/release dates are separate",
+          "detail": {
+            "temporal": {
+              "observation_or_boundary": "release v5 describes estimate as of 2023-11-01; HDX listed a 2026-12-01 Bangladesh release",
+              "publication_or_release": "HDX Bangladesh release dated 2026-12-01; version/vintage not fully verified",
+              "version_date": "v5 / HDX release",
+              "processing_date": "not verified"
+            }
+          }
+        },
+        {
+          "rule_code": "QUAL_TECHNICAL_NOT_CLAIMED",
+          "severity": "info",
+          "passed": true,
+          "message": "technical qualification is not claimed; file-level CRS and geometry remain unverified",
+          "detail": {
+            "declared_crs": "H3/WGS84 indexing; exact CRS not verified",
+            "actual_crs_status": "not_verified"
+          }
+        },
+        {
+          "rule_code": "QUAL_RESTRICTIVE_STATUS",
+          "severity": "info",
+          "passed": true,
+          "message": "QUARANTINED source resolves to no permissions",
+          "detail": {
+            "status": "QUARANTINED"
+          }
+        }
+      ],
+      "summary": {
+        "total": 6,
+        "blocking_failed": 0,
+        "warning_failed": 0
+      }
+    },
+    {
+      "source_id": "HUM-07",
+      "claimed_status": "QUARANTINED",
+      "effective_status": "QUARANTINED",
+      "permissions": {
+        "internal_view": false,
+        "internal_analysis": false,
+        "public_view": false,
+        "public_download": false,
+        "redistribution": false
+      },
+      "allowed_to_ingest": false,
+      "allowed_to_publish": false,
+      "allowed_to_redistribute": false,
+      "findings": [
+        {
+          "rule_code": "QUAL_STATUS_VALID",
+          "severity": "blocking",
+          "passed": true,
+          "message": "status QUARANTINED is known",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_IDENTITY_PRESENT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "source identity fields are present",
+          "detail": {
+            "missing": []
+          }
+        },
+        {
+          "rule_code": "QUAL_METADATA_RECORDED",
+          "severity": "blocking",
+          "passed": true,
+          "message": "coverage, format, lineage and temporal metadata are recorded",
+          "detail": null
+        },
+        {
+          "rule_code": "QUAL_TEMPORAL_DATES_DISTINCT",
+          "severity": "blocking",
+          "passed": true,
+          "message": "observation/boundary dates and publication/release dates are separate",
+          "detail": {
+            "temporal": {
+              "observation_or_boundary": "enumeration 2022-06-15 to 2022-06-21",
+              "publication_or_release": "preliminary report 2022; national report November 2023; district/community reports through 2025",
+              "version_date": "PHC 2022",
+              "processing_date": "report publication dates vary; post-enumeration check (PEC) adjusted total 169.83 million vs enumerated 165,158,616"
+            }
+          }
+        },
+        {
+          "rule_code": "QUAL_TECHNICAL_NOT_CLAIMED",
+          "severity": "info",
+          "passed": true,
+          "message": "technical qualification is not claimed; file-level CRS and geometry remain unverified",
+          "detail": {
+            "declared_crs": "not applicable to aggregate tables; census mapping geography not verified",
+            "actual_crs_status": "not_verified"
+          }
+        },
+        {
+          "rule_code": "QUAL_RESTRICTIVE_STATUS",
+          "severity": "info",
+          "passed": true,
+          "message": "QUARANTINED source resolves to no permissions",
+          "detail": {
+            "status": "QUARANTINED"
+          }
+        }
+      ],
+      "summary": {
+        "total": 6,
+        "blocking_failed": 0,
+        "warning_failed": 0
+      }
+    }
+  ]
+}

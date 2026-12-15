@@ -1,0 +1,184 @@
+{
+  "mission": "018",
+  "generated_at": "2026-12-15T18:30:37Z",
+  "machine": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 165 Stepping 3, GenuineIntel",
+    "cpu_count": 8,
+    "python": "3.14.5"
+  },
+  "database": {
+    "postgresql": "PostgreSQL 16.4 (Debian 16.4-1.pgdg110+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 10.2.1-6) 10.2.1 20210110, 64-bit",
+    "postgis": "POSTGIS=\"3.4.3 e365945\" [EXTENSION] PGSQL=\"160\" GEOS=\"3.9.0-CAPI-1.16.2\" PROJ=\"7.2.1 NETWORK_ENABLED=OFF URL_ENDPOINT=https://cdn.proj.org USER_WRITABLE_DIRECTORY=/var/lib/postgresql/.local/share/proj DATABASE_PATH=/usr/share/proj/proj.db\" LIBXML=\"2.9.10\" LIBJSON=\"0.15\" LIBPROTOBUF=\"1.3.3\" WAGYU=\"0.5.0 (Internal)\""
+  },
+  "config": {
+    "sizes": [
+      500000
+    ],
+    "repeats": 3,
+    "tile_zoom": 12,
+    "ceiling_ms": {
+      "bbox_query_p95": 5000,
+      "attribute_query_p95": 5000,
+      "join_p95": 10000,
+      "tile_p95": 5000,
+      "operation_ms": 120000,
+      "staging_median": 900000,
+      "raster_window_p95": 5000
+    }
+  },
+  "method": "Synthetic deterministic point datasets near 20 E 60 N. Each size profile is a separate staged source; query/join/tile latency is median and p95 of repeated executions on one machine. Operation jobs run once through the real worker and their derived artifacts are validated. Raster window latency reads a synthetic 512x512 tiled DEFLATE fixture. No real dataset is used.",
+  "profiles": {
+    "points/500000": {
+      "profile": "points/500000",
+      "features": 500000,
+      "payload_bytes": 74914497,
+      "staging_ms": 242294.59,
+      "staging_peak_python_bytes": 753473044,
+      "bbox_query": {
+        "runs": 3,
+        "median_ms": 56.36,
+        "p95_ms": 101.34,
+        "min_ms": 52.85,
+        "max_ms": 101.34,
+        "total": 5112
+      },
+      "bbox_plan": {
+        "node_types": [
+          "Bitmap Heap Scan",
+          "Bitmap Index Scan"
+        ],
+        "index_names": [
+          "ix_vector_source_feature_geom"
+        ],
+        "seq_scans": 0,
+        "gist_used": true
+      },
+      "attribute_query": {
+        "runs": 3,
+        "median_ms": 54.34,
+        "p95_ms": 55.19,
+        "min_ms": 52.07,
+        "max_ms": 55.19,
+        "total": 250000
+      },
+      "join_intersects": {
+        "runs": 3,
+        "median_ms": 80.0,
+        "p95_ms": 81.5,
+        "min_ms": 79.58,
+        "max_ms": 81.5,
+        "total": 40804,
+        "candidate_pairs": 40804
+      },
+      "join_plan": {
+        "node_types": [
+          "Aggregate",
+          "Index Scan",
+          "Nested Loop"
+        ],
+        "index_names": [
+          "ix_vector_source_feature_geom",
+          "ix_vector_source_feature_source"
+        ],
+        "seq_scans": 0,
+        "gist_used": true
+      },
+      "tile": {
+        "runs": 2,
+        "median_ms": 814.02,
+        "p95_ms": 1033.98,
+        "min_ms": 594.06,
+        "max_ms": 1033.98,
+        "features": 20000,
+        "bytes": 935743
+      },
+      "operations": {
+        "area": {
+          "status": "succeeded",
+          "ms": 775.31,
+          "features_out": null,
+          "count": null
+        },
+        "distance": {
+          "status": "succeeded",
+          "ms": 1794.55,
+          "features_out": null,
+          "count": null
+        },
+        "count_within": {
+          "status": "succeeded",
+          "ms": 300.01,
+          "features_out": null,
+          "count": 124256
+        },
+        "buffer_geodesic": {
+          "status": "skipped",
+          "reason": "geometry-writing buffer on all features is outside this regression baseline"
+        }
+      },
+      "table": {
+        "rows": 500000
+      },
+      "ceiling_checks": {
+        "bbox_p95": true,
+        "attribute_p95": true,
+        "join_p95": true,
+        "tile_p95": true,
+        "staging_median": true,
+        "operations": true
+      }
+    }
+  },
+  "raster_windows": {
+    "window_64x64": {
+      "runs": 7,
+      "median_ms": 0.26,
+      "p95_ms": 22.51,
+      "min_ms": 0.2,
+      "max_ms": 22.51,
+      "width": 512,
+      "height": 512,
+      "dtype": "uint16",
+      "nodata": 0.0,
+      "valid_count": 4095,
+      "ceiling_ok": true
+    },
+    "window_128x128": {
+      "runs": 7,
+      "median_ms": 0.28,
+      "p95_ms": 0.34,
+      "min_ms": 0.28,
+      "max_ms": 0.34,
+      "width": 512,
+      "height": 512,
+      "dtype": "uint16",
+      "nodata": 0.0,
+      "valid_count": 16383,
+      "ceiling_ok": true
+    },
+    "window_256x256": {
+      "runs": 7,
+      "median_ms": 0.59,
+      "p95_ms": 1.12,
+      "min_ms": 0.55,
+      "max_ms": 1.12,
+      "width": 512,
+      "height": 512,
+      "dtype": "uint16",
+      "nodata": 0.0,
+      "valid_count": 65535,
+      "ceiling_ok": true
+    }
+  },
+  "mission016_reference": {
+    "points-simple/500000": {
+      "staging_ms": 280713.93,
+      "bbox_p95_ms": 7.74,
+      "attribute_p95_ms": 733.5,
+      "join_p95_ms": 482.45,
+      "tile_p95_ms": 213.58
+    }
+  },
+  "failures": []
+}
