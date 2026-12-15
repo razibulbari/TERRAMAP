@@ -107,24 +107,28 @@ Unavoidable or intentionally left on C::
 - Old Docker installer leftovers (34 MB, no installation or data).
 - User temporary files and other non-TERRAMAP data.
 
-## 7. Docker plan (installation pending reboot)
+## 7. Docker installation (completed 2026-12-15 after reboot)
 
-- `VirtualMachinePlatform` and `Microsoft-Windows-Subsystem-Linux` are enabled
-  (state 1). Windows still reports a pending reboot
-  (`RebootPending`/`PendingFileRenameOperations`), so installation was not
-  started.
-- Installer: `D:\Development\Installers\DockerDesktopInstaller.exe`.
-- After reboot, install with Docker Desktop's supported CLI options:
-  `install --quiet --accept-license --backend=wsl-2 --installation-dir "D:\Development\Tools\Docker" --wsl-default-data-root "D:\Docker\wsl"`.
-- Confirm the active data location in Docker Desktop settings
-  (`DataFolder`/disk image location under `D:\Docker`), verify `docker info`
-  reports the D: paths, and confirm the disk image is not on C:.
-- Docker-managed WSL distributions must not be exported, imported or unlinked
-  manually; only Docker Desktop settings may manage them.
-- WSL has no user-managed distributions to relocate.
+- Installed from `D:\Development\Installers\DockerDesktopInstaller.exe` with
+  `install --quiet --accept-license --backend=wsl-2 --installation-dir=D:\Development\Tools\Docker --wsl-default-data-root=D:\Docker\wsl`.
+  Installer exit code 0; install log is
+  `D:\Development\Backups\docker-install-2026-12-15.log`.
+- Docker Desktop 4.102.0, Docker Engine 29.10.1, Docker Compose v5.8.1.
+- Application binaries: `D:\Development\Tools\Docker` (3.2 GB).
+- Data: `D:\Docker\wsl\disk\docker_data.vhdx` (about 4.4 GB) and
+  `D:\Docker\wsl\main\ext4.vhdx` (100 MB). No VHDX exists on C:.
+- Only small Docker files remain on C: (`C:\Program Files\Docker\cli-plugins`,
+  34 MB of old installer leftovers and log files under
+  `C:\Users\Kitsune\AppData\Local\Docker`).
+- One Docker-managed WSL distribution (`docker-desktop`) exists in
+  `D:\Docker\wsl`; it is not manipulated outside Docker Desktop.
+- Docker data persisted after `docker desktop restart`; containers restarted
+  automatically and database rows were still present. C: free space after
+  Docker: 13.30 GB; D: free: 136.98 GB.
 
 ## 8. Remaining actions requiring user interaction
 
-1. Reboot Windows to finish the pending servicing operations.
-2. Confirm the reboot so Docker Desktop can be installed on D: and Docker
-   lifecycle verification for Mission 017 (V-213) can continue.
+- The reboot is complete and Docker is operational; no action is required for
+  the migration.
+- Docker lifecycle verification for Mission 017 (V-213) is recorded in
+  `docs/quality/mission-017-report.md` section 10.

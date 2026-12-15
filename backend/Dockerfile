@@ -18,7 +18,9 @@ COPY requirements.txt requirements-dev.txt ./
 RUN pip install --upgrade pip && pip install -r requirements.txt
 
 FROM dependencies AS runtime
-RUN useradd --create-home --shell /bin/bash terramap
+RUN useradd --create-home --shell /bin/bash terramap \
+ && mkdir -p /data \
+ && chown terramap:terramap /data
 COPY --chown=terramap:terramap . /app
 USER terramap
 ENV TERRAMAP_STORAGE_ROOT=/data

@@ -167,17 +167,21 @@ cd backend && python -m app.cli check-storage
 | Frontend shows "API not reachable" | Backend is not on 127.0.0.1:8000 |
 | Bootstrap refused | Already completed, or the flag is false |
 
-## 9b. Docker (authored, not yet verified on this machine)
+## 9b. Docker
 
 ```bash
 docker compose up --build               # integration profile
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up   # hot reload
 ```
 
-Services: `db` (PostGIS 16-3.4), `backend`, `worker`, `frontend`. Data is kept
-in the named volumes `terramap-db-data` and `terramap-storage`. No Docker
-runtime was available on the machine that produced this repository, so the
-images were not built or run; see `docs/quality/mission-017-report.md`.
+Services: `db` (PostGIS 16-3.4), one-shot `migrate`, `backend`, `worker`,
+`frontend`. The `migrate` service waits for the database, applies
+`alembic upgrade head`, and exits 0 before the backend and worker start. Data
+is kept in the named volumes `terramap-db-data` and `terramap-storage`.
+
+Verified with Docker Desktop on 2026-12-15 (Docker Engine 29.10.1, Compose
+v5.8.1; application on `D:/Development/Tools/Docker`, data on `D:/Docker`).
+See `docs/quality/mission-017-report.md` §10.
 
 ## 10. Windows notes
 

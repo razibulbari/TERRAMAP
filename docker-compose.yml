@@ -22,6 +22,29 @@ services:
       retries: 20
     restart: unless-stopped
 
+  migrate:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: terramap-migrate
+    env_file: .env
+    environment:
+      TERRAMAP_DATABASE_URL: postgresql+psycopg://${TERRAMAP_DB_USER:-terramap}:${TERRAMAP_DB_PASSWORD:-terramap}@db:5432/${TERRAMAP_DB_NAME:-terramap}
+      TERRAMAP_STORAGE_ROOT: /data
+    command:
+      - sh
+      - -c
+      - |
+        until python -c "import os; from sqlalchemy import create_engine; create_engine(os.environ['TERRAMAP_DATABASE_URL']).connect().close(); print('database ready')"; do
+          echo "waiting for database"
+          sleep 2
+        done
+        alembic upgrade head
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
   backend:
     build:
       context: ./backend
@@ -38,6 +61,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/v1/health"]
       interval: 10s
@@ -58,9 +83,13 @@ services:
     volumes:
       - terramap-storage:/data
     command: ["python", "-m", "app.modules.processing.worker", "--poll", "2"]
+    healthcheck:
+      disable: true
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
       backend:
         condition: service_healthy
     restart: unless-stopped

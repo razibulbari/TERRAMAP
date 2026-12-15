@@ -1,6 +1,6 @@
 # Mission 017 — Repository Stabilization, CI Verification, GitHub Publication and Docker Readiness
 
-Date: 2026-12-14. Status: Level 1 partial, Level 2 not achieved, Level 3 not achieved.
+Date: 2026-12-14. Updated: 2026-12-15. Status: Level 1 achieved, Level 2 achieved (Docker Compose, synthetic data), Level 3 not achieved.
 Synthetic data only (Aster Vale). No real dataset, licence decision or
 measurement beyond the synthetic scope.
 
@@ -119,21 +119,66 @@ Files added: `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf`,
 - Multi-stage builds, non-root user in the backend image, health checks,
   named volumes for database and storage, environment-based configuration,
   loopback-only published ports.
-- No Docker runtime was available on the build machine, so the images were not
-  built and the lifecycle was not executed. Level 2 is not claimed.
+- No Docker runtime was available when these files were authored. On
+  2026-12-15 Docker Desktop was installed on D: and the images and Compose
+  lifecycle were built and verified; see section 10. Three defects were found
+  and fixed there.
 
 ## 10. Docker lifecycle test results
 
-In progress. The Windows features `Microsoft-Windows-Subsystem-Linux` and
-`VirtualMachinePlatform` were enabled successfully; a reboot is required before
-WSL2 and Docker Desktop can start. The Docker Desktop installer (577 MB) is
-downloaded. On 2026-12-15 the installer was moved to
-`D:/Development/Installers/DockerDesktopInstaller.exe` and the development
-environment was relocated to D: (see
-`docs/quality/development-environment-migration.md`). After the reboot,
-install Docker Desktop with its installation and WSL data paths on D:, start
-Docker Desktop, then run `docker compose up --build` and walk the 17 steps in
-the mission. The images and Compose lifecycle have not yet been executed.
+Date: 2026-12-15. Status: passed, with the limitation in step 18.
+
+Environment:
+
+- Docker Desktop 4.102.0, Docker Engine 29.10.1, Docker Compose v5.8.1.
+- Installer: `D:/Development/Installers/DockerDesktopInstaller.exe` (SHA-256
+  `2316010B90643B9B762B57BB3B1711994A1B508478513D24CB63D6B24A9E2862`).
+- Application directory: `D:/Development/Tools/Docker` (3.2 GB).
+- Docker data: `D:\Docker\wsl\disk\docker_data.vhdx` and
+  `D:\Docker\wsl\main\ext4.vhdx`. No VHDX file exists under
+  `C:\Users\Kitsune\AppData\Local\Docker`.
+- Commands ran from `D:/Development/TERRAMAP` with an ignored local `.env`
+  that holds generated session and demo secrets.
+
+| # | Check | Result |
+|---|---|---|
+| 1 | `docker version` | Client and server 29.10.1 |
+| 2 | `docker compose version` | v5.8.1 |
+| 3 | `docker compose config` (main and dev override) | valid |
+| 4 | `docker compose up --build -d` on empty volumes | all images built; db from `postgis/postgis:16-3.4` |
+| 5 | One-shot `migrate` service on a fresh database | waited for database, applied 0001 to 0018, exit 0 |
+| 6 | Service health | `db`, `backend`, `frontend` healthy; `worker` running; `migrate` exited 0 |
+| 7 | `GET /api/v1/health` | `{"status":"ok"}` |
+| 8 | `GET /api/v1/ready` | db, storage, cache and range self-test true; status `ready` |
+| 9 | `GET /api/v1/version` | app 0.1.0, environment local, API `/api/v1` |
+| 10 | Frontend `http://127.0.0.1:5173/` and `/api/v1/health` through nginx | HTTP 200; `{"status":"ok"}` |
+| 11 | Reference seed `python -m app.seed` | crs=4, license=9, publisher=4, region=17, dataset=4, dataset_version=4, settings=4 |
+| 12 | Storage self-test `python -m app.cli check-storage` | byte-range self-test ok |
+| 13 | PostGIS checks | PostGIS 3.4.3; EPSG:4326 present; 0.01 degree at 60 N measures 558.0 m |
+| 14 | Backup and restore | dump 725,570 bytes restored into `terramap_restore`; table counts, lineage, derived products, 13 storage objects (6,169,792 bytes) and manifest SHA-256 `18629e1e...` equal |
+| 15 | Docker Desktop restart | engine ready; containers restarted automatically; dataset=4, license=9, alembic=0018 and `/api/v1/ready` still present |
+| 16 | Storage location | VHDX files remain on D: after restart; no VHDX on C: |
+| 17 | Logs | no worker crashes after the fixes below |
+| 18 | Mission 016 demo builder in the container | failed: `ADOPTION_CONFLICT` because intersection and difference outputs are byte-identical under PostGIS 3.4.3/GEOS 3.9 |
+
+Defects found and fixed during the lifecycle run:
+
+- `backend/Dockerfile`: `/data` is now created and owned by `terramap` in the
+  runtime image. Without this, a fresh named volume was root-owned and the
+  backend could not create `bronze/`.
+- `docker-compose.yml`: added a one-shot `migrate` service with a database wait
+  loop. `backend` and `worker` now start only after migrations complete. This
+  fixes the worker crash loop on a fresh database and the race with database
+  initialization.
+- `docker-compose.yml`: the worker disables the image HTTP health check,
+  because the worker does not serve HTTP.
+
+Limitation: the Mission 016 demonstration fixture calls `adopt_product` for
+both `intersection` and `difference`; on PostGIS 3.4.3 the two results have the
+same bytes, and the asset checksum constraint correctly refuses the duplicate.
+The reference seed, PostGIS operations, API, storage and backup checks passed.
+The demo fixture needs a geometry/schema adjustment for the PostGIS 3.4 target;
+it is tracked as follow-up work, not part of the Docker lifecycle.
 
 ## 11. Backup and restore
 
@@ -153,11 +198,12 @@ Evidence: `docs/quality/` fingerprints `fp-source.json` and `fp-restore.json`.
 
 ## 12. Production readiness assessment
 
-- Level 1 (development): partially. Clean checkout builds the backend and
-  frontend; the Docker image was not built.
-- Level 2 (integration): not achieved. Docker lifecycle and backup/restore
-  evidence exists for the database and storage, but the containerized
-  application lifecycle was not executed.
+- Level 1 (development): achieved. Clean checkout builds the backend,
+  frontend and Docker images on this machine.
+- Level 2 (integration): achieved for the single-host Docker Compose stack on
+  synthetic data. Build, migrations, health checks, seed, PostGIS checks,
+  frontend proxy, backup/restore and restart persistence passed on
+  2026-12-15.
 - Level 3 (production): not achieved. Missing: hardened image pinning and
   scanning, secret management beyond env files, operational monitoring,
   tested backup and recovery on the real deployment target, resource limits,
@@ -182,9 +228,7 @@ https://github.com/razibulbari/TERRAMAP/actions/runs/49257912138
 
 ## 15. Remaining blockers and deferred work
 
-- GitHub repository destination and authorization (V-218).
-- Docker runtime for image build and lifecycle verification (V-213).
-- GitHub runner execution (V-207).
+- Mission 016 demo fixture collision on PostGIS 3.4.3 (see section 10).
 - Human screen-reader audit (V-32).
 - Real datasets and licence approval (V-01 to V-08).
 - PMTiles delivery (V-204), S3/MinIO adapters (V-09), STAC generation
@@ -192,7 +236,7 @@ https://github.com/razibulbari/TERRAMAP/actions/runs/49257912138
 
 ## 16. Register IDs
 
-Closed: V-205, V-206, V-208, V-209, V-210, V-211, V-212, V-214, V-215.
-Partial: V-216, V-217.
-Open: V-207, V-213, V-218. V-01 to V-08, V-09, V-11, V-12, V-13, V-21,
-V-32, V-77, V-203, V-204 remain unchanged.
+Closed: V-205, V-206, V-207, V-208, V-209, V-210, V-211, V-212, V-213,
+V-214, V-215, V-217, V-218.
+Partial: V-216.
+Open: V-01 to V-08, V-09, V-11, V-12, V-13, V-21, V-32, V-77, V-203, V-204.

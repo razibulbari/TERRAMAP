@@ -89,15 +89,15 @@ cp .env.example .env
 docker compose up --build
 ```
 
-This starts PostgreSQL + PostGIS, the API, the worker and the frontend. Data is
-kept in named volumes (`terramap-db-data`, `terramap-storage`). For local
-development with hot reload use `docker compose -f docker-compose.yml -f
-docker-compose.dev.yml up`. See `docs/dev-setup.md` and the Docker section of
-`docs/operations.md`.
+This starts PostgreSQL + PostGIS, a one-shot `migrate` service (applies the
+migration chain before the API and worker start), the API, the worker and the
+frontend. Data is kept in named volumes (`terramap-db-data`,
+`terramap-storage`). For local development with hot reload use
+`docker compose -f docker-compose.yml -f docker-compose.dev.yml up`. See
+`docs/dev-setup.md` and the Docker section of `docs/operations.md`.
 
-Docker images were authored but could not be built on the machine that
-produced this repository (no Docker runtime); the compose file is validated
-structurally only. See `docs/quality/mission-017-report.md`.
+Docker images and the Compose lifecycle were built and verified with Docker
+Desktop on 2026-12-15. See `docs/quality/mission-017-report.md`.
 
 ## Database configuration
 
@@ -124,9 +124,9 @@ npm run build
 
 The CI workflow (`.github/workflows/ci.yml`) runs backend unit tests, the
 migration chain and integration tests against a PostGIS service, the Rust
-extension, a writer interoperability check and the frontend checks. It has not
-been executed on a GitHub runner from this repository yet; the local run
-equivalents are recorded in `docs/quality/mission-017-report.md`.
+extension, a writer interoperability check and the frontend checks. The
+workflow passed on GitHub Actions (run 49257912138); see
+`docs/quality/mission-017-report.md`.
 
 ## Current limitations
 
