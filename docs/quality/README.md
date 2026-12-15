@@ -1,5 +1,20 @@
 # Quality evidence
 
+## Mission 019 — dataset readiness and geographic data qualification
+
+| File | What it records |
+|---|---|
+| `mission-019-report.md` | Mission 019 findings, qualification decisions, Khulna boundary, CRS, tests, Docker, CI and limits |
+| `mission-019-source-inventory.md` | 34 candidate sources across administrative, terrain, hydrology, land cover, satellite and population themes |
+| `mission-019-qualification-matrix.md` | Status model, use-specific permission matrix, lineage, quarantine/rejection reasons |
+| `mission-019-licence-register.md` | Licence evidence, attribution, redistribution and access conditions |
+| `mission-019-boundary-report.md` | Khulna administrative boundary candidate assessment and explicit unverified items |
+| `mission-019-crs-matrix.md` | Declared/actual CRS evidence, vertical datums and recommended analytical CRS strategies |
+| `mission-019-data-readiness.md` | Terrain/hydrology readiness, temporal metadata, validation rules, independence and carry-forward |
+| `mission-019-sources.json` | Machine-readable source evidence manifest (all permissions false) |
+| `mission-019-qualification.json` | Gate evaluation of the source manifest |
+| `mission-019-bench-500k.json` / `.md` | Mission 019 carry-forward 500 000-feature synthetic benchmark (0 ceiling failures; staging and tile limits recorded) |
+
 ## Mission 016 — vector performance and scalable map delivery
 
 | File | What it records |

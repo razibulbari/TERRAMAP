@@ -3,7 +3,9 @@
 Scientific GIS and spatial analysis platform. Current demonstration data is the
 synthetic **Aster Vale** dataset (a fictional 4 km × 4 km area at 20° E,
 60° N). TERRAMAP does not ship with real geographic data, and no real dataset
-has been approved for use.
+has been approved for use. Mission 019 assessed 34 candidate sources for Khulna
+District and qualified none for ingestion, publication or redistribution; see
+`docs/quality/mission-019-report.md`.
 
 ## Architecture
 
@@ -31,12 +33,15 @@ See `docs/capability-matrix.md` for the full matrix. In short:
   licence-gated layer discovery, raster processing pipeline with derived
   products and adoption, vector processing on PostGIS (staging, validation,
   repair, queries, joins, jobs, provenance), on-demand MVT vector tiles, the
-  synthetic Aster Vale demonstration map, and a geospatial correctness
-  baseline (analytic vector/raster tests, explicit tolerances; see
-  `docs/quality/mission-018-report.md`).
+  synthetic Aster Vale demonstration map, a geospatial correctness baseline
+  (analytic vector/raster tests, explicit tolerances; see
+  `docs/quality/mission-018-report.md`), and a source qualification gate model
+  with a 34-source evidence manifest (`docs/quality/mission-019-report.md`).
 - Deferred: PMTiles archive delivery (ADR-018), S3/MinIO storage adapters,
   STAC generation, rasterio/GDAL adoption.
-- Blocked: real datasets and licence approval (V-01 to V-08).
+- Blocked: real datasets and licence approval (V-01 to V-08). Mission 019
+  found no qualified Khulna boundary, terrain, hydrology, land-cover, imagery or
+  population dataset; all use permissions remain denied.
 
 ## Technology stack
 

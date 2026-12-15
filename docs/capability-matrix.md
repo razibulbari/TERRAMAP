@@ -16,6 +16,7 @@ Statuses reflect recorded evidence, not implementation intent. See
 | Concurrency 1/2/4/8 users with zero errors | Mission 017; `docs/quality/mission-017-concurrency.json` |
 | Backup and restore in a disposable environment | Mission 017; `docs/quality/` fingerprints (12 layers, 13 objects, 48 tiles identical). Mission 018 Docker run: 737 389-byte dump, equal fingerprints, 13 storage objects |
 | Geospatial correctness baseline (analytic vector algebra, CRS/units, raster pixel and NoData/NaN parity, tolerances) | Mission 018; 16 unit + 22 integration tests, `docs/quality/mission-018-report.md`, `mission-018-bench.json` / `.md`, `mission-018-fixtures.json`, `mission-018-demo.json` |
+| Source qualification gate model and evidence manifest (technical vs legal separation, default deny, duplicate-ingestion rules) | Mission 019; 22 unit tests in `test_source_qualification.py`; 34 sources assessed; `docs/quality/mission-019-*.md/json`; **no source approved and no real dataset ingested** |
 
 ## Implemented but partially verified
 
@@ -23,12 +24,12 @@ Statuses reflect recorded evidence, not implementation intent. See
 |---|---|
 | Attribute filters at 500 000 features | 733 ms p95, scan over JSONB (V-203) |
 | Staging memory and time at 500 000 features | 753 MB peak, 280.7 s (V-203) |
-| Rust accelerator | Optional, off by default; not installed in the runtime Docker image; local `cargo` absent in Mission 018 (V-234) |
+| Rust accelerator | Optional, off by default; not installed in the runtime Docker image; local `cargo 1.100.1` / `rustc 1.100.1` now present and Rust tests/clippy passed in Mission 019 (V-234, V-248) |
 | Accessibility (automated) | axe 0 violations on the demo workspace; no human screen-reader audit (V-32) |
 | CI execution | Workflow runs on GitHub Actions (Mission 017 run 49257912138 passed); Mission 018 run recorded in `docs/quality/mission-018-report.md` V-235 |
 | Geodesic buffer accuracy | Polygonal approximation with configured segment count; vertex error 0.098 % at 100 m with 64 segments; demo uses 16 segments |
 | Raster georeferencing | Affine GeoTIFF tags only; ModelTransformation unsupported; four raster operations (`summary_statistics`, `masked_statistics`, `range_mask`, `window_extract`) |
-| 500 000-feature profile | Mission 016 reference only; not re-run in the Mission 018 baseline (V-203/V-234) |
+| 500 000-feature profile | Mission 019 re-run passed ceilings: staging 242.3 s / 753 MB peak, bbox p95 101 ms, attribute p95 55 ms, join p95 82 ms, tile p95 1 034 ms; 0 failures. Staging time/memory and tile latency remain limits (Mission 016 reference; V-203/V-234/V-251) |
 
 ## Experimental
 
@@ -50,7 +51,8 @@ Statuses reflect recorded evidence, not implementation intent. See
 
 | Capability | Reason |
 |---|---|
-| Real datasets and licence approval | V-01 to V-08 open; ADM-01 quarantined |
+| Real datasets and licence approval | V-01 to V-08 open; ADM-01 quarantined; Mission 019 qualified no source (34 assessed, 18 licence-reviewed, 12 quarantined, 3 rejected, 1 metadata-reviewed) |
+| Real Khulna boundary, terrain or hydrology data | No boundary source qualified; no real DEM or hydrology source approved; file-level CRS/geometry/hydrology checks not performed (V-237 to V-245) |
 | Public download and redistribution | Default deny; no licence grants them |
 | Basemap provider | ADR-009: neutral background and generated graticule only |
 | Microservices | Rule 5: no microservices |

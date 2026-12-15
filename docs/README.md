@@ -18,7 +18,8 @@
 | `mission-002-reconstruction.md` | Reconstructed historical record for Mission 002, with uncertainty marked (Mission 017) |
 | `capability-matrix.md` | Capability matrix: implemented/verified, partial, experimental, deferred, unsupported, blocked |
 | `gis-architecture.md` | Dataset, version, layer and source contracts; map layer API (Mission 007) |
-| `source-qualification.md` | Candidate boundary sources, licence evidence and the ingestion specification (Mission 008) |
+| `source-qualification.md` | Candidate boundary sources, licence evidence and the ingestion specification (Mission 008; historical baseline reassessed in Mission 019) |
+| `quality/mission-019-report.md` | Mission 019 dataset readiness, qualification evidence, Khulna boundary assessment, CRS/datum matrix, validation and limits |
 | `ingestion-architecture.md` | Pipeline stages, CRS service, vector and raster pathways, register of limitations and performance (Mission 009) |
 | `interoperability.md` | External GeoTIFF and COG validation, vector format matrix, dependency weights, recommended production formats (Mission 010) |
 | `raster-processing.md` | Pixel decoding, windowed reads, operations, COG access, format matrix and benchmarks (Mission 011) |
@@ -52,6 +53,7 @@
 | ADR-016 | Vector processing on PostGIS: PostGIS is the only geometry engine, staging copies with checksum checks, validation and repair are separate, property names are bound, measurement mode and unit are explicit, layers point at the asset they render, 200 000-feature threshold stays provisional |
 | ADR-017 | Vector tile delivery: PostGIS renders MVT on request, the backend chooses the delivery mode, tiles are display copies, authorization runs before rendering, cache policy follows the licence |
 | ADR-018 | PMTiles archive delivery deferred: no eligible public layer, no verified byte-range backend, on-demand tiles already meet the measured need |
+| ADR-019 | Source qualification statuses and use-specific gates: technical qualification separate from legal permission, default deny, file/CRS evidence required, no schema change in Mission 019 |
 
 ## Reading order for a new development agent
 
