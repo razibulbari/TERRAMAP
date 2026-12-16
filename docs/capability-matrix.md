@@ -26,7 +26,7 @@ Statuses reflect recorded evidence, not implementation intent. See
 | Staging memory and time at 500 000 features | 753 MB peak, 280.7 s (V-203) |
 | Rust accelerator | Optional, off by default; not installed in the runtime Docker image; local `cargo 1.100.1` / `rustc 1.100.1` now present and Rust tests/clippy passed in Mission 019 (V-234, V-248) |
 | Accessibility (automated) | axe 0 violations on the demo workspace; no human screen-reader audit (V-32) |
-| CI execution | Workflow runs on GitHub Actions (Mission 017 run 49257912138 passed; Mission 019 run 49617038715 passed); Mission 020 result recorded in `docs/quality/mission-020-report.md` §18 |
+| CI execution | Workflow runs on GitHub Actions (Mission 017 run 49257912138 passed; Mission 019 run 49617038715 passed; Mission 020 run 49852476872 passed); Mission 020 result recorded in `docs/quality/mission-020-report.md` §18 |
 | Geodesic buffer accuracy | Polygonal approximation with configured segment count; vertex error 0.098 % at 100 m with 64 segments; demo uses 16 segments |
 | Raster georeferencing | Affine GeoTIFF tags only; ModelTransformation unsupported; four raster operations (`summary_statistics`, `masked_statistics`, `range_mask`, `window_extract`) |
 | 500 000-feature profile | Mission 019 re-run passed ceilings: staging 242.3 s / 753 MB peak, bbox p95 101 ms, attribute p95 55 ms, join p95 82 ms, tile p95 1 034 ms; 0 failures. Staging time/memory and tile latency remain limits (Mission 016 reference; V-203/V-234/V-251) |

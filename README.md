@@ -135,7 +135,7 @@ npm run build
 
 The CI workflow (`.github/workflows/ci.yml`) runs backend unit tests, the
 migration chain and integration tests against a PostGIS service, the Rust
-extension, a writer interoperability check and the frontend checks. The workflow passed on GitHub Actions (run 49257912138 for Mission 017; run 49617038715 for Mission 019); the Mission 018 result is in `docs/quality/mission-018-report.md` V-235 and the Mission 020 result is in `docs/quality/mission-020-report.md` §18.
+extension, a writer interoperability check and the frontend checks. The workflow passed on GitHub Actions (run 49257912138 for Mission 017; run 49617038715 for Mission 019; run 49852476872 for Mission 020); the Mission 018 result is in `docs/quality/mission-018-report.md` V-235 and the Mission 020 result is in `docs/quality/mission-020-report.md` §18.
 
 ## Current limitations
 

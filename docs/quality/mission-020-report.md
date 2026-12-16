@@ -358,10 +358,11 @@ the restart. No existing test was weakened or skipped to make a failure pass.
 
 ### 13.2 GitHub Actions
 
-The GitHub Actions result for the Mission 020 commits is recorded in section 18
-after push. The workflow jobs are `backend`, `migrations`, `rust`,
-`writer-interop` and `frontend`. No Rust code changed in Mission 020; the CI
-`rust` job still checks it.
+GitHub Actions run **49852476872** on documentation commit `3aeb2be` concluded
+**success**: the `backend`, `migrations`, `rust`, `writer-interop` and `frontend`
+jobs all passed. The run URL is
+https://github.com/razibulbari/TERRAMAP/actions/runs/49852476872. No Rust code
+changed in Mission 020; the CI `rust` job still checked it.
 
 ## 14. Docker, migrations and backup/restore results
 
@@ -477,8 +478,12 @@ No real candidate file, temporary download, or virtual environment is tracked.
 ### 18.1 Commits and remote
 
 - Implementation and evidence commit: `7da7c46f4de04244e5bbbe93b237c7a2671afe00`.
-- Documentation commit and CI result: to be recorded in the docs-only follow-up
-  commit after push and GitHub Actions verification.
+- Documentation commit: `3aeb2bec9023f5cd853dc93391e71fa43327653d`.
+- GitHub Actions run **49852476872** on `3aeb2bec9023f5cd853dc93391e71fa43327653d`
+  concluded **success**; all five jobs (`backend`, `migrations`, `rust`,
+  `writer-interop`, `frontend`) passed:
+  https://github.com/razibulbari/TERRAMAP/actions/runs/49852476872.
+- A docs-only follow-up commit records this CI result.
 - Remote: `https://github.com/razibulbari/TERRAMAP.git`, branch `main`.
 - No force-push and no history rewrite.
 
