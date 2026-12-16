@@ -21,6 +21,7 @@ so that guard stays in place.
 
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import dataclass, field
 from typing import Any, Mapping
@@ -50,6 +51,21 @@ QUALIFICATION_STATUSES = (
     REDISTRIBUTION_APPROVED,
     QUARANTINED,
     REJECTED,
+)
+
+# Independent evidence stages. A status is the highest recorded state; these
+# booleans keep file inspection, technical qualification, licence review,
+# geographic qualification and approval distinct (Mission 020).
+STAGE_NAMES = (
+    "source_discovered",
+    "metadata_reviewed",
+    "licence_reviewed",
+    "file_obtained",
+    "file_inspected",
+    "technical_qualified",
+    "geographic_qualified",
+    "intended_use_permissions_approved",
+    "ingestion_approved",
 )
 
 APPROVAL_STATUSES = (
@@ -109,6 +125,7 @@ class QualificationAssessment:
     permissions: dict[str, bool] = field(
         default_factory=lambda: {action: False for action in PERMISSION_ACTIONS}
     )
+    stages: dict[str, bool] = field(default_factory=dict)
 
     @property
     def blocking_failures(self) -> list[QualificationFinding]:
@@ -136,6 +153,7 @@ class QualificationAssessment:
             "claimed_status": self.claimed_status,
             "effective_status": self.effective_status,
             "permissions": dict(self.permissions),
+            "stages": dict(self.stages),
             "allowed_to_ingest": self.allowed_to_ingest,
             "allowed_to_publish": self.allowed_to_publish,
             "allowed_to_redistribute": self.allowed_to_redistribute,
@@ -292,27 +310,108 @@ def _permissions_are_documented(record: Mapping[str, Any]) -> tuple[bool, str]:
     return True, "all five permissions and term assessments are documented"
 
 
+def _is_positive_int(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value > 0
+
+
+def _valid_bbox_4326(value: Any) -> bool:
+    if not isinstance(value, (list, tuple)) or len(value) != 4:
+        return False
+    if not all(
+        isinstance(item, (int, float)) and not isinstance(item, bool) and math.isfinite(item)
+        for item in value
+    ):
+        return False
+    west, south, east, north = (float(item) for item in value)
+    return -180.0 <= west < east <= 180.0 and -90.0 <= south < north <= 90.0
+
+
+def _file_evidence_missing(record: Mapping[str, Any]) -> list[str]:
+    technical = _mapping(record.get("technical"))
+    missing: list[str] = []
+    checksum = _text(technical.get("checksum_sha256"))
+    if not _SHA256.match(checksum):
+        missing.append("checksum_sha256 (64 lowercase hex characters)")
+    if not _is_positive_int(technical.get("file_size_bytes")):
+        missing.append("file_size_bytes (positive integer)")
+    if not _text(technical.get("format")):
+        missing.append("format (identified from the file)")
+    return missing
+
+
 def _technical_evidence(record: Mapping[str, Any]) -> tuple[bool, str]:
     technical = _mapping(record.get("technical"))
     actual_crs = _mapping(technical.get("actual_crs"))
     missing: list[str] = []
     if technical.get("file_inspected") is not True:
         missing.append("file_inspected=true")
+    missing.extend(_file_evidence_missing(record))
+    if not _text(technical.get("inspection_evidence")):
+        missing.append("inspection_evidence")
     if _text(actual_crs.get("status")) != CRS_VERIFIED:
         missing.append("actual_crs.status=verified")
     if not _text(actual_crs.get("evidence")):
         missing.append("actual_crs.evidence")
-    if not (
-        _text(actual_crs.get("declaration"))
-        or actual_crs.get("srid") is not None
-    ):
-        missing.append("actual_crs.declaration/srid")
-    checksum = _text(technical.get("checksum_sha256"))
-    if not _SHA256.match(checksum):
-        missing.append("checksum_sha256 (64 lowercase hex characters)")
+    if not _text(actual_crs.get("declaration")):
+        missing.append("actual_crs.declaration")
+    srid = actual_crs.get("srid")
+    if not _is_positive_int(srid):
+        missing.append("actual_crs.srid (positive integer)")
+    extent = _mapping(technical.get("spatial_extent"))
+    if not _valid_bbox_4326(extent.get("bbox_4326")):
+        missing.append("spatial_extent.bbox_4326 (valid geographic bbox)")
+    kind = _text(technical.get("dataset_kind")).lower()
+    if kind == "vector":
+        vector = _mapping(technical.get("vector"))
+        if not _is_positive_int(vector.get("feature_count")):
+            missing.append("vector.feature_count (positive integer)")
+        if not isinstance(vector.get("geometry_types"), Mapping) or not vector.get(
+            "geometry_types"
+        ):
+            missing.append("vector.geometry_types")
+        for key in (
+            "invalid_geometry_count",
+            "empty_geometry_count",
+            "missing_geometry_count",
+            "duplicate_feature_count",
+        ):
+            if vector.get(key) != 0:
+                missing.append(f"vector.{key}=0")
+    elif kind == "raster":
+        raster = _mapping(technical.get("raster"))
+        for key in ("width", "height", "band_count"):
+            if not _is_positive_int(raster.get(key)):
+                missing.append(f"raster.{key} (positive integer)")
+        if not _text(raster.get("dtype")):
+            missing.append("raster.dtype")
+        if raster.get("georeferenced") is not True:
+            missing.append("raster.georeferenced=true")
+        if not _is_positive_int(raster.get("crs_srid")) or raster.get("crs_srid") != srid:
+            missing.append("raster.crs_srid equals actual_crs.srid")
+    else:
+        missing.append("dataset_kind (vector or raster)")
     if missing:
         return False, "technical evidence is incomplete: " + ", ".join(missing)
-    return True, "independent file inspection and CRS evidence are recorded"
+    return (
+        True,
+        "file inspection, format, coverage, CRS and geometry/raster evidence are recorded",
+    )
+
+
+def _geographic_evidence(record: Mapping[str, Any]) -> tuple[bool, str]:
+    geographic = _mapping(record.get("geographic"))
+    missing: list[str] = []
+    if not _text(geographic.get("aoi")):
+        missing.append("aoi")
+    if geographic.get("coverage_complete") is not True:
+        missing.append("coverage_complete=true")
+    if geographic.get("suitable_for_intended_use") is not True:
+        missing.append("suitable_for_intended_use=true")
+    if not _text(geographic.get("evidence")):
+        missing.append("evidence")
+    if missing:
+        return False, "geographic qualification is incomplete: " + ", ".join(missing)
+    return True, "AOI coverage and intended-use suitability are supported by evidence"
 
 
 def _claim_permissions(record: Mapping[str, Any], status: str) -> dict[str, bool]:
@@ -399,12 +498,12 @@ def evaluate_source(record: Mapping[str, Any]) -> QualificationAssessment:
             {"temporal": dict(_mapping(record.get("temporal")))},
         )
 
+    tech_ok, tech_message = _technical_evidence(record)
+    technical = _mapping(record.get("technical"))
+    actual_crs = _mapping(technical.get("actual_crs"))
     if _status_at_least(claimed, TECHNICALLY_QUALIFIED):
-        tech_ok, tech_message = _technical_evidence(record)
         _add(findings, "QUAL_TECHNICAL_CRS_AND_FILE_VERIFIED", BLOCKING, tech_ok, tech_message)
     else:
-        technical = _mapping(record.get("technical"))
-        actual_crs = _mapping(technical.get("actual_crs"))
         declared = _text(record.get("declared_crs")) or "not stated"
         _add(
             findings,
@@ -417,6 +516,19 @@ def evaluate_source(record: Mapping[str, Any]) -> QualificationAssessment:
                 "actual_crs_status": _text(actual_crs.get("status")) or "not_verified",
             },
         )
+        if technical.get("file_inspected") is True or technical.get("file_obtained") is True:
+            # A manifest cannot present inspection/file evidence that is incomplete
+            # while hiding it behind a review or quarantined status.
+            _add(
+                findings,
+                "QUAL_FILE_INSPECTION_EVIDENCE",
+                BLOCKING,
+                not _file_evidence_missing(record),
+                "file identity evidence is complete"
+                if not _file_evidence_missing(record)
+                else "file identity evidence is incomplete: "
+                + ", ".join(_file_evidence_missing(record)),
+            )
 
     if _status_at_least(claimed, LICENCE_REVIEWED):
         licence_ok, licence_message = _licence_evidence(record)
@@ -430,6 +542,8 @@ def evaluate_source(record: Mapping[str, Any]) -> QualificationAssessment:
             perms_message,
         )
         if _status_at_least(claimed, INTERNAL_USE_APPROVED):
+            geo_ok, geo_message = _geographic_evidence(record)
+            _add(findings, "QUAL_GEOGRAPHIC_QUALIFICATION", BLOCKING, geo_ok, geo_message)
             raw = _mapping(record.get("permissions"))
             assessment = _mapping(record.get("terms_assessment"))
             internal_ok = (
@@ -518,9 +632,34 @@ def evaluate_source(record: Mapping[str, Any]) -> QualificationAssessment:
     permissions = _claim_permissions(record, effective)
     if effective in (QUARANTINED, REJECTED):
         permissions = {action: False for action in PERMISSION_ACTIONS}
-        # Also verify that a restrictive status cannot expose a public use.
-        if any(raw_permissions.get(action) is True for action in PERMISSION_ACTIONS):
-            pass
+
+    licence_ok, _ = _licence_evidence(record)
+    perms_ok, _ = _permissions_are_documented(record)
+    geo_ok, _ = _geographic_evidence(record)
+    ingestion = _mapping(record.get("ingestion"))
+    stages = {
+        "source_discovered": not missing_identity,
+        "metadata_reviewed": metadata_ok and _temporal_is_separate(record),
+        "licence_reviewed": licence_ok and perms_ok,
+        "file_obtained": not _file_evidence_missing(record)
+        and (
+            technical.get("file_obtained") is True
+            or technical.get("file_inspected") is True
+        ),
+        "file_inspected": technical.get("file_inspected") is True
+        and not _file_evidence_missing(record)
+        and bool(_text(technical.get("inspection_evidence"))),
+        "technical_qualified": tech_ok,
+        "geographic_qualified": geo_ok,
+        "intended_use_permissions_approved": effective in APPROVAL_STATUSES,
+        "ingestion_approved": (
+            effective in APPROVAL_STATUSES
+            and bool(permissions.get("internal_view"))
+            and bool(permissions.get("internal_analysis"))
+            and ingestion.get("approved") is True
+            and bool(_text(ingestion.get("evidence")))
+        ),
+    }
 
     return QualificationAssessment(
         source_id=source_id,
@@ -528,6 +667,7 @@ def evaluate_source(record: Mapping[str, Any]) -> QualificationAssessment:
         effective_status=effective,
         findings=findings,
         permissions=permissions,
+        stages=stages,
     )
 
 
@@ -700,6 +840,7 @@ __all__ = [
     "QUARANTINED",
     "REDISTRIBUTION_APPROVED",
     "REJECTED",
+    "STAGE_NAMES",
     "TECHNICALLY_QUALIFIED",
     "TERM_VALUES",
     "WARNING",

@@ -96,7 +96,10 @@ GEOKEY_GEOGRAPHIC_TYPE = 2048
 GEOKEY_ANGULAR_UNITS = 2054
 GEOKEY_PROJECTED_TYPE = 3072
 GEOKEY_LINEAR_UNITS = 3076
-GEOKEY_VERTICAL_TYPE = 4099
+GEOKEY_VERTICAL_CS_TYPE = 4096
+GEOKEY_VERTICAL_CITATION = 4097
+GEOKEY_VERTICAL_DATUM = 4098
+GEOKEY_VERTICAL_UNITS = 4099
 
 MODEL_PROJECTED = 1
 MODEL_GEOGRAPHIC = 2
@@ -224,6 +227,7 @@ class RasterInspection:
     nodata: str | None
     model_type: int | None
     crs_srid: int | None
+    vertical_crs_srid: int | None
     geokeys: dict[str, Any]
     pixel_size: tuple[float, float] | None
     origin: tuple[float, float] | None
@@ -277,6 +281,7 @@ class RasterInspection:
             "nodata": self.nodata,
             "model_type": self.model_type,
             "crs_srid": self.crs_srid,
+            "vertical_crs_srid": self.vertical_crs_srid,
             "geokeys": {str(key): value for key, value in self.geokeys.items()},
             "pixel_size": list(self.pixel_size) if self.pixel_size else None,
             "origin": list(self.origin) if self.origin else None,
@@ -423,6 +428,13 @@ def inspect_geotiff(data: bytes) -> RasterInspection:
         if crs_srid == 32767:
             notes.append("the GeoKey CRS is user-defined (32767); no EPSG code is available")
         crs_srid = None
+    vertical_crs_srid = geokeys.get(GEOKEY_VERTICAL_CS_TYPE)
+    if vertical_crs_srid in (32767, 0, None):
+        if vertical_crs_srid == 32767:
+            notes.append(
+                "the vertical GeoKey is user-defined (32767); no EPSG code is available"
+            )
+        vertical_crs_srid = None
 
     if not geokeys:
         notes.append("no GeoKey directory: the file carries no CRS key")
@@ -460,6 +472,7 @@ def inspect_geotiff(data: bytes) -> RasterInspection:
         nodata=nodata,
         model_type=model_type,
         crs_srid=int(crs_srid) if crs_srid else None,
+        vertical_crs_srid=int(vertical_crs_srid) if vertical_crs_srid else None,
         geokeys=geokeys,
         pixel_size=pixel_size,
         origin=origin,
@@ -517,6 +530,17 @@ def validate_raster(inspection: RasterInspection) -> RasterValidation:
         crs.identified,
         f"identified {crs.code} ({crs.name})" if crs.identified else crs.reason or "unknown CRS",
         {"code": crs.code},
+    )
+    checks.add(
+        "RASTER_VERTICAL_REFERENCE",
+        INFO,
+        True,
+        (
+            f"the GeoKeys declare vertical EPSG:{inspection.vertical_crs_srid}"
+            if inspection.vertical_crs_srid
+            else "no vertical CRS GeoKey is declared; horizontal CRS only"
+        ),
+        {"vertical_crs_srid": inspection.vertical_crs_srid},
     )
     checks.add(
         "RASTER_MODEL_TYPE",

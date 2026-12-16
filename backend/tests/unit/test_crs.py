@@ -10,6 +10,7 @@ import pytest
 
 from app.core.errors import AppError
 from app.modules.crs.service import (
+    IDENTIFIED,
     IDENTITY,
     READY,
     REFUSED,
@@ -52,6 +53,33 @@ def test_invalid_declaration_is_unknown_not_an_exception():
     info = identify("EPSG:9999999")
     assert info.status == UNKNOWN
     assert info.reason
+
+
+@pytest.mark.parametrize(
+    "declaration",
+    [
+        "urn:ogc:def:crs:OGC:1.3:CRS84",
+        "urn:ogc:def:crs:OGC::CRS84",
+        "OGC:CRS84",
+        "CRS84",
+    ],
+)
+def test_explicit_ogc_crs84_maps_to_epsg4326_with_lon_lat_order(declaration):
+    info = identify(declaration)
+    assert info.status == IDENTIFIED
+    assert info.srid == 4326
+    assert info.code == "EPSG:4326"
+    assert info.axis_order == "longitude,latitude"
+    assert info.declared_as == declaration
+    plan = plan_transformation(info)
+    assert plan.status == IDENTITY
+    assert plan.executable is True
+
+
+def test_crs84_alias_is_not_a_default_for_missing_crs():
+    assert identify(None).srid is None
+    assert identify("").srid is None
+    assert identify("WGS84").srid is None
 
 
 def test_compare_declarations_reports_a_mismatch():

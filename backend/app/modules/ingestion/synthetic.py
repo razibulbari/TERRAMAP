@@ -317,6 +317,7 @@ def write_geotiff(
     compress: bool = True,
     nodata: str | None = "255",
     with_geokeys: bool = True,
+    vertical_srid: int | None = None,
 ) -> Path:
     """Write a synthetic GeoTIFF: labelled, tiny and structurally inspectable."""
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -329,6 +330,8 @@ def write_geotiff(
 
     # GeoKeyDirectory header: version, revision, minor, key count.
     keys = [1, 1, 0, 4, 1024, 0, 1, 1, 1025, 0, 1, 1, 3072, 0, 1, srid, 3076, 0, 1, 9001]
+    if vertical_srid is not None:
+        keys = keys[:3] + [5] + keys[4:] + [4096, 0, 1, vertical_srid]
     entries: list[tuple[int, int, Any]] = [
         (256, 4, (width,)),
         (257, 4, (height,)),

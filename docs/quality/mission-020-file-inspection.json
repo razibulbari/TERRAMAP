@@ -1,0 +1,2259 @@
+{
+  "mission": "020",
+  "generated_at_utc": "2026-12-15T19:56:35+00:00",
+  "method": "Read original files, compute SHA-256, inspect headers/geometry/pixels, and compare topology. No file was repaired, reprojected or modified.",
+  "environment": {
+    "python": "3.14.5",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "pyproj": "3.7.2",
+    "proj": "9.5.1",
+    "shapely": "2.1.2",
+    "geos": "3.13.1",
+    "numpy": "2.5.5"
+  },
+  "source_urls": {
+    "HDX_COD_AB_page": "https://data.humdata.org/dataset/cod-ab-bgd",
+    "HDX_COD_AB_geojson_zip": "https://data.humdata.org/dataset/401d3fae-4262-48c9-891f-461fd776d49b/resource/6f9c8c5c-3388-4813-8b0f-7b53b6f687ad/download/bgd_admin_boundaries.geojson.zip",
+    "HDX_COD_AB_shapefile_zip": "https://data.humdata.org/dataset/401d3fae-4262-48c9-891f-461fd776d49b/resource/07baa1ae-3fe1-4c63-9c82-5e98908e527b/download/bgd_admin_boundaries.shp.zip",
+    "geoBoundaries_api": "https://www.geoboundaries.org/api/current/gbOpen/BGD/ALL",
+    "geoBoundaries_ADM2": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/BGD/ADM2/geoBoundaries-BGD-ADM2.geojson",
+    "geoBoundaries_ADM3": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/BGD/ADM3/geoBoundaries-BGD-ADM3.geojson",
+    "WorldBank_catalog": "https://datacatalog.worldbank.org/search/dataset/0038272/world-bank-official-boundaries",
+    "WorldBank_ADM2_global": "https://datacatalogfiles.worldbank.org/ddh-published/0038272/2/DR0095369/WB_Official_Boundaries_GeoJSON/WB_GAD_ADM2.geojson",
+    "Copernicus_DEM": {
+      "Copernicus_DSM_COG_10_N21_00_E089_00_DEM.tif": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N21_00_E089_00_DEM/Copernicus_DSM_COG_10_N21_00_E089_00_DEM.tif",
+      "Copernicus_DSM_COG_10_N22_00_E089_00_DEM.tif": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N22_00_E089_00_DEM/Copernicus_DSM_COG_10_N22_00_E089_00_DEM.tif",
+      "Copernicus_DSM_COG_10_N23_00_E089_00_DEM.tif": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N23_00_E089_00_DEM/Copernicus_DSM_COG_10_N23_00_E089_00_DEM.tif"
+    },
+    "WorldCover": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N21E087_Map.tif"
+  },
+  "hdx_cod_ab": {
+    "geojson_zip": {
+      "file_name": "bgd_admin_boundaries.geojson.zip",
+      "url": "https://data.humdata.org/dataset/401d3fae-4262-48c9-891f-461fd776d49b/resource/6f9c8c5c-3388-4813-8b0f-7b53b6f687ad/download/bgd_admin_boundaries.geojson.zip",
+      "sha256": "49cfc8f8de5e88c97ce9dd23dc0b7739abca46224bdcf7107922fe2be30ef1d5",
+      "size_bytes": 25105440,
+      "crc_failure": null,
+      "members": [
+        {
+          "name": "bgd_adminlines.geojson",
+          "size_bytes": 19957530,
+          "sha256": "5b636db27baa475fef1ecd1bf30fb8fe59af7ffa98ecb750eebdee988e486e00"
+        },
+        {
+          "name": "bgd_adminpoints.geojson",
+          "size_bytes": 138621,
+          "sha256": "34ef263d2f6f04c1f4ea84b2add04013f3b5b1be9d777f95fa15fed63bc510c7"
+        },
+        {
+          "name": "bgd_admin3.geojson",
+          "size_bytes": 37681004,
+          "sha256": "1cad16a1bf6ed1291f3c982765696334d76f12f9af7d0e155bda6ddf0b348579"
+        },
+        {
+          "name": "bgd_admin2.geojson",
+          "size_bytes": 13138690,
+          "sha256": "5a4c530dfd0da7a40edf617267a00b640a90264e3381c775e03f0d6eaf671aa7"
+        },
+        {
+          "name": "bgd_admin0.geojson",
+          "size_bytes": 1536238,
+          "sha256": "b80a72dc2e281648a96c51d9a336bd3327b891a3a4cfba89105b677afb608ac5"
+        },
+        {
+          "name": "bgd_admincapitals.geojson",
+          "size_bytes": 391101,
+          "sha256": "6a139331f8588e61379349b6572e78ee1ee1ea59daf028b016247fb4526ce753"
+        },
+        {
+          "name": "bgd_admin1.geojson",
+          "size_bytes": 3564648,
+          "sha256": "63a39dd6bb4c4dffc4154f0b9816254ae48d875f6240ef44906197fe5a412bc6"
+        }
+      ]
+    },
+    "shapefile_zip": {
+      "file_name": "bgd_admin_boundaries.shp.zip",
+      "url": "https://data.humdata.org/dataset/401d3fae-4262-48c9-891f-461fd776d49b/resource/07baa1ae-3fe1-4c63-9c82-5e98908e527b/download/bgd_admin_boundaries.shp.zip",
+      "sha256": "ba16f446c95b785099966dbe7aece3f7b305f9404359896eaeb3aa802f808294",
+      "size_bytes": 25399791,
+      "crc_failure": null,
+      "bgd_admin2": {
+        "prj": "GEOGCS[\"GCS_WGS_1984\",DATUM[\"D_WGS_1984\",SPHEROID[\"WGS_1984\",6378137.0,298.257223563]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Degree\",0.0174532925199433]]",
+        "prj_crs": {
+          "status": "identified",
+          "srid": 4326,
+          "code": "EPSG:4326",
+          "name": "WGS 84",
+          "authority": "EPSG",
+          "is_geographic": true,
+          "is_projected": false,
+          "unit": "Degree",
+          "axis_order": "longitude,latitude",
+          "area_of_use": null,
+          "declared_as": "GEOGCS[\"GCS_WGS_1984\",DATUM[\"D_WGS_1984\",SPHEROID[\"WGS_1984\",6378137.0,298.257223563]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Degree\",0.0174532925199433]]",
+          "source": "declared",
+          "reason": null
+        },
+        "dbf_record_count": 64
+      },
+      "bgd_admin3": {
+        "prj": "GEOGCS[\"GCS_WGS_1984\",DATUM[\"D_WGS_1984\",SPHEROID[\"WGS_1984\",6378137.0,298.257223563]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Degree\",0.0174532925199433]]",
+        "prj_crs": {
+          "status": "identified",
+          "srid": 4326,
+          "code": "EPSG:4326",
+          "name": "WGS 84",
+          "authority": "EPSG",
+          "is_geographic": true,
+          "is_projected": false,
+          "unit": "Degree",
+          "axis_order": "longitude,latitude",
+          "area_of_use": null,
+          "declared_as": "GEOGCS[\"GCS_WGS_1984\",DATUM[\"D_WGS_1984\",SPHEROID[\"WGS_1984\",6378137.0,298.257223563]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Degree\",0.0174532925199433]]",
+          "source": "declared",
+          "reason": null
+        },
+        "dbf_record_count": 507
+      }
+    },
+    "members": {
+      "bgd_admin0": {
+        "dataset_kind": "vector",
+        "format": "GEOJSON",
+        "file_name": "bgd_admin0.geojson",
+        "source_label": "HDX COD-AB v03 member bgd_admin0.geojson",
+        "sha256": "b80a72dc2e281648a96c51d9a336bd3327b891a3a4cfba89105b677afb608ac5",
+        "file_size_bytes": 1536238,
+        "layer_name": "bgd_admin0",
+        "declared_crs": "urn:ogc:def:crs:OGC:1.3:CRS84",
+        "crs": {
+          "status": "identified",
+          "srid": 4326,
+          "code": "EPSG:4326",
+          "name": "WGS 84",
+          "authority": "EPSG",
+          "is_geographic": true,
+          "is_projected": false,
+          "unit": "degree",
+          "axis_order": "longitude,latitude",
+          "area_of_use": [
+            -180.0,
+            -90.0,
+            180.0,
+            90.0
+          ],
+          "declared_as": "urn:ogc:def:crs:OGC:1.3:CRS84",
+          "source": "declared",
+          "reason": null
+        },
+        "actual_crs": {
+          "status": "verified",
+          "declaration": "urn:ogc:def:crs:OGC:1.3:CRS84",
+          "srid": 4326,
+          "evidence": "GEOJSON CRS declaration read from file: 'urn:ogc:def:crs:OGC:1.3:CRS84'; OGC:CRS84 is explicitly WGS 84 longitude,latitude and maps to EPSG:4326",
+          "crs": {
+            "status": "identified",
+            "srid": 4326,
+            "code": "EPSG:4326",
+            "name": "WGS 84",
+            "authority": "EPSG",
+            "is_geographic": true,
+            "is_projected": false,
+            "unit": "degree",
+            "axis_order": "longitude,latitude",
+            "area_of_use": [
+              -180.0,
+              -90.0,
+              180.0,
+              90.0
+            ],
+            "declared_as": "urn:ogc:def:crs:OGC:1.3:CRS84",
+            "source": "declared",
+            "reason": null
+          }
+        },
+        "feature_count": 1,
+        "geometry_types": {
+          "MultiPolygon": 1
+        },
+        "invalid_geometry_count": 0,
+        "invalid_geometry_samples": [],
+        "empty_geometry_count": 0,
+        "missing_geometry_count": 0,
+        "duplicate_geometry_count": 0,
+        "duplicate_feature_count": 0,
+        "property_names": [
+          "adm0_name",
+          "adm0_name1",
+          "adm0_name2",
+          "adm0_name3",
+          "adm0_pcode",
+          "adm0_srcid",
+          "adm0_type",
+          "area_sqkm",
+          "lang",
+          "lang1",
+          "lang2",
+          "lang3",
+          "level",
+          "updated",
+          "valid_from",
+          "valid_to",
+          "version"
+        ],
+        "null_or_empty_counts": {
+          "adm0_name1": 1,
+          "adm0_name2": 1,
+          "adm0_name3": 1,
+          "adm0_type": 1,
+          "lang1": 1,
+          "lang2": 1,
+          "lang3": 1,
+          "updated": 1,
+          "valid_to": 1
+        },
+        "id_field": "adm0_pcode",
+        "missing_id_count": 0,
+        "duplicate_ids": [],
+        "bbox_4326": [
+          88.00858900600002,
+          20.58524894599998,
+          92.680664482,
+          26.634243
+        ],
+        "coordinates_plausible_wgs84": true
+      },
+      "bgd_admin1": {
+        "dataset_kind": "vector",
+        "format": "GEOJSON",
+        "file_name": "bgd_admin1.geojson",
+        "source_label": "HDX COD-AB v03 member bgd_admin1.geojson",
+        "sha256": "63a39dd6bb4c4dffc4154f0b9816254ae48d875f6240ef44906197fe5a412bc6",
+        "file_size_bytes": 3564648,
+        "layer_name": "bgd_admin1",
+        "declared_crs": "urn:ogc:def:crs:OGC:1.3:CRS84",
+        "crs": {
+          "status": "identified",
+          "srid": 4326,
+          "code": "EPSG:4326",
+          "name": "WGS 84",
+          "authority": "EPSG",
+          "is_geographic": true,
+          "is_projected": false,
+          "unit": "degree",
+          "axis_order": "longitude,latitude",
+          "area_of_use": [
+            -180.0,
+            -90.0,
+            180.0,
+            90.0
+          ],
+          "declared_as": "urn:ogc:def:crs:OGC:1.3:CRS84",
+          "source": "declared",
+          "reason": null
+        },
+        "actual_crs": {
+          "status": "verified",
+          "declaration": "urn:ogc:def:crs:OGC:1.3:CRS84",
+          "srid": 4326,
+          "evidence": "GEOJSON CRS declaration read from file: 'urn:ogc:def:crs:OGC:1.3:CRS84'; OGC:CRS84 is explicitly WGS 84 longitude,latitude and maps to EPSG:4326",
+          "crs": {
+            "status": "identified",
+            "srid": 4326,
+            "code": "EPSG:4326",
+            "name": "WGS 84",
+            "authority": "EPSG",
+            "is_geographic": true,
+            "is_projected": false,
+            "unit": "degree",
+            "axis_order": "longitude,latitude",
+            "area_of_use": [
+              -180.0,
+              -90.0,
+              180.0,
+              90.0
+            ],
+            "declared_as": "urn:ogc:def:crs:OGC:1.3:CRS84",
+            "source": "declared",
+            "reason": null
+          }
+        },
+        "feature_count": 8,
+        "geometry_types": {
+          "MultiPolygon": 8
+        },
+        "invalid_geometry_count": 0,
+        "invalid_geometry_samples": [],
+        "empty_geometry_count": 0,
+        "missing_geometry_count": 0,
+        "duplicate_geometry_count": 0,
+        "duplicate_feature_count": 0,
+        "property_names": [
+          "adm0_name",
+          "adm0_name1",
+          "adm0_name2",
+          "adm0_name3",
+          "adm0_pcode",
+          "adm0_srcid",
+          "adm0_type",
+          "adm1_name",
+          "adm1_name1",
+          "adm1_name2",
+          "adm1_name3",
+          "adm1_pcode",
+          "adm1_srcid",
+          "adm1_type",
+          "area_sqkm",
+          "lang",
+          "lang1",
+          "lang2",
+          "lang3",
+          "level",
+          "updated",
+          "valid_from",
+          "valid_to",
+          "version"
+        ],
+        "null_or_empty_counts": {
+          "adm0_name1": 8,
+          "adm0_name2": 8,
+          "adm0_name3": 8,
+          "adm0_type": 8,
+          "adm1_name1": 8,
+          "adm1_name2": 8,
+          "adm1_name3": 8,
+          "adm1_type": 8,
+          "lang1": 8,
+          "lang2": 8,
+          "lang3": 8,
+          "updated": 8,
+          "valid_to": 8
+        },
+        "id_field": "adm1_pcode",
+        "missing_id_count": 0,
+        "duplicate_ids": [],
+        "bbox_4326": [
+          88.00858900600002,
+          20.58524894599998,
+          92.680664482,
+          26.634243
+        ],
+        "coordinates_plausible_wgs84": true
+      },
+      "bgd_admin2": {
+        "dataset_kind": "vector",
+        "format": "GEOJSON",
+        "file_name": "bgd_admin2.geojson",
+        "source_label": "HDX COD-AB v03 member bgd_admin2.geojson",
+        "sha256": "5a4c530dfd0da7a40edf617267a00b640a90264e3381c775e03f0d6eaf671aa7",
+        "file_size_bytes": 13138690,
+        "layer_name": "bgd_admin2",
+        "declared_crs": "urn:ogc:def:crs:OGC:1.3:CRS84",
+        "crs": {
+          "status": "identified",
+          "srid": 4326,
+          "code": "EPSG:4326",
+          "name": "WGS 84",
+          "authority": "EPSG",
+          "is_geographic": true,
+          "is_projected": false,
+          "unit": "degree",
+          "axis_order": "longitude,latitude",
+          "area_of_use": [
+            -180.0,
+            -90.0,
+            180.0,
+            90.0
+          ],
+          "declared_as": "urn:ogc:def:crs:OGC:1.3:CRS84",
+          "source": "declared",
+          "reason": null
+        },
+        "actual_crs": {
+          "status": "verified",
+          "declaration": "urn:ogc:def:crs:OGC:1.3:CRS84",
+          "srid": 4326,
+          "evidence": "GEOJSON CRS declaration read from file: 'urn:ogc:def:crs:OGC:1.3:CRS84'; OGC:CRS84 is explicitly WGS 84 longitude,latitude and maps to EPSG:4326",
+          "crs": {
+            "status": "identified",
+            "srid": 4326,
+            "code": "EPSG:4326",
+            "name": "WGS 84",
+            "authority": "EPSG",
+            "is_geographic": true,
+            "is_projected": false,
+            "unit": "degree",
+            "axis_order": "longitude,latitude",
+            "area_of_use": [
+              -180.0,
+              -90.0,
+              180.0,
+              90.0
+            ],
+            "declared_as": "urn:ogc:def:crs:OGC:1.3:CRS84",
+            "source": "declared",
+            "reason": null
+          }
+        },
+        "feature_count": 64,
+        "geometry_types": {
+          "MultiPolygon": 64
+        },
+        "invalid_geometry_count": 0,
+        "invalid_geometry_samples": [],
+        "empty_geometry_count": 0,
+        "missing_geometry_count": 0,
+        "duplicate_geometry_count": 0,
+        "duplicate_feature_count": 0,
+        "property_names": [
+          "adm0_name",
+          "adm0_name1",
+          "adm0_name2",
+          "adm0_name3",
+          "adm0_pcode",
+          "adm0_srcid",
+          "adm0_type",
+          "adm1_name",
+          "adm1_name1",
+          "adm1_name2",
+          "adm1_name3",
+          "adm1_pcode",
+          "adm1_srcid",
+          "adm1_type",
+          "adm2_name",
+          "adm2_name1",
+          "adm2_name2",
+          "adm2_name3",
+          "adm2_pcode",
+          "adm2_srcid",
+          "adm2_type",
+          "area_sqkm",
+          "lang",
+          "lang1",
+          "lang2",
+          "lang3",
+          "level",
+          "updated",
+          "valid_from",
+          "valid_to",
+          "version"
+        ],
+        "null_or_empty_counts": {
+          "adm0_name1": 64,
+          "adm0_name2": 64,
+          "adm0_name3": 64,
+          "adm0_type": 64,
+          "adm1_name1": 64,
+          "adm1_name2": 64,
+          "adm1_name3": 64,
+          "adm1_type": 64,
+          "adm2_name1": 64,
+          "adm2_name2": 64,
+          "adm2_name3": 64,
+          "adm2_type": 64,
+          "lang1": 64,
+          "lang2": 64,
+          "lang3": 64,
+          "updated": 64,
+          "valid_to": 64
+        },
+        "id_field": "adm2_pcode",
+        "missing_id_count": 0,
+        "duplicate_ids": [],
+        "bbox_4326": [
+          88.00858900600002,
+          20.58524894599998,
+          92.680664482,
+          26.634243
+        ],
+        "coordinates_plausible_wgs84": true
+      },
+      "bgd_admin3": {
+        "dataset_kind": "vector",
+        "format": "GEOJSON",
+        "file_name": "bgd_admin3.geojson",
+        "source_label": "HDX COD-AB v03 member bgd_admin3.geojson",
+        "sha256": "1cad16a1bf6ed1291f3c982765696334d76f12f9af7d0e155bda6ddf0b348579",
+        "file_size_bytes": 37681004,
+        "layer_name": "bgd_admin3",
+        "declared_crs": "urn:ogc:def:crs:OGC:1.3:CRS84",
+        "crs": {
+          "status": "identified",
+          "srid": 4326,
+          "code": "EPSG:4326",
+          "name": "WGS 84",
+          "authority": "EPSG",
+          "is_geographic": true,
+          "is_projected": false,
+          "unit": "degree",
+          "axis_order": "longitude,latitude",
+          "area_of_use": [
+            -180.0,
+            -90.0,
+            180.0,
+            90.0
+          ],
+          "declared_as": "urn:ogc:def:crs:OGC:1.3:CRS84",
+          "source": "declared",
+          "reason": null
+        },
+        "actual_crs": {
+          "status": "verified",
+          "declaration": "urn:ogc:def:crs:OGC:1.3:CRS84",
+          "srid": 4326,
+          "evidence": "GEOJSON CRS declaration read from file: 'urn:ogc:def:crs:OGC:1.3:CRS84'; OGC:CRS84 is explicitly WGS 84 longitude,latitude and maps to EPSG:4326",
+          "crs": {
+            "status": "identified",
+            "srid": 4326,
+            "code": "EPSG:4326",
+            "name": "WGS 84",
+            "authority": "EPSG",
+            "is_geographic": true,
+            "is_projected": false,
+            "unit": "degree",
+            "axis_order": "longitude,latitude",
+            "area_of_use": [
+              -180.0,
+              -90.0,
+              180.0,
+              90.0
+            ],
+            "declared_as": "urn:ogc:def:crs:OGC:1.3:CRS84",
+            "source": "declared",
+            "reason": null
+          }
+        },
+        "feature_count": 507,
+        "geometry_types": {
+          "MultiPolygon": 507
+        },
+        "invalid_geometry_count": 0,
+        "invalid_geometry_samples": [],
+        "empty_geometry_count": 0,
+        "missing_geometry_count": 0,
+        "duplicate_geometry_count": 0,
+        "duplicate_feature_count": 0,
+        "property_names": [
+          "adm0_name",
+          "adm0_name1",
+          "adm0_name2",
+          "adm0_name3",
+          "adm0_pcode",
+          "adm0_srcid",
+          "adm0_type",
+          "adm1_name",
+          "adm1_name1",
+          "adm1_name2",
+          "adm1_name3",
+          "adm1_pcode",
+          "adm1_srcid",
+          "adm1_type",
+          "adm2_name",
+          "adm2_name1",
+          "adm2_name2",
+          "adm2_name3",
+          "adm2_pcode",
+          "adm2_srcid",
+          "adm2_type",
+          "adm3_name",
+          "adm3_name1",
+          "adm3_name2",
+          "adm3_name3",
+          "adm3_pcode",
+          "adm3_srcid",
+          "adm3_type",
+          "area_sqkm",
+          "lang",
+          "lang1",
+          "lang2",
+          "lang3",
+          "level",
+          "updated",
+          "valid_from",
+          "valid_to",
+          "version"
+        ],
+        "null_or_empty_counts": {
+          "adm0_name1": 507,
+          "adm0_name2": 507,
+          "adm0_name3": 507,
+          "adm0_type": 507,
+          "adm1_name1": 507,
+          "adm1_name2": 507,
+          "adm1_name3": 507,
+          "adm1_type": 507,
+          "adm2_name1": 507,
+          "adm2_name2": 507,
+          "adm2_name3": 507,
+          "adm2_type": 507,
+          "adm3_name1": 507,
+          "adm3_name2": 507,
+          "adm3_name3": 507,
+          "adm3_type": 507,
+          "lang1": 507,
+          "lang2": 507,
+          "lang3": 507,
+          "updated": 507,
+          "valid_to": 507
+        },
+        "id_field": "adm3_pcode",
+        "missing_id_count": 0,
+        "duplicate_ids": [],
+        "bbox_4326": [
+          88.00858900600002,
+          20.58524894599998,
+          92.680664482,
+          26.634243
+        ],
+        "coordinates_plausible_wgs84": true
+      }
+    }
+  },
+  "geoboundaries": {
+    "ADM2": {
+      "dataset_kind": "vector",
+      "format": "GEOJSON",
+      "file_name": "geoBoundaries-BGD-ADM2.geojson",
+      "source_label": "geoBoundaries gbOpen BGD ADM2",
+      "sha256": "793fc0b2afcc3310d85777a7cc71ec6e9c0ca4cd24fd9c1695956257f46086e5",
+      "file_size_bytes": 46553859,
+      "layer_name": "geoBoundaries-BGD-ADM2",
+      "declared_crs": "urn:ogc:def:crs:OGC:1.3:CRS84",
+      "crs": {
+        "status": "identified",
+        "srid": 4326,
+        "code": "EPSG:4326",
+        "name": "WGS 84",
+        "authority": "EPSG",
+        "is_geographic": true,
+        "is_projected": false,
+        "unit": "degree",
+        "axis_order": "longitude,latitude",
+        "area_of_use": [
+          -180.0,
+          -90.0,
+          180.0,
+          90.0
+        ],
+        "declared_as": "urn:ogc:def:crs:OGC:1.3:CRS84",
+        "source": "declared",
+        "reason": null
+      },
+      "actual_crs": {
+        "status": "verified",
+        "declaration": "urn:ogc:def:crs:OGC:1.3:CRS84",
+        "srid": 4326,
+        "evidence": "GEOJSON CRS declaration read from file: 'urn:ogc:def:crs:OGC:1.3:CRS84'; OGC:CRS84 is explicitly WGS 84 longitude,latitude and maps to EPSG:4326",
+        "crs": {
+          "status": "identified",
+          "srid": 4326,
+          "code": "EPSG:4326",
+          "name": "WGS 84",
+          "authority": "EPSG",
+          "is_geographic": true,
+          "is_projected": false,
+          "unit": "degree",
+          "axis_order": "longitude,latitude",
+          "area_of_use": [
+            -180.0,
+            -90.0,
+            180.0,
+            90.0
+          ],
+          "declared_as": "urn:ogc:def:crs:OGC:1.3:CRS84",
+          "source": "declared",
+          "reason": null
+        }
+      },
+      "feature_count": 64,
+      "geometry_types": {
+        "MultiPolygon": 20,
+        "Polygon": 44
+      },
+      "invalid_geometry_count": 0,
+      "invalid_geometry_samples": [],
+      "empty_geometry_count": 0,
+      "missing_geometry_count": 0,
+      "duplicate_geometry_count": 0,
+      "duplicate_feature_count": 0,
+      "property_names": [
+        "shapeGroup",
+        "shapeID",
+        "shapeISO",
+        "shapeName",
+        "shapeType"
+      ],
+      "null_or_empty_counts": {
+        "shapeISO": 64
+      },
+      "id_field": "shapeID",
+      "missing_id_count": 0,
+      "duplicate_ids": [],
+      "bbox_4326": [
+        88.00862798600008,
+        20.590609348000044,
+        92.68030687500004,
+        26.634513010000035
+      ],
+      "coordinates_plausible_wgs84": true,
+      "url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/BGD/ADM2/geoBoundaries-BGD-ADM2.geojson"
+    },
+    "ADM3": {
+      "dataset_kind": "vector",
+      "format": "GEOJSON",
+      "file_name": "geoBoundaries-BGD-ADM3.geojson",
+      "source_label": "geoBoundaries gbOpen BGD ADM3",
+      "sha256": "6938a8a7100ffd19934f34f785c2508b1729c1484f2df61563ed166155006ef2",
+      "file_size_bytes": 124736352,
+      "layer_name": "geoBoundaries-BGD-ADM3",
+      "declared_crs": "urn:ogc:def:crs:OGC:1.3:CRS84",
+      "crs": {
+        "status": "identified",
+        "srid": 4326,
+        "code": "EPSG:4326",
+        "name": "WGS 84",
+        "authority": "EPSG",
+        "is_geographic": true,
+        "is_projected": false,
+        "unit": "degree",
+        "axis_order": "longitude,latitude",
+        "area_of_use": [
+          -180.0,
+          -90.0,
+          180.0,
+          90.0
+        ],
+        "declared_as": "urn:ogc:def:crs:OGC:1.3:CRS84",
+        "source": "declared",
+        "reason": null
+      },
+      "actual_crs": {
+        "status": "verified",
+        "declaration": "urn:ogc:def:crs:OGC:1.3:CRS84",
+        "srid": 4326,
+        "evidence": "GEOJSON CRS declaration read from file: 'urn:ogc:def:crs:OGC:1.3:CRS84'; OGC:CRS84 is explicitly WGS 84 longitude,latitude and maps to EPSG:4326",
+        "crs": {
+          "status": "identified",
+          "srid": 4326,
+          "code": "EPSG:4326",
+          "name": "WGS 84",
+          "authority": "EPSG",
+          "is_geographic": true,
+          "is_projected": false,
+          "unit": "degree",
+          "axis_order": "longitude,latitude",
+          "area_of_use": [
+            -180.0,
+            -90.0,
+            180.0,
+            90.0
+          ],
+          "declared_as": "urn:ogc:def:crs:OGC:1.3:CRS84",
+          "source": "declared",
+          "reason": null
+        }
+      },
+      "feature_count": 544,
+      "geometry_types": {
+        "MultiPolygon": 58,
+        "Polygon": 486
+      },
+      "invalid_geometry_count": 0,
+      "invalid_geometry_samples": [],
+      "empty_geometry_count": 0,
+      "missing_geometry_count": 0,
+      "duplicate_geometry_count": 0,
+      "duplicate_feature_count": 0,
+      "property_names": [
+        "shapeGroup",
+        "shapeID",
+        "shapeISO",
+        "shapeName",
+        "shapeType"
+      ],
+      "null_or_empty_counts": {
+        "shapeISO": 544
+      },
+      "id_field": "shapeID",
+      "missing_id_count": 0,
+      "duplicate_ids": [],
+      "bbox_4326": [
+        88.00862798600008,
+        20.590609348000044,
+        92.68030687500004,
+        26.634513010000035
+      ],
+      "coordinates_plausible_wgs84": true,
+      "url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/BGD/ADM3/geoBoundaries-BGD-ADM3.geojson"
+    }
+  },
+  "world_bank": {
+    "global_file": {
+      "original_sha256": "3170146a5fbe5ed0408a6a51414950ab0c932a131234fc06ce86bd9efdc09d9b",
+      "original_size_bytes": 497995795,
+      "original_total_feature_count": 41020,
+      "original_crs_declaration": {
+        "type": "name",
+        "properties": {
+          "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+        }
+      },
+      "bangladesh_feature_count": 64,
+      "features_with_bom_in_properties_or_values": 64,
+      "subset_file": "WB_BGD_ADM2.geojson",
+      "subset_sha256": "d24290cbb35e95052d0550f388e539f70c89bbe3bd3a83b376b01a4f1128c909",
+      "subset_size_bytes": 1960502,
+      "note": "The global file is line-oriented GeoJSON with one feature per line. Only the 64 BGD features were extracted for geometry checks; raw property names and values still carry U+FEFF byte-order marks in the original lines and were stripped only for the inspection subset."
+    },
+    "bangladesh_subset": {
+      "dataset_kind": "vector",
+      "format": "GEOJSON",
+      "file_name": "WB_BGD_ADM2.geojson",
+      "source_label": "World Bank Official Boundaries Admin 2, BGD subset",
+      "sha256": "d24290cbb35e95052d0550f388e539f70c89bbe3bd3a83b376b01a4f1128c909",
+      "file_size_bytes": 1960502,
+      "layer_name": "WB_GAD_ADM2_BGD_subset",
+      "declared_crs": "urn:ogc:def:crs:OGC:1.3:CRS84",
+      "crs": {
+        "status": "identified",
+        "srid": 4326,
+        "code": "EPSG:4326",
+        "name": "WGS 84",
+        "authority": "EPSG",
+        "is_geographic": true,
+        "is_projected": false,
+        "unit": "degree",
+        "axis_order": "longitude,latitude",
+        "area_of_use": [
+          -180.0,
+          -90.0,
+          180.0,
+          90.0
+        ],
+        "declared_as": "urn:ogc:def:crs:OGC:1.3:CRS84",
+        "source": "declared",
+        "reason": null
+      },
+      "actual_crs": {
+        "status": "verified",
+        "declaration": "urn:ogc:def:crs:OGC:1.3:CRS84",
+        "srid": 4326,
+        "evidence": "GEOJSON CRS declaration read from file: 'urn:ogc:def:crs:OGC:1.3:CRS84'; OGC:CRS84 is explicitly WGS 84 longitude,latitude and maps to EPSG:4326",
+        "crs": {
+          "status": "identified",
+          "srid": 4326,
+          "code": "EPSG:4326",
+          "name": "WGS 84",
+          "authority": "EPSG",
+          "is_geographic": true,
+          "is_projected": false,
+          "unit": "degree",
+          "axis_order": "longitude,latitude",
+          "area_of_use": [
+            -180.0,
+            -90.0,
+            180.0,
+            90.0
+          ],
+          "declared_as": "urn:ogc:def:crs:OGC:1.3:CRS84",
+          "source": "declared",
+          "reason": null
+        }
+      },
+      "feature_count": 64,
+      "geometry_types": {
+        "MultiPolygon": 32,
+        "Polygon": 32
+      },
+      "invalid_geometry_count": 0,
+      "invalid_geometry_samples": [],
+      "empty_geometry_count": 0,
+      "missing_geometry_count": 0,
+      "duplicate_geometry_count": 0,
+      "duplicate_feature_count": 0,
+      "property_names": [
+        "ADM1CD_c",
+        "ADM2CD_c",
+        "ISO_A2",
+        "ISO_A3",
+        "NAM_0",
+        "NAM_1",
+        "NAM_2",
+        "WB_A3",
+        "WB_REGION",
+        "WB_STATUS"
+      ],
+      "null_or_empty_counts": {},
+      "id_field": "ADM2CD_c",
+      "missing_id_count": 0,
+      "duplicate_ids": [],
+      "bbox_4326": [
+        88.00861418600005,
+        20.588879414000075,
+        92.68087325000005,
+        26.634178
+      ],
+      "coordinates_plausible_wgs84": true,
+      "url": "https://datacatalogfiles.worldbank.org/ddh-published/0038272/2/DR0095369/WB_Official_Boundaries_GeoJSON/WB_GAD_ADM2.geojson"
+    }
+  },
+  "vector_topology": {
+    "baseline": "HDX COD-AB ADM0 national outline",
+    "layers": [
+      {
+        "layer": "HDX ADM1",
+        "id_field": "adm1_pcode",
+        "feature_count": 8,
+        "geometry_type_counts": {
+          "MultiPolygon": 8
+        },
+        "invalid_geometry_count": 0,
+        "invalid_geometry_samples": [],
+        "empty_geometry_count": 0,
+        "missing_id_count": 0,
+        "duplicate_id_count": 0,
+        "duplicate_geometry_count": 0,
+        "duplicate_feature_count": 0,
+        "bbox_wgs84": [
+          88.00858900600002,
+          20.58524894599998,
+          92.680664482,
+          26.634243
+        ],
+        "geodesic_area_sum_km2": 140222.683,
+        "union_area_km2": 140222.683,
+        "baseline_outline": "HDX COD-AB ADM0",
+        "baseline_outline_minus_union_km2": 0.0,
+        "union_minus_baseline_outline_km2": 0.0,
+        "overlap_pair_count_above_0_001_km2": 0,
+        "overlaps_top": [],
+        "valid_from_counts": {
+          "2023-05-21": 8
+        }
+      },
+      {
+        "layer": "HDX ADM2",
+        "id_field": "adm2_pcode",
+        "feature_count": 64,
+        "geometry_type_counts": {
+          "MultiPolygon": 64
+        },
+        "invalid_geometry_count": 0,
+        "invalid_geometry_samples": [],
+        "empty_geometry_count": 0,
+        "missing_id_count": 0,
+        "duplicate_id_count": 0,
+        "duplicate_geometry_count": 0,
+        "duplicate_feature_count": 0,
+        "bbox_wgs84": [
+          88.00858900600002,
+          20.58524894599998,
+          92.680664482,
+          26.634243
+        ],
+        "geodesic_area_sum_km2": 140222.683,
+        "union_area_km2": 140222.683,
+        "baseline_outline": "HDX COD-AB ADM0",
+        "baseline_outline_minus_union_km2": 0.0,
+        "union_minus_baseline_outline_km2": 0.0,
+        "overlap_pair_count_above_0_001_km2": 0,
+        "overlaps_top": [],
+        "valid_from_counts": {
+          "2023-05-21": 64
+        }
+      },
+      {
+        "layer": "HDX ADM3",
+        "id_field": "adm3_pcode",
+        "feature_count": 507,
+        "geometry_type_counts": {
+          "MultiPolygon": 507
+        },
+        "invalid_geometry_count": 0,
+        "invalid_geometry_samples": [],
+        "empty_geometry_count": 0,
+        "missing_id_count": 0,
+        "duplicate_id_count": 0,
+        "duplicate_geometry_count": 0,
+        "duplicate_feature_count": 0,
+        "bbox_wgs84": [
+          88.00858900600002,
+          20.58524894599998,
+          92.680664482,
+          26.634243
+        ],
+        "geodesic_area_sum_km2": 140222.683,
+        "union_area_km2": 140222.683,
+        "baseline_outline": "HDX COD-AB ADM0",
+        "baseline_outline_minus_union_km2": 0.0,
+        "union_minus_baseline_outline_km2": 0.0,
+        "overlap_pair_count_above_0_001_km2": 0,
+        "overlaps_top": [],
+        "valid_from_counts": {
+          "2023-05-21": 507
+        }
+      },
+      {
+        "layer": "geoBoundaries ADM2",
+        "id_field": "shapeID",
+        "feature_count": 64,
+        "geometry_type_counts": {
+          "MultiPolygon": 20,
+          "Polygon": 44
+        },
+        "invalid_geometry_count": 0,
+        "invalid_geometry_samples": [],
+        "empty_geometry_count": 0,
+        "missing_id_count": 0,
+        "duplicate_id_count": 0,
+        "duplicate_geometry_count": 0,
+        "duplicate_feature_count": 0,
+        "bbox_wgs84": [
+          88.00862798600008,
+          20.590609348000044,
+          92.68030687500004,
+          26.634513010000035
+        ],
+        "geodesic_area_sum_km2": 139852.019,
+        "union_area_km2": 139852.019,
+        "baseline_outline": "HDX COD-AB ADM0",
+        "baseline_outline_minus_union_km2": 2004.9691,
+        "union_minus_baseline_outline_km2": 1634.3039,
+        "overlap_pair_count_above_0_001_km2": 0,
+        "overlaps_top": [],
+        "valid_from_counts": {}
+      },
+      {
+        "layer": "geoBoundaries ADM3",
+        "id_field": "shapeID",
+        "feature_count": 544,
+        "geometry_type_counts": {
+          "MultiPolygon": 58,
+          "Polygon": 486
+        },
+        "invalid_geometry_count": 0,
+        "invalid_geometry_samples": [],
+        "empty_geometry_count": 0,
+        "missing_id_count": 0,
+        "duplicate_id_count": 0,
+        "duplicate_geometry_count": 0,
+        "duplicate_feature_count": 0,
+        "bbox_wgs84": [
+          88.00862798600008,
+          20.590609348000044,
+          92.68030687500004,
+          26.634513010000035
+        ],
+        "geodesic_area_sum_km2": 139852.019,
+        "union_area_km2": 139852.019,
+        "baseline_outline": "HDX COD-AB ADM0",
+        "baseline_outline_minus_union_km2": 2004.9691,
+        "union_minus_baseline_outline_km2": 1634.3034,
+        "overlap_pair_count_above_0_001_km2": 0,
+        "overlaps_top": [],
+        "valid_from_counts": {}
+      },
+      {
+        "layer": "World Bank ADM2 (BGD)",
+        "id_field": "ADM2CD_c",
+        "feature_count": 64,
+        "geometry_type_counts": {
+          "MultiPolygon": 32,
+          "Polygon": 32
+        },
+        "invalid_geometry_count": 0,
+        "invalid_geometry_samples": [],
+        "empty_geometry_count": 0,
+        "missing_id_count": 0,
+        "duplicate_id_count": 0,
+        "duplicate_geometry_count": 0,
+        "duplicate_feature_count": 0,
+        "bbox_wgs84": [
+          88.00861418600005,
+          20.588879414000075,
+          92.68087325000005,
+          26.634178
+        ],
+        "geodesic_area_sum_km2": 133397.19,
+        "union_area_km2": 133397.185,
+        "baseline_outline": "HDX COD-AB ADM0",
+        "baseline_outline_minus_union_km2": 7269.7088,
+        "union_minus_baseline_outline_km2": 444.2072,
+        "overlap_pair_count_above_0_001_km2": 2,
+        "overlaps_top": [
+          {
+            "id_a": "BGD003001",
+            "id_b": "BGD003009",
+            "intersection_km2": 0.0032
+          },
+          {
+            "id_a": "BGD001001",
+            "id_b": "BGD001005",
+            "intersection_km2": 0.0019
+          }
+        ],
+        "valid_from_counts": {}
+      }
+    ],
+    "hdx_parent_child": {
+      "missing_parent_codes": [],
+      "parent_count": 64,
+      "children_with_parent_count": 64,
+      "max_parent_minus_children_km2": 0.0,
+      "max_children_minus_parent_km2": 0.0,
+      "parent_codes_with_gap_above_0_001_km2": [],
+      "parent_codes_with_overflow_above_0_001_km2": [],
+      "khulna_adm3_count": 10,
+      "khulna_adm3_children": [
+        {
+          "adm3_pcode": "BGD.004.005.001",
+          "adm3_name": "Batiaghata",
+          "adm3_type": null,
+          "valid_from": "2023-05-21",
+          "area_sqkm_attribute": 237.38378687228845
+        },
+        {
+          "adm3_pcode": "BGD.004.005.002",
+          "adm3_name": "Dacope",
+          "adm3_type": null,
+          "valid_from": "2023-05-21",
+          "area_sqkm_attribute": 825.1199438851896
+        },
+        {
+          "adm3_pcode": "BGD.004.005.003",
+          "adm3_name": "Dumuria",
+          "adm3_type": null,
+          "valid_from": "2023-05-21",
+          "area_sqkm_attribute": 456.1330243097763
+        },
+        {
+          "adm3_pcode": "BGD.004.005.004",
+          "adm3_name": "Dighalia",
+          "adm3_type": null,
+          "valid_from": "2023-05-21",
+          "area_sqkm_attribute": 86.28562662733748
+        },
+        {
+          "adm3_pcode": "BGD.004.005.005",
+          "adm3_name": "Koyra",
+          "adm3_type": null,
+          "valid_from": "2023-05-21",
+          "area_sqkm_attribute": 1217.8884332690795
+        },
+        {
+          "adm3_pcode": "BGD.004.005.006",
+          "adm3_name": "Paikgachha",
+          "adm3_type": null,
+          "valid_from": "2023-05-21",
+          "area_sqkm_attribute": 378.3288028299339
+        },
+        {
+          "adm3_pcode": "BGD.004.005.007",
+          "adm3_name": "Phultala",
+          "adm3_type": null,
+          "valid_from": "2023-05-21",
+          "area_sqkm_attribute": 76.81251503544406
+        },
+        {
+          "adm3_pcode": "BGD.004.005.008",
+          "adm3_name": "Rupsa",
+          "adm3_type": null,
+          "valid_from": "2023-05-21",
+          "area_sqkm_attribute": 119.61446758199422
+        },
+        {
+          "adm3_pcode": "BGD.004.005.009",
+          "adm3_name": "Terokhada",
+          "adm3_type": null,
+          "valid_from": "2023-05-21",
+          "area_sqkm_attribute": 189.44742933658574
+        },
+        {
+          "adm3_pcode": "BGD.004.005.010",
+          "adm3_name": "Khulna City Corporation",
+          "adm3_type": null,
+          "valid_from": "2023-05-21",
+          "area_sqkm_attribute": 46.61825134718584
+        }
+      ],
+      "khulna_parent_minus_children_km2": 0.0,
+      "khulna_children_minus_parent_km2": 0.0
+    },
+    "geoboundaries_parent_child": {
+      "unassigned_adm3_count": 0,
+      "unassigned_adm3_samples": [],
+      "parent_count": 64,
+      "max_parent_minus_children_km2": 0.000467,
+      "max_children_minus_parent_km2": 0.0,
+      "parent_names_with_gap_above_0_001_km2": [],
+      "parent_names_with_overflow_above_0_001_km2": [],
+      "khulna_adm3_count": 14,
+      "khulna_adm3_children": [
+        {
+          "shapeID": "5055444B76424346984523",
+          "shapeName": "Batiaghata"
+        },
+        {
+          "shapeID": "5055444B27282750635430",
+          "shapeName": "Dacope"
+        },
+        {
+          "shapeID": "5055444B46757628050002",
+          "shapeName": "Daulatpur"
+        },
+        {
+          "shapeID": "5055444B20721684317964",
+          "shapeName": "Dighalia"
+        },
+        {
+          "shapeID": "5055444B11044248230769",
+          "shapeName": "Dumuria"
+        },
+        {
+          "shapeID": "5055444B34358039659895",
+          "shapeName": "Khalishpur"
+        },
+        {
+          "shapeID": "5055444B24865476374111",
+          "shapeName": "Khan Jahan Ali"
+        },
+        {
+          "shapeID": "5055444B15799752378337",
+          "shapeName": "Khulna Sadar"
+        },
+        {
+          "shapeID": "5055444B74268178694093",
+          "shapeName": "Koyra"
+        },
+        {
+          "shapeID": "5055444B32742026242546",
+          "shapeName": "Paikgachha"
+        },
+        {
+          "shapeID": "5055444B58469671805988",
+          "shapeName": "Phultala"
+        },
+        {
+          "shapeID": "5055444B36775211946071",
+          "shapeName": "Rupsa"
+        },
+        {
+          "shapeID": "5055444B25330959395307",
+          "shapeName": "Sonadanga"
+        },
+        {
+          "shapeID": "5055444B83461070324075",
+          "shapeName": "Terokhada"
+        }
+      ],
+      "khulna_parent_minus_children_km2": 0.0,
+      "khulna_children_minus_parent_km2": 0.0
+    }
+  },
+  "khulna_boundary": {
+    "bounds_hdx_wgs84": [
+      89.235524989,
+      21.696090133999974,
+      89.755062592,
+      23.011731954000027
+    ],
+    "hdx_adm2_properties": {
+      "adm2_pcode": "BGD.004.005",
+      "adm2_name": "Khulna",
+      "adm2_name1": null,
+      "adm2_name2": null,
+      "adm2_name3": null,
+      "adm2_type": null,
+      "adm2_srcid": "BD4047",
+      "adm1_pcode": "BGD.004",
+      "adm1_name": "Khulna",
+      "adm1_name1": null,
+      "adm1_name2": null,
+      "adm1_name3": null,
+      "adm1_type": null,
+      "adm1_srcid": "BD40",
+      "adm0_pcode": "BGD",
+      "adm0_name": "Bangladesh",
+      "adm0_name1": null,
+      "adm0_name2": null,
+      "adm0_name3": null,
+      "adm0_type": null,
+      "adm0_srcid": "229",
+      "version": 1,
+      "updated": null,
+      "valid_from": "2023-05-21",
+      "valid_to": null,
+      "lang": "en",
+      "lang1": null,
+      "lang2": null,
+      "lang3": null,
+      "area_sqkm": 3633.6322810948154,
+      "level": 2
+    },
+    "geoboundaries_adm2_properties": {
+      "shapeName": "Khulna",
+      "shapeISO": "",
+      "shapeID": "16705992B21968895988188",
+      "shapeGroup": "BGD",
+      "shapeType": "ADM2"
+    },
+    "world_bank_adm2_properties": {
+      "ISO_A3": "BGD",
+      "ISO_A2": "BD",
+      "WB_A3": "BGD",
+      "WB_REGION": "SAS",
+      "WB_STATUS": "Member State",
+      "NAM_0": "Bangladesh",
+      "NAM_1": "Khulna",
+      "ADM1CD_c": "BGD004",
+      "NAM_2": "Khulna",
+      "ADM2CD_c": "BGD004005"
+    },
+    "geoboundaries_adm3_children_of_khulna": [
+      {
+        "shapeID": "5055444B76424346984523",
+        "shapeName": "Batiaghata"
+      },
+      {
+        "shapeID": "5055444B27282750635430",
+        "shapeName": "Dacope"
+      },
+      {
+        "shapeID": "5055444B46757628050002",
+        "shapeName": "Daulatpur"
+      },
+      {
+        "shapeID": "5055444B20721684317964",
+        "shapeName": "Dighalia"
+      },
+      {
+        "shapeID": "5055444B11044248230769",
+        "shapeName": "Dumuria"
+      },
+      {
+        "shapeID": "5055444B34358039659895",
+        "shapeName": "Khalishpur"
+      },
+      {
+        "shapeID": "5055444B24865476374111",
+        "shapeName": "Khan Jahan Ali"
+      },
+      {
+        "shapeID": "5055444B15799752378337",
+        "shapeName": "Khulna Sadar"
+      },
+      {
+        "shapeID": "5055444B74268178694093",
+        "shapeName": "Koyra"
+      },
+      {
+        "shapeID": "5055444B32742026242546",
+        "shapeName": "Paikgachha"
+      },
+      {
+        "shapeID": "5055444B58469671805988",
+        "shapeName": "Phultala"
+      },
+      {
+        "shapeID": "5055444B36775211946071",
+        "shapeName": "Rupsa"
+      },
+      {
+        "shapeID": "5055444B25330959395307",
+        "shapeName": "Sonadanga"
+      },
+      {
+        "shapeID": "5055444B83461070324075",
+        "shapeName": "Terokhada"
+      }
+    ],
+    "hdx_adm3_children_of_khulna": [
+      {
+        "adm3_pcode": "BGD.004.005.001",
+        "adm3_name": "Batiaghata",
+        "adm3_type": null,
+        "valid_from": "2023-05-21",
+        "area_sqkm_attribute": 237.38378687228845
+      },
+      {
+        "adm3_pcode": "BGD.004.005.002",
+        "adm3_name": "Dacope",
+        "adm3_type": null,
+        "valid_from": "2023-05-21",
+        "area_sqkm_attribute": 825.1199438851896
+      },
+      {
+        "adm3_pcode": "BGD.004.005.003",
+        "adm3_name": "Dumuria",
+        "adm3_type": null,
+        "valid_from": "2023-05-21",
+        "area_sqkm_attribute": 456.1330243097763
+      },
+      {
+        "adm3_pcode": "BGD.004.005.004",
+        "adm3_name": "Dighalia",
+        "adm3_type": null,
+        "valid_from": "2023-05-21",
+        "area_sqkm_attribute": 86.28562662733748
+      },
+      {
+        "adm3_pcode": "BGD.004.005.005",
+        "adm3_name": "Koyra",
+        "adm3_type": null,
+        "valid_from": "2023-05-21",
+        "area_sqkm_attribute": 1217.8884332690795
+      },
+      {
+        "adm3_pcode": "BGD.004.005.006",
+        "adm3_name": "Paikgachha",
+        "adm3_type": null,
+        "valid_from": "2023-05-21",
+        "area_sqkm_attribute": 378.3288028299339
+      },
+      {
+        "adm3_pcode": "BGD.004.005.007",
+        "adm3_name": "Phultala",
+        "adm3_type": null,
+        "valid_from": "2023-05-21",
+        "area_sqkm_attribute": 76.81251503544406
+      },
+      {
+        "adm3_pcode": "BGD.004.005.008",
+        "adm3_name": "Rupsa",
+        "adm3_type": null,
+        "valid_from": "2023-05-21",
+        "area_sqkm_attribute": 119.61446758199422
+      },
+      {
+        "adm3_pcode": "BGD.004.005.009",
+        "adm3_name": "Terokhada",
+        "adm3_type": null,
+        "valid_from": "2023-05-21",
+        "area_sqkm_attribute": 189.44742933658574
+      },
+      {
+        "adm3_pcode": "BGD.004.005.010",
+        "adm3_name": "Khulna City Corporation",
+        "adm3_type": null,
+        "valid_from": "2023-05-21",
+        "area_sqkm_attribute": 46.61825134718584
+      }
+    ],
+    "comparison": {
+      "source_properties": {
+        "HDX": {
+          "adm2_pcode": "BGD.004.005",
+          "adm2_name": "Khulna",
+          "adm2_name1": null,
+          "adm2_name2": null,
+          "adm2_name3": null,
+          "adm2_type": null,
+          "adm2_srcid": "BD4047",
+          "adm1_pcode": "BGD.004",
+          "adm1_name": "Khulna",
+          "adm1_name1": null,
+          "adm1_name2": null,
+          "adm1_name3": null,
+          "adm1_type": null,
+          "adm1_srcid": "BD40",
+          "adm0_pcode": "BGD",
+          "adm0_name": "Bangladesh",
+          "adm0_name1": null,
+          "adm0_name2": null,
+          "adm0_name3": null,
+          "adm0_type": null,
+          "adm0_srcid": "229",
+          "version": 1,
+          "updated": null,
+          "valid_from": "2023-05-21",
+          "valid_to": null,
+          "lang": "en",
+          "lang1": null,
+          "lang2": null,
+          "lang3": null,
+          "area_sqkm": 3633.6322810948154,
+          "level": 2
+        },
+        "geoBoundaries": {
+          "shapeName": "Khulna",
+          "shapeISO": "",
+          "shapeID": "16705992B21968895988188",
+          "shapeGroup": "BGD",
+          "shapeType": "ADM2"
+        },
+        "WorldBank": {
+          "ISO_A3": "BGD",
+          "ISO_A2": "BD",
+          "WB_A3": "BGD",
+          "WB_REGION": "SAS",
+          "WB_STATUS": "Member State",
+          "NAM_0": "Bangladesh",
+          "NAM_1": "Khulna",
+          "ADM1CD_c": "BGD004",
+          "NAM_2": "Khulna",
+          "ADM2CD_c": "BGD004005"
+        }
+      },
+      "pairwise": [
+        {
+          "a": "HDX",
+          "b": "geoBoundaries",
+          "a_area_km2": 3633.627,
+          "b_area_km2": 3625.144,
+          "intersection_km2": 3513.85,
+          "symmetric_difference_km2": 231.074,
+          "symmetric_difference_utm45_km2": 231.26,
+          "jaccard": 0.9383,
+          "hausdorff_utm45_km": 15.872,
+          "centroid_distance_utm45_m": 1007.6
+        },
+        {
+          "a": "HDX",
+          "b": "WorldBank",
+          "a_area_km2": 3633.627,
+          "b_area_km2": 2034.619,
+          "intersection_km2": 2015.847,
+          "symmetric_difference_km2": 1636.552,
+          "symmetric_difference_utm45_km2": 1637.835,
+          "jaccard": 0.5519,
+          "hausdorff_utm45_km": 27.472,
+          "centroid_distance_utm45_m": 25746.4
+        },
+        {
+          "a": "geoBoundaries",
+          "b": "WorldBank",
+          "a_area_km2": 3625.144,
+          "b_area_km2": 2034.619,
+          "intersection_km2": 2015.436,
+          "symmetric_difference_km2": 1628.892,
+          "symmetric_difference_utm45_km2": 1630.159,
+          "jaccard": 0.553,
+          "hausdorff_utm45_km": 27.688,
+          "centroid_distance_utm45_m": 24774.1
+        }
+      ]
+    },
+    "world_bank_vs_hdx_districts": {
+      "matched_district_code_count": 64,
+      "hdx_district_count": 64,
+      "world_bank_district_count": 64,
+      "districts_with_symmetric_difference_above_1_km2": 64,
+      "largest_symmetric_differences": [
+        {
+          "code": "BGD006004",
+          "name": "Naogaon",
+          "symmetric_difference_km2": 5328.455
+        },
+        {
+          "code": "BGD006003",
+          "name": "Jaipurhat",
+          "symmetric_difference_km2": 4396.064
+        },
+        {
+          "code": "BGD004001",
+          "name": "Bagerhat",
+          "symmetric_difference_km2": 1647.906
+        },
+        {
+          "code": "BGD004005",
+          "name": "Khulna",
+          "symmetric_difference_km2": 1636.552
+        },
+        {
+          "code": "BGD004010",
+          "name": "Satkhira",
+          "symmetric_difference_km2": 1102.903
+        },
+        {
+          "code": "BGD002006",
+          "name": "Cumilla",
+          "symmetric_difference_km2": 1045.794
+        },
+        {
+          "code": "BGD002005",
+          "name": "Cox's Bazar",
+          "symmetric_difference_km2": 1030.684
+        },
+        {
+          "code": "BGD006002",
+          "name": "Chapainawabganj",
+          "symmetric_difference_km2": 763.381
+        },
+        {
+          "code": "BGD001003",
+          "name": "Bhola",
+          "symmetric_difference_km2": 742.826
+        },
+        {
+          "code": "BGD001002",
+          "name": "Barisal",
+          "symmetric_difference_km2": 448.969
+        }
+      ]
+    }
+  },
+  "copernicus_dem": {
+    "source_url_page": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM",
+    "tiles": {
+      "Copernicus_DSM_COG_10_N21_00_E089_00_DEM.tif": {
+        "dataset_kind": "raster",
+        "format": "GEOTIFF",
+        "file_name": "Copernicus_DSM_COG_10_N21_00_E089_00_DEM.tif",
+        "source_label": "Copernicus_DSM_COG_10_N21_00_E089_00_DEM.tif",
+        "sha256": "94b35d2eb374dd8b7dd4d79710344668d1de8ffb6d954fd14d8755b36e3430bd",
+        "file_size_bytes": 8968468,
+        "declared_crs": "EPSG:4326",
+        "crs": {
+          "status": "identified",
+          "srid": 4326,
+          "code": "EPSG:4326",
+          "name": "WGS 84",
+          "authority": "EPSG",
+          "is_geographic": true,
+          "is_projected": false,
+          "unit": "degree",
+          "axis_order": "latitude,longitude",
+          "area_of_use": [
+            -180.0,
+            -90.0,
+            180.0,
+            90.0
+          ],
+          "declared_as": "4326",
+          "source": "declared",
+          "reason": null
+        },
+        "actual_crs": {
+          "status": "verified",
+          "declaration": "EPSG:4326",
+          "srid": 4326,
+          "evidence": "GeoTIFF GeoKey directory read from the file header",
+          "crs": {
+            "status": "identified",
+            "srid": 4326,
+            "code": "EPSG:4326",
+            "name": "WGS 84",
+            "authority": "EPSG",
+            "is_geographic": true,
+            "is_projected": false,
+            "unit": "degree",
+            "axis_order": "latitude,longitude",
+            "area_of_use": [
+              -180.0,
+              -90.0,
+              180.0,
+              90.0
+            ],
+            "declared_as": "4326",
+            "source": "declared",
+            "reason": null
+          }
+        },
+        "width": 3600,
+        "height": 3600,
+        "band_count": 1,
+        "dtype": "float32",
+        "bits_per_sample": [
+          32
+        ],
+        "sample_format": [
+          3
+        ],
+        "compression": "DEFLATE_ADOBE",
+        "tiled": true,
+        "block_shape": [
+          1024,
+          1024
+        ],
+        "overview_count": 3,
+        "ifd_count": 4,
+        "nodata": null,
+        "model_type": 2,
+        "crs_srid": 4326,
+        "vertical_reference": {
+          "vertical_cs_type_4096": null,
+          "vertical_citation_4097": null,
+          "vertical_datum_4098": null,
+          "vertical_units_4099": null,
+          "vertical_crs_srid": null,
+          "encoded": false
+        },
+        "geokeys": {
+          "1024": 2,
+          "1025": 2,
+          "2048": 4326,
+          "2049": "WGS 84",
+          "2054": 9102,
+          "2057": [
+            6378137.0
+          ],
+          "2059": [
+            298.257223563
+          ]
+        },
+        "pixel_size": [
+          0.0002777777777777778,
+          0.0002777777777777778
+        ],
+        "origin": [
+          89.0,
+          22.0
+        ],
+        "has_model_transformation": false,
+        "georeferenced": true,
+        "bbox_4326": [
+          89.0,
+          21.0,
+          90.0,
+          22.0
+        ],
+        "cog_indicators": {
+          "tiled": true,
+          "compressed": true,
+          "compression_allowed": true,
+          "has_overviews": true,
+          "header_before_data": true,
+          "bigtiff": false
+        },
+        "notes": [],
+        "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N21_00_E089_00_DEM/Copernicus_DSM_COG_10_N21_00_E089_00_DEM.tif",
+        "pixel_stats": {
+          "status": "ok",
+          "method": "tifffile 2025.10.16 page.asarray()",
+          "shape": [
+            3600,
+            3600
+          ],
+          "dtype": "float32",
+          "finite_count": 12960000,
+          "minimum": -4.790982246398926,
+          "maximum": 32.41303634643555,
+          "mean": 0.8733031153678894,
+          "count_le_minus_999": 0
+        },
+        "blocking_validation_failures": [],
+        "warning_validation_failures": [
+          "RASTER_NODATA_DECLARED"
+        ]
+      },
+      "Copernicus_DSM_COG_10_N22_00_E089_00_DEM.tif": {
+        "dataset_kind": "raster",
+        "format": "GEOTIFF",
+        "file_name": "Copernicus_DSM_COG_10_N22_00_E089_00_DEM.tif",
+        "source_label": "Copernicus_DSM_COG_10_N22_00_E089_00_DEM.tif",
+        "sha256": "77e838ba588ab5016c3f713f46a194e0a90118e673e78cd363fcc3d3191177d3",
+        "file_size_bytes": 48006919,
+        "declared_crs": "EPSG:4326",
+        "crs": {
+          "status": "identified",
+          "srid": 4326,
+          "code": "EPSG:4326",
+          "name": "WGS 84",
+          "authority": "EPSG",
+          "is_geographic": true,
+          "is_projected": false,
+          "unit": "degree",
+          "axis_order": "latitude,longitude",
+          "area_of_use": [
+            -180.0,
+            -90.0,
+            180.0,
+            90.0
+          ],
+          "declared_as": "4326",
+          "source": "declared",
+          "reason": null
+        },
+        "actual_crs": {
+          "status": "verified",
+          "declaration": "EPSG:4326",
+          "srid": 4326,
+          "evidence": "GeoTIFF GeoKey directory read from the file header",
+          "crs": {
+            "status": "identified",
+            "srid": 4326,
+            "code": "EPSG:4326",
+            "name": "WGS 84",
+            "authority": "EPSG",
+            "is_geographic": true,
+            "is_projected": false,
+            "unit": "degree",
+            "axis_order": "latitude,longitude",
+            "area_of_use": [
+              -180.0,
+              -90.0,
+              180.0,
+              90.0
+            ],
+            "declared_as": "4326",
+            "source": "declared",
+            "reason": null
+          }
+        },
+        "width": 3600,
+        "height": 3600,
+        "band_count": 1,
+        "dtype": "float32",
+        "bits_per_sample": [
+          32
+        ],
+        "sample_format": [
+          3
+        ],
+        "compression": "DEFLATE_ADOBE",
+        "tiled": true,
+        "block_shape": [
+          1024,
+          1024
+        ],
+        "overview_count": 3,
+        "ifd_count": 4,
+        "nodata": null,
+        "model_type": 2,
+        "crs_srid": 4326,
+        "vertical_reference": {
+          "vertical_cs_type_4096": null,
+          "vertical_citation_4097": null,
+          "vertical_datum_4098": null,
+          "vertical_units_4099": null,
+          "vertical_crs_srid": null,
+          "encoded": false
+        },
+        "geokeys": {
+          "1024": 2,
+          "1025": 2,
+          "2048": 4326,
+          "2049": "WGS 84",
+          "2054": 9102,
+          "2057": [
+            6378137.0
+          ],
+          "2059": [
+            298.257223563
+          ]
+        },
+        "pixel_size": [
+          0.0002777777777777778,
+          0.0002777777777777778
+        ],
+        "origin": [
+          89.0,
+          23.0
+        ],
+        "has_model_transformation": false,
+        "georeferenced": true,
+        "bbox_4326": [
+          89.0,
+          22.0,
+          90.0,
+          23.0
+        ],
+        "cog_indicators": {
+          "tiled": true,
+          "compressed": true,
+          "compression_allowed": true,
+          "has_overviews": true,
+          "header_before_data": true,
+          "bigtiff": false
+        },
+        "notes": [],
+        "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N22_00_E089_00_DEM/Copernicus_DSM_COG_10_N22_00_E089_00_DEM.tif",
+        "pixel_stats": {
+          "status": "ok",
+          "method": "tifffile 2025.10.16 page.asarray()",
+          "shape": [
+            3600,
+            3600
+          ],
+          "dtype": "float32",
+          "finite_count": 12960000,
+          "minimum": -6.9987969398498535,
+          "maximum": 28.21600914001465,
+          "mean": 3.995183229446411,
+          "count_le_minus_999": 0
+        },
+        "blocking_validation_failures": [],
+        "warning_validation_failures": [
+          "RASTER_NODATA_DECLARED"
+        ]
+      },
+      "Copernicus_DSM_COG_10_N23_00_E089_00_DEM.tif": {
+        "dataset_kind": "raster",
+        "format": "GEOTIFF",
+        "file_name": "Copernicus_DSM_COG_10_N23_00_E089_00_DEM.tif",
+        "source_label": "Copernicus_DSM_COG_10_N23_00_E089_00_DEM.tif",
+        "sha256": "df72db4e2f875ceeb0944f72616f40cea4a31acf608d2712198d9b8d57288013",
+        "file_size_bytes": 50883523,
+        "declared_crs": "EPSG:4326",
+        "crs": {
+          "status": "identified",
+          "srid": 4326,
+          "code": "EPSG:4326",
+          "name": "WGS 84",
+          "authority": "EPSG",
+          "is_geographic": true,
+          "is_projected": false,
+          "unit": "degree",
+          "axis_order": "latitude,longitude",
+          "area_of_use": [
+            -180.0,
+            -90.0,
+            180.0,
+            90.0
+          ],
+          "declared_as": "4326",
+          "source": "declared",
+          "reason": null
+        },
+        "actual_crs": {
+          "status": "verified",
+          "declaration": "EPSG:4326",
+          "srid": 4326,
+          "evidence": "GeoTIFF GeoKey directory read from the file header",
+          "crs": {
+            "status": "identified",
+            "srid": 4326,
+            "code": "EPSG:4326",
+            "name": "WGS 84",
+            "authority": "EPSG",
+            "is_geographic": true,
+            "is_projected": false,
+            "unit": "degree",
+            "axis_order": "latitude,longitude",
+            "area_of_use": [
+              -180.0,
+              -90.0,
+              180.0,
+              90.0
+            ],
+            "declared_as": "4326",
+            "source": "declared",
+            "reason": null
+          }
+        },
+        "width": 3600,
+        "height": 3600,
+        "band_count": 1,
+        "dtype": "float32",
+        "bits_per_sample": [
+          32
+        ],
+        "sample_format": [
+          3
+        ],
+        "compression": "DEFLATE_ADOBE",
+        "tiled": true,
+        "block_shape": [
+          1024,
+          1024
+        ],
+        "overview_count": 3,
+        "ifd_count": 4,
+        "nodata": null,
+        "model_type": 2,
+        "crs_srid": 4326,
+        "vertical_reference": {
+          "vertical_cs_type_4096": null,
+          "vertical_citation_4097": null,
+          "vertical_datum_4098": null,
+          "vertical_units_4099": null,
+          "vertical_crs_srid": null,
+          "encoded": false
+        },
+        "geokeys": {
+          "1024": 2,
+          "1025": 2,
+          "2048": 4326,
+          "2049": "WGS 84",
+          "2054": 9102,
+          "2057": [
+            6378137.0
+          ],
+          "2059": [
+            298.257223563
+          ]
+        },
+        "pixel_size": [
+          0.0002777777777777778,
+          0.0002777777777777778
+        ],
+        "origin": [
+          89.0,
+          24.0
+        ],
+        "has_model_transformation": false,
+        "georeferenced": true,
+        "bbox_4326": [
+          89.0,
+          23.0,
+          90.0,
+          24.0
+        ],
+        "cog_indicators": {
+          "tiled": true,
+          "compressed": true,
+          "compression_allowed": true,
+          "has_overviews": true,
+          "header_before_data": true,
+          "bigtiff": false
+        },
+        "notes": [],
+        "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N23_00_E089_00_DEM/Copernicus_DSM_COG_10_N23_00_E089_00_DEM.tif",
+        "pixel_stats": {
+          "status": "ok",
+          "method": "tifffile 2025.10.16 page.asarray()",
+          "shape": [
+            3600,
+            3600
+          ],
+          "dtype": "float32",
+          "finite_count": 12960000,
+          "minimum": -11.007157325744629,
+          "maximum": 28.594898223876953,
+          "mean": 7.866145610809326,
+          "count_le_minus_999": 0
+        },
+        "blocking_validation_failures": [],
+        "warning_validation_failures": [
+          "RASTER_NODATA_DECLARED"
+        ]
+      }
+    },
+    "khulna_bounds_wgs84": [
+      89.235524989,
+      21.696090133999974,
+      89.755062592,
+      23.011731954000027
+    ],
+    "coverage": {
+      "khulna_bbox": [
+        89.235524989,
+        21.696090133999974,
+        89.755062592,
+        23.011731954000027
+      ],
+      "tile_bboxes": [
+        [
+          89.0,
+          21.0,
+          90.0,
+          22.0
+        ],
+        [
+          89.0,
+          22.0,
+          90.0,
+          23.0
+        ],
+        [
+          89.0,
+          23.0,
+          90.0,
+          24.0
+        ]
+      ],
+      "covered_by_union_of_tile_bboxes": true,
+      "vertical_reference_encoded_in_any_tile": false,
+      "note": "Three 1x1 degree tiles (N21, N22, N23 at E089) are needed because the Khulna polygon reaches 23.0117 N; the file headers declare only horizontal EPSG:4326 and no vertical GeoKey."
+    }
+  },
+  "esa_worldcover": {
+    "dataset_kind": "raster",
+    "format": "GEOTIFF",
+    "file_name": "ESA_WorldCover_10m_2021_v200_N21E087_Map.tif",
+    "source_label": "ESA_WorldCover_10m_2021_v200_N21E087_Map.tif",
+    "sha256": "a652fbd8e327ceb600d309f1934223a8d95d7ab0902dbc524c830aba9587b160",
+    "file_size_bytes": 81771213,
+    "declared_crs": "EPSG:4326",
+    "crs": {
+      "status": "identified",
+      "srid": 4326,
+      "code": "EPSG:4326",
+      "name": "WGS 84",
+      "authority": "EPSG",
+      "is_geographic": true,
+      "is_projected": false,
+      "unit": "degree",
+      "axis_order": "latitude,longitude",
+      "area_of_use": [
+        -180.0,
+        -90.0,
+        180.0,
+        90.0
+      ],
+      "declared_as": "4326",
+      "source": "declared",
+      "reason": null
+    },
+    "actual_crs": {
+      "status": "verified",
+      "declaration": "EPSG:4326",
+      "srid": 4326,
+      "evidence": "GeoTIFF GeoKey directory read from the file header",
+      "crs": {
+        "status": "identified",
+        "srid": 4326,
+        "code": "EPSG:4326",
+        "name": "WGS 84",
+        "authority": "EPSG",
+        "is_geographic": true,
+        "is_projected": false,
+        "unit": "degree",
+        "axis_order": "latitude,longitude",
+        "area_of_use": [
+          -180.0,
+          -90.0,
+          180.0,
+          90.0
+        ],
+        "declared_as": "4326",
+        "source": "declared",
+        "reason": null
+      }
+    },
+    "width": 36000,
+    "height": 36000,
+    "band_count": 1,
+    "dtype": "uint8",
+    "bits_per_sample": [
+      8
+    ],
+    "sample_format": [
+      1
+    ],
+    "compression": "DEFLATE_ADOBE",
+    "tiled": true,
+    "block_shape": [
+      1024,
+      1024
+    ],
+    "overview_count": 6,
+    "ifd_count": 7,
+    "nodata": "0",
+    "model_type": 2,
+    "crs_srid": 4326,
+    "vertical_reference": {
+      "vertical_cs_type_4096": null,
+      "vertical_citation_4097": null,
+      "vertical_datum_4098": null,
+      "vertical_units_4099": null,
+      "vertical_crs_srid": null,
+      "encoded": false
+    },
+    "geokeys": {
+      "1024": 2,
+      "1025": 1,
+      "2048": 4326,
+      "2049": "WGS 84",
+      "2054": 9102,
+      "2057": [
+        6378137.0
+      ],
+      "2059": [
+        298.257223563
+      ]
+    },
+    "pixel_size": [
+      8.333333333333333e-05,
+      8.333333333333333e-05
+    ],
+    "origin": [
+      87.0,
+      24.0
+    ],
+    "has_model_transformation": false,
+    "georeferenced": true,
+    "bbox_4326": [
+      87.0,
+      21.0,
+      90.0,
+      24.0
+    ],
+    "cog_indicators": {
+      "tiled": true,
+      "compressed": true,
+      "compression_allowed": true,
+      "has_overviews": true,
+      "header_before_data": true,
+      "bigtiff": false
+    },
+    "notes": [],
+    "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N21E087_Map.tif",
+    "blocking_validation_failures": [],
+    "warning_validation_failures": [],
+    "pixel_stats": {
+      "status": "ok",
+      "method": "tifffile tile decode of the full-resolution Khulna bounding-box window; not clipped to the Khulna polygon",
+      "window_rows": [
+        11859,
+        27647
+      ],
+      "window_cols": [
+        26826,
+        33061
+      ],
+      "window_pixel_count": 98438180,
+      "unique_values": [
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        80,
+        90,
+        95
+      ],
+      "class_pixel_counts": {
+        "10": 12542362,
+        "20": 1225,
+        "30": 802739,
+        "40": 21565886,
+        "50": 647173,
+        "60": 874375,
+        "80": 26262827,
+        "90": 475654,
+        "95": 35265939
+      },
+      "class_fractions": {
+        "10": 0.127414,
+        "20": 1.2e-05,
+        "30": 0.008155,
+        "40": 0.219081,
+        "50": 0.006574,
+        "60": 0.008882,
+        "80": 0.266795,
+        "90": 0.004832,
+        "95": 0.358255
+      },
+      "class_names": {
+        "10": "Tree cover",
+        "20": "Shrubland",
+        "30": "Grassland",
+        "40": "Cropland",
+        "50": "Built-up",
+        "60": "Bare / sparse vegetation",
+        "80": "Permanent water bodies",
+        "90": "Herbaceous wetland",
+        "95": "Mangroves"
+      },
+      "nodata_zero_pixels": 0
+    },
+    "coverage": {
+      "khulna_bbox": [
+        89.235524989,
+        21.696090133999974,
+        89.755062592,
+        23.011731954000027
+      ],
+      "tile_bbox": [
+        87.0,
+        21.0,
+        90.0,
+        24.0
+      ],
+      "contains_khulna_bbox": true
+    }
+  }
+}

@@ -76,6 +76,33 @@ def test_missing_geokeys_blocks_and_does_not_assume_wgs84(tmp_path):
     assert {"RASTER_CRS_DECLARED", "RASTER_CRS_IDENTIFIED", "RASTER_MODEL_TYPE"} <= blocked
 
 
+def test_vertical_geokey_is_reported_separately_from_horizontal_crs(tmp_path):
+    path = write_geotiff(
+        tmp_path / "synthetic-vertical.tif", srid=4326, vertical_srid=3855
+    )
+    inspection = _inspect(path)
+    assert inspection.crs_srid == 4326
+    assert inspection.vertical_crs_srid == 3855
+    assert inspection.describe()["vertical_crs_srid"] == 3855
+    result = validate_raster(inspection)
+    check = next(
+        item for item in result.checks.items if item.rule_code == "RASTER_VERTICAL_REFERENCE"
+    )
+    assert check.severity == "info"
+    assert "3855" in check.message
+
+
+def test_absent_vertical_geokey_remains_unknown(tmp_path):
+    path = write_geotiff(tmp_path / "synthetic-no-vertical.tif", srid=4326)
+    inspection = _inspect(path)
+    assert inspection.vertical_crs_srid is None
+    result = validate_raster(inspection)
+    check = next(
+        item for item in result.checks.items if item.rule_code == "RASTER_VERTICAL_REFERENCE"
+    )
+    assert "no vertical CRS" in check.message
+
+
 def test_missing_nodata_is_a_warning(tmp_path):
     path = write_geotiff(tmp_path / "synthetic-nonodata.tif", nodata=None)
     inspection = _inspect(path)

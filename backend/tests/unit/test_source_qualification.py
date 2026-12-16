@@ -11,6 +11,7 @@ import pytest
 from app.modules.qualification.service import (
     APPROVAL_STATUSES,
     INTERNAL_USE_APPROVED,
+    STAGE_NAMES,
     LICENCE_REVIEWED,
     METADATA_REVIEWED,
     PERMISSION_ACTIONS,
@@ -59,6 +60,12 @@ def _record(**overrides):
                 "evidence": "file not downloaded; no independent CRS check",
             },
         },
+        "geographic": {
+            "aoi": "Khulna District, Bangladesh",
+            "coverage_complete": True,
+            "suitable_for_intended_use": True,
+            "evidence": "test fixture geographic assessment",
+        },
         "licence": {
             "name": "Creative Commons Attribution 4.0",
             "url": "https://creativecommons.org/licenses/by/4.0/",
@@ -85,13 +92,28 @@ def _record(**overrides):
 def _verified(record):
     record = copy.deepcopy(record)
     record["technical"] = {
+        "file_obtained": True,
         "file_inspected": True,
         "checksum_sha256": CHECKSUM,
+        "file_size_bytes": 1234,
+        "format": "GEOJSON",
+        "inspection_evidence": "test inspection record",
+        "dataset_kind": "vector",
         "actual_crs": {
             "status": "verified",
             "declaration": "EPSG:4326",
             "srid": 4326,
             "evidence": "file header read during controlled inspection",
+        },
+        "spatial_extent": {"bbox_4326": [89.0, 21.0, 90.0, 23.0]},
+        "vector": {
+            "feature_count": 64,
+            "geometry_types": {"MultiPolygon": 64},
+            "invalid_geometry_count": 0,
+            "empty_geometry_count": 0,
+            "missing_geometry_count": 0,
+            "duplicate_feature_count": 0,
+            "duplicate_geometry_count": 0,
         },
     }
     return record
@@ -157,6 +179,113 @@ def test_bad_checksum_blocks_technical_qualification():
     assessment = evaluate_source(record)
     assert not _code_map(assessment)["QUAL_TECHNICAL_CRS_AND_FILE_VERIFIED"].passed
     assert assessment.effective_status == QUARANTINED
+
+
+def test_technical_qualification_requires_file_size_format_and_inspection_record():
+    for key in ("file_size_bytes", "format", "inspection_evidence"):
+        record = _verified(_record(status=TECHNICALLY_QUALIFIED))
+        del record["technical"][key]
+        assessment = evaluate_source(record)
+        assert not _code_map(assessment)["QUAL_TECHNICAL_CRS_AND_FILE_VERIFIED"].passed, key
+        assert assessment.effective_status == QUARANTINED
+
+
+def test_technical_qualification_requires_spatial_extent():
+    record = _verified(_record(status=TECHNICALLY_QUALIFIED))
+    record["technical"]["spatial_extent"] = {"bbox_4326": [89.0, 23.0, 90.0, 21.0]}
+    assessment = evaluate_source(record)
+    assert not _code_map(assessment)["QUAL_TECHNICAL_CRS_AND_FILE_VERIFIED"].passed
+    assert assessment.effective_status == QUARANTINED
+
+
+def test_technical_qualification_rejects_invalid_vector_geometry():
+    record = _verified(_record(status=TECHNICALLY_QUALIFIED))
+    record["technical"]["vector"]["invalid_geometry_count"] = 1
+    assessment = evaluate_source(record)
+    assert not _code_map(assessment)["QUAL_TECHNICAL_CRS_AND_FILE_VERIFIED"].passed
+    assert assessment.effective_status == QUARANTINED
+
+
+def test_technical_qualification_raster_requires_georeference_and_matching_crs():
+    record = _verified(_record(status=TECHNICALLY_QUALIFIED))
+    record["technical"]["dataset_kind"] = "raster"
+    record["technical"]["format"] = "GEOTIFF"
+    record["technical"]["raster"] = {
+        "width": 3600,
+        "height": 3600,
+        "band_count": 1,
+        "dtype": "float32",
+        "georeferenced": True,
+        "crs_srid": 4326,
+    }
+    assessment = evaluate_source(record)
+    assert assessment.blocking_failures == []
+    assert assessment.effective_status == TECHNICALLY_QUALIFIED
+
+    record["technical"]["raster"]["georeferenced"] = False
+    assessment = evaluate_source(record)
+    assert not _code_map(assessment)["QUAL_TECHNICAL_CRS_AND_FILE_VERIFIED"].passed
+    assert assessment.effective_status == QUARANTINED
+
+    record = _verified(_record(status=TECHNICALLY_QUALIFIED))
+    record["technical"]["dataset_kind"] = "raster"
+    record["technical"]["raster"] = {
+        "width": 3600,
+        "height": 3600,
+        "band_count": 1,
+        "dtype": "float32",
+        "georeferenced": True,
+        "crs_srid": 32645,
+    }
+    assert not _code_map(evaluate_source(record))["QUAL_TECHNICAL_CRS_AND_FILE_VERIFIED"].passed
+
+
+def test_file_inspected_claim_with_incomplete_evidence_blocks_review_status():
+    record = _record(status=LICENCE_REVIEWED)
+    record["technical"]["file_inspected"] = True
+    assessment = evaluate_source(record)
+    assert not _code_map(assessment)["QUAL_FILE_INSPECTION_EVIDENCE"].passed
+    assert assessment.effective_status == QUARANTINED
+
+
+def test_approval_requires_geographic_qualification():
+    record = _verified(_record(status=INTERNAL_USE_APPROVED))
+    record["permissions"]["internal_view"] = True
+    record["permissions"]["internal_analysis"] = True
+    record["geographic"]["coverage_complete"] = False
+    assessment = evaluate_source(record)
+    assert not _code_map(assessment)["QUAL_GEOGRAPHIC_QUALIFICATION"].passed
+    assert assessment.effective_status == QUARANTINED
+    assert not assessment.allowed_to_ingest
+
+
+def test_stages_keep_licence_review_and_technical_qualification_distinct():
+    record = _verified(_record(status=LICENCE_REVIEWED))
+    assessment = evaluate_source(record)
+    assert set(assessment.stages) == set(STAGE_NAMES)
+    assert assessment.effective_status == LICENCE_REVIEWED
+    assert assessment.permissions == {action: False for action in PERMISSION_ACTIONS}
+    assert assessment.stages["file_obtained"] is True
+    assert assessment.stages["file_inspected"] is True
+    assert assessment.stages["technical_qualified"] is True
+    assert assessment.stages["licence_reviewed"] is True
+    assert assessment.stages["geographic_qualified"] is True
+    assert assessment.stages["intended_use_permissions_approved"] is False
+    assert assessment.stages["ingestion_approved"] is False
+
+
+def test_stage_separates_permission_approval_from_ingestion_approval():
+    record = _verified(_record(status=INTERNAL_USE_APPROVED))
+    record["permissions"]["internal_view"] = True
+    record["permissions"]["internal_analysis"] = True
+    assessment = evaluate_source(record)
+    assert assessment.stages["intended_use_permissions_approved"] is True
+    assert assessment.stages["ingestion_approved"] is False
+    assert assessment.allowed_to_ingest is True
+
+    record["ingestion"] = {"approved": True, "evidence": "curation audit reference"}
+    assessment = evaluate_source(record)
+    assert assessment.stages["ingestion_approved"] is True
 
 
 def test_licence_reviewed_needs_evidence_and_grants_nothing():

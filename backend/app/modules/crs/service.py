@@ -16,7 +16,7 @@ Rules this module enforces:
 from __future__ import annotations
 
 import warnings
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from pyproj import CRS, Transformer
@@ -27,6 +27,20 @@ from app.core.errors import AppError, ErrorCode
 
 REFERENCE_SRID = 4326
 DEFAULT_MAX_ACCURACY_M = 1.0
+
+# OGC:CRS84 is the explicit WGS 84 longitude/latitude CRS used by RFC 7946
+# GeoJSON. PROJ identifies it by the OGC authority, not by an EPSG SRID. The
+# declaration names WGS 84 and the coordinate order explicitly, so it maps to
+# EPSG:4326 for TERRAMAP's always_xy coordinate handling. It is not an implicit
+# default for a missing CRS declaration.
+_CRS84_ALIASES = frozenset(
+    {
+        "CRS84",
+        "OGC:CRS84",
+        "URN:OGC:DEF:CRS:OGC:1.3:CRS84",
+        "URN:OGC:DEF:CRS:OGC::CRS84",
+    }
+)
 
 IDENTIFIED = "identified"
 UNKNOWN = "unknown"
@@ -203,6 +217,12 @@ def identify(declaration: str | int | None, *, source: str = "declared") -> CrsI
     declared = declaration.strip()
     if not declared:
         return _unknown("the CRS declaration is empty", declaration, source)
+
+    if declared.upper() in _CRS84_ALIASES:
+        info = _from_crs(CRS.from_epsg(4326), declared, source)
+        # CRS84 explicitly fixes longitude,latitude order; preserve that fact
+        # even though the SRID is normalised to 4326.
+        return replace(info, axis_order="longitude,latitude")
 
     try:
         if declared.upper().startswith("EPSG:"):
