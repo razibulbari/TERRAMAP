@@ -5,6 +5,13 @@
 - **Scope:** public metadata and provider documentation only. **No file was downloaded or ingested.**
 - **Machine-readable manifest:** `docs/quality/mission-019-sources.json`
 - **Gate evaluation:** `docs/quality/mission-019-qualification.json`
+- **Mission 020 update:** real files were inspected for five candidates. The
+  updated status, hashes, CRS and file evidence are in
+  `docs/quality/mission-020-source-inventory.md`,
+  `docs/quality/mission-020-dataset-verification.md` and
+  `docs/quality/mission-020-file-inspection.json`. The Mission 019 rows below
+  remain the metadata baseline; statements that no file was inspected describe
+  Mission 019 only.
 
 ## How to read this inventory
 

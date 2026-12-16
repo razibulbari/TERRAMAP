@@ -79,3 +79,38 @@ Sources: provider documentation recorded in `mission-019-sources.json`; local
 No elevation product may be differenced with another product that has a
 different or unknown vertical datum. No vertical datum conversion was performed
 in Mission 019.
+
+## 5. Mission 020 — file-level CRS evidence update
+
+Mission 020 read the actual file headers and CRS declarations for five
+candidates. This section supersedes the `not verified` entries above for those
+files; all other rows remain provider-metadata-only. Full hashes, extents and
+validation details are in `docs/quality/mission-020-file-inspection.json`.
+
+| Source / file | File CRS evidence | Axis order / units | Vertical reference in file | Transformation / grid evidence | Consequence |
+|---|---|---|---|---|---|
+| ADM-01 HDX COD-AB GeoJSON members | Member `crs` is `urn:ogc:def:crs:OGC:1.3:CRS84`; verified EPSG:4326 | longitude, latitude; degrees | None | Identity to EPSG:4326 (same axis semantics); no datum shift | File CRS verified; boundary still not approved |
+| ADM-01 HDX shapefile `.prj` | `GEOGCS["GCS_WGS_1984", ...]`; identifies as EPSG:4326 | lon, lat; degrees | None | Identity; SHP DBF counts 64 / 507 match GeoJSON | Cross-check of CRS and counts |
+| ADM-04 geoBoundaries ADM2/ADM3 | Member `crs` CRS84; verified EPSG:4326 | lon, lat; degrees | None | Identity | File CRS verified; still quarantined |
+| ADM-05 World Bank Admin 2 | Header `crs` CRS84; BGD subset verified EPSG:4326 | lon, lat; degrees | None | Identity | CRS verified, geometry incompatible; still quarantined |
+| TER-01 Copernicus DEM N21/N22/N23 E089 | GeoKey 2048 = 4326 in all three tiles | lon, lat; degrees; heights in file units (metres per provider doc) | **No vertical GeoKey** (4096 absent); handbook EGM2008 is not encoded in the files | Horizontal identity only; `EPSG:4979 -> EPSG:3855` unavailable (missing `us_nga_egm08_25.tif`) | Horizontally qualified; vertical unknown; V-02 open |
+| ENV-02 WorldCover N21E087 | GeoKey 2048 = 4326 | lon, lat; degrees; class values | None (not applicable) | Identity; 1/12,000 degree pixel (~10 m) | CRS verified; qualified for broad context only |
+
+- **CRS84 handling:** the CRS service now maps explicit OGC:CRS84 aliases
+  (`urn:ogc:def:crs:OGC:1.3:CRS84`, `urn:ogc:def:crs:OGC::CRS84`, `OGC:CRS84`,
+  `CRS84`) to EPSG:4326 with longitude/latitude order and preserves
+  `declared_as`. A missing CRS still gets no default and remains refused.
+- **Vertical GeoKey fix:** the reader now uses the correct GeoTIFF keys (4096
+  vertical CRS, 4097 citation, 4098 datum, 4099 units), exposes
+  `vertical_crs_srid` and records the informational `RASTER_VERTICAL_REFERENCE`
+  check. The existing 0014 namespace constraint already accepts `RASTER_*`
+  codes; the application rule vocabulary is updated and `head` stays `0018`.
+- **PROJ grid probe (host and Docker pyproj 3.7.2 / PROJ 9.5.1):** no grid
+  files are present. `EPSG:4979 -> EPSG:3855` is unavailable and names
+  `us_nga_egm08_25.tif`; `EPSG:4979 -> EPSG:5773` is unavailable and names
+  `us_nga_egm96_15.tif`. No vertical conversion was attempted or allowed.
+- **Recommended analytical strategies are unchanged:** EPSG:4326 for
+  interchange, EPSG:32645 for Khulna local measurement, EPSG:32646 for eastern
+  areas, geodesic or explicit zone split across zones, EPSG:3857 for display
+  only, and no BUTM 2010 use until a verified PROJ pipeline and `crs` row exist.
+  No vertical datum was silently assumed or converted.

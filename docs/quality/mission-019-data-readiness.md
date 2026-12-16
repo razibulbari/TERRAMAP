@@ -172,3 +172,27 @@ and feature limits remain the existing configured values.
 | Independent geometry checks | Mission 018 analytic fixtures remain; no new engine added | Mission 018 report |
 | Geodesic buffer | Polygonal approximation; segment count 16 in demo, 64 in accuracy test; vertex error about 0.098% at 100 m/64 segments; area within 1% of circle | Mission 018 report |
 | Benchmark environment capture | Mission 018 report records PostgreSQL/PostGIS/GEOS, Python, OS and CPU; Docker runtime versions recorded in Mission 019 report where observed | `docs/quality/mission-018-report.md`, Mission 019 report |
+
+## 8. Mission 020 update — real-file readiness and carry-forward audit
+
+### 8.1 Readiness changes
+
+| Item | Mission 020 evidence | Readiness after Mission 020 |
+|---|---|---|
+| ENV-02 WorldCover 2021 v200 tile | COG valid; EPSG:4326; 0 blocking/warning; Khulna bbox pixels all valid classes; CC BY 4.0 terms confirmed | Technically and geographically qualified for broad internal land-cover context only; not approved, not ingested |
+| TER-01 Copernicus DEM GLO-30 2024_1 | Three COG tiles cover Khulna bbox; EPSG:4326 horizontal; no vertical GeoKey; no nodata; warning `RASTER_NODATA_DECLARED` | Horizontally technically qualified; vertical reference unknown; not qualified for datum-dependent elevation/flood work; not approved or ingested |
+| Khulna boundary | HDX/geoBoundaries technically valid; Khulna ADM3 model conflicts; World Bank geometrically incompatible | No boundary qualified; V-242 file checks closed; V-03/V-04/R1/model conflict remain open |
+| Vertical conversion (V-02) | GeoTIFF vertical GeoKey reading fixed and exposed; host/Docker PROJ lacks EGM2008/EGM96 grids (`us_nga_egm08_25.tif`, `us_nga_egm96_15.tif`) | Still blocked; all vertical conversion refused |
+| Real-data ingestion | All permissions false; `INGEST_SYNTHETIC_ONLY` unchanged; seed version conflict and multi-asset provenance untreated | Real ingestion still unsupported; no dataset ingested |
+
+### 8.2 Carry-forward audit (Workstream F)
+
+| Item | Finding in Mission 020 | Change? |
+|---|---|---|
+| Independent geometry verification | Shapely 2.1.2/GEOS 3.13.1 on the host and PostGIS/GEOS are not independent engines. Boundary comparison used the same GEOS engine plus pyproj geodesic areas; it measures consistency, not positional truth. No survey control exists. | No new engine. No accuracy claim. |
+| `ModelTransformation` GeoTIFF tags | Still unsupported for georeferencing. The inspected Copernicus DEM and WorldCover files use ModelPixelScale + ModelTiepoint, so their verified extents are unaffected. | Unchanged limitation; V-234 remains open. |
+| Raster interoperability | Host `.venv` still lacks rasterio; real file headers were read by the TERRAMAP reader and pixels by tifffile. CI writer-interop remains the GDAL/Rasterio environment. | Unchanged; no GDAL dependency added. |
+| Geodesic buffer approximation | Not re-measured; Mission 018/019 result (about 0.098% vertex error at 100 m with 64 segments; demo 16 segments) remains the recorded limit. | No change; no new claim. |
+| Rust extension in Docker | Still absent from the runtime image; NumPy 2.5.5 remains the supported default. No Rust code changed. | Unchanged; V-234/V-248/V-249 remain recorded. |
+| NumPy default backend | Still the correct default: no evidence of a bottleneck requiring a change; Rust tests/clippy not rerun because no Rust code changed. | Unchanged. |
+| 500 000-feature benchmark reproducibility | Mission 019 measured results are preserved as the baseline. Mission 020 did not re-run the 55-minute+ benchmark because no vector staging, query, join or tile code changed; no optimization was made. Environment (PostgreSQL 16.4 / PostGIS 3.4.3 / host Python 3.14.5) is unchanged. | Baseline retained; no performance claim added. |

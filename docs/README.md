@@ -20,6 +20,7 @@
 | `gis-architecture.md` | Dataset, version, layer and source contracts; map layer API (Mission 007) |
 | `source-qualification.md` | Candidate boundary sources, licence evidence and the ingestion specification (Mission 008; historical baseline reassessed in Mission 019) |
 | `quality/mission-019-report.md` | Mission 019 dataset readiness, qualification evidence, Khulna boundary assessment, CRS/datum matrix, validation and limits |
+| `quality/mission-020-report.md` | Mission 020 real candidate file verification, Khulna boundary qualification, dataset gates, CRS/vertical update, tests, Docker limits and verdict B |
 | `ingestion-architecture.md` | Pipeline stages, CRS service, vector and raster pathways, register of limitations and performance (Mission 009) |
 | `interoperability.md` | External GeoTIFF and COG validation, vector format matrix, dependency weights, recommended production formats (Mission 010) |
 | `raster-processing.md` | Pixel decoding, windowed reads, operations, COG access, format matrix and benchmarks (Mission 011) |
@@ -29,7 +30,7 @@
 | `vector-processing.md` | Staging, PostGIS schema, validation and repair, operations, CRS rules, queries, joins, jobs, provenance, map delivery, join-plan evidence, benchmarks, vector tiles, feature inspection and cache behaviour (Missions 015 and 016) |
 | `mission-016-report` and benchmark records | `quality/mission-016-report.md`, `quality/mission-016-bench.json`, `quality/mission-016-bench-report.md`, `quality/mission-016-plans.json`, `quality/mission-016-browser.json` |
 | `licence-review.md` | How a licence is reviewed and decided |
-| `adr/` | ADR-001 to ADR-018 |
+| `adr/` | ADR-001 to ADR-020 |
 
 ## ADR index
 
@@ -54,6 +55,7 @@
 | ADR-017 | Vector tile delivery: PostGIS renders MVT on request, the backend chooses the delivery mode, tiles are display copies, authorization runs before rendering, cache policy follows the licence |
 | ADR-018 | PMTiles archive delivery deferred: no eligible public layer, no verified byte-range backend, on-demand tiles already meet the measured need |
 | ADR-019 | Source qualification statuses and use-specific gates: technical qualification separate from legal permission, default deny, file/CRS evidence required, no schema change in Mission 019 |
+| ADR-020 | File-level qualification evidence and independent stage flags: reproducible GeoJSON/GeoTIFF inspection, stricter technical evidence, explicit geographic gate, OGC:CRS84 aliases and vertical GeoKey reporting; no new migration |
 
 ## Reading order for a new development agent
 

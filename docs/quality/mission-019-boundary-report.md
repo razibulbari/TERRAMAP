@@ -5,7 +5,12 @@
 - **Scope:** Khulna District, Bangladesh.
 - **Outcome:** **no boundary dataset is qualified for ingestion, public
   visualization or redistribution.** No authoritative boundary source was
-  confirmed. No file was downloaded or inspected.
+  confirmed. No file was downloaded or inspected in Mission 019.
+- **Mission 020 update:** file-level checks of HDX COD-AB v03, geoBoundaries
+  gbOpen BGD and World Bank Admin 2 were completed. V-242 is closed as a
+  file-check task. The Khulna boundary is still not qualified. See
+  `docs/quality/mission-020-boundary-qualification.md` for the current findings;
+  the Mission 019 assessment below is retained as the metadata baseline.
 
 ## 1. Candidates assessed
 

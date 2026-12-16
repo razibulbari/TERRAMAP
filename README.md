@@ -3,9 +3,11 @@
 Scientific GIS and spatial analysis platform. Current demonstration data is the
 synthetic **Aster Vale** dataset (a fictional 4 km × 4 km area at 20° E,
 60° N). TERRAMAP does not ship with real geographic data, and no real dataset
-has been approved for use. Mission 019 assessed 34 candidate sources for Khulna
-District and qualified none for ingestion, publication or redistribution; see
-`docs/quality/mission-019-report.md`.
+has been approved or ingested for use. Mission 020 inspected real files for five
+candidates and gave overall verdict **B**: ESA WorldCover is technically valid
+and suitable only for broad internal land-cover context, Copernicus DEM tiles
+are horizontally valid only, and no Khulna boundary is qualified. All use
+permissions remain denied. See `docs/quality/mission-020-report.md`.
 
 ## Architecture
 
@@ -36,12 +38,14 @@ See `docs/capability-matrix.md` for the full matrix. In short:
   synthetic Aster Vale demonstration map, a geospatial correctness baseline
   (analytic vector/raster tests, explicit tolerances; see
   `docs/quality/mission-018-report.md`), and a source qualification gate model
-  with a 34-source evidence manifest (`docs/quality/mission-019-report.md`).
+  with a 34-source evidence manifest and reproducible real-file inspection
+  (`docs/quality/mission-019-report.md`, `docs/quality/mission-020-report.md`).
 - Deferred: PMTiles archive delivery (ADR-018), S3/MinIO storage adapters,
   STAC generation, rasterio/GDAL adoption.
-- Blocked: real datasets and licence approval (V-01 to V-08). Mission 019
-  found no qualified Khulna boundary, terrain, hydrology, land-cover, imagery or
-  population dataset; all use permissions remain denied.
+- Blocked: real datasets and licence approval (V-01 to V-08). Mission 020
+  found no qualified Khulna boundary, qualified only WorldCover for narrow
+  internal context and Copernicus DEM horizontally, and approved or ingested
+  nothing; all use permissions remain denied.
 
 ## Technology stack
 
@@ -131,14 +135,14 @@ npm run build
 
 The CI workflow (`.github/workflows/ci.yml`) runs backend unit tests, the
 migration chain and integration tests against a PostGIS service, the Rust
-extension, a writer interoperability check and the frontend checks. The workflow passed on GitHub Actions (run 49257912138 for Mission 017); the
-Mission 018 run is recorded in `docs/quality/mission-018-report.md` and
-`docs/verification-tasks.md` V-235.
+extension, a writer interoperability check and the frontend checks. The workflow passed on GitHub Actions (run 49257912138 for Mission 017; run 49617038715 for Mission 019); the Mission 018 result is in `docs/quality/mission-018-report.md` V-235 and the Mission 020 result is in `docs/quality/mission-020-report.md` §18.
 
 ## Current limitations
 
-- No real datasets and no approved licences. All real sources stay quarantined
-  (ADM-01) or unresolved.
+- No real datasets and no approved licences. Mission 020 inspected five
+  candidates; no source is approved or ingested. Boundaries remain quarantined;
+  WorldCover and Copernicus DEM are technically qualified only, with no
+  intended-use approval.
 - Synthetic data only (Aster Vale). It is not Khulna, not Bangladesh and not
   a real place.
 - PMTiles archive delivery is deferred (ADR-018).
@@ -148,7 +152,9 @@ Mission 018 run is recorded in `docs/quality/mission-018-report.md` and
   (see `docs/vector-processing.md`). The Mission 018 baseline covers up to
   200 000 features; 500 000 was not re-run.
 - Raster georeferencing supports affine GeoTIFF tags only; ModelTransformation
-  is unsupported. Geodesic buffers use a polygonal approximation.
+  is unsupported. Geodesic buffers use a polygonal approximation. Copernicus
+  DEM tiles declare no vertical geo-reference; PROJ geoid grids are absent and
+  vertical conversion is refused (V-02).
 - The Rust accelerator is not installed in the runtime Docker image; NumPy is
   the default backend there.
 - A human screen-reader audit has not been performed.

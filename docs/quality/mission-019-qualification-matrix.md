@@ -155,3 +155,29 @@ quarantined or rejected source cannot silently enter a publication workflow.
    technical evidence from an inspected file.
 5. The existing `INGEST_SYNTHETIC_ONLY` guard stays active until a source has
    passed all applicable gates. No real ingestion is authorised in Mission 019.
+
+## 8. Mission 020 update — file-verified statuses
+
+Mission 020 supersedes the status summary above with file-level evidence:
+
+- Updated manifest and evaluation: `docs/quality/mission-020-sources.json` and
+  `docs/quality/mission-020-qualification.json`.
+- Status counts (34 sources): `TECHNICALLY_QUALIFIED` 2 (TER-01, ENV-02),
+  `LICENCE_REVIEWED` 16, `METADATA_REVIEWED` 1, `QUARANTINED` 12, `REJECTED` 3;
+  approved statuses 0; allowed to ingest/publish/redistribute all `false`.
+- Each assessment now has a `stages` object with nine independent flags:
+  `source_discovered`, `metadata_reviewed`, `licence_reviewed`, `file_obtained`,
+  `file_inspected`, `technical_qualified`, `geographic_qualified`,
+  `intended_use_permissions_approved`, `ingestion_approved`.
+- ADM-01 and ADM-04 pass file inspection and technical qualification but remain
+  `QUARANTINED` (geographic/governance gates not met); ADM-05 fails technical
+  and geographic qualification; TER-01 passes horizontal technical qualification
+  only; ENV-02 passes technical and narrow geographic qualification.
+- The repeatable process is now:
+  1. `python scripts/mission020_file_audit.py --input-dir <downloaded files>`
+     writes `docs/quality/mission-020-file-inspection.json`;
+  2. `python scripts/mission020_qualification.py` overlays evidence and evaluates
+     the manifests;
+  3. run the qualification and inspection unit tests.
+- No permissions were approved. Technical qualification is still separate from
+  licence approval and no source may be labelled approved.

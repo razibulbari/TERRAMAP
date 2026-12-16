@@ -77,3 +77,37 @@ No change was made to the seeded licences or permissions:
 - No curator review was performed; no audit row was written for a real licence.
 - V-01, V-02, V-03, V-04, V-05, V-06 and V-07 remain open as recorded in
   `docs/verification-tasks.md`.
+
+## 4. Mission 020 licence evidence update
+
+File inspection in Mission 020 added SHA-256 and header evidence and re-read the
+licence statements for the inspected candidates:
+
+- **ENV-02 WorldCover:** the official ESA data-access page and Product User
+  Manual v2.0 confirm CC BY 4.0, free of charge and without restriction of use,
+  with the attribution `© ESA WorldCover project / Contains modified Copernicus
+  Sentinel data (2021) processed by ESA WorldCover consortium`. v200 was
+  released on 2022-10-28. No Khulna-local accuracy is published (global v200
+  overall accuracy 76.7% +/- 0.5%).
+- **TER-01 Copernicus DEM:** the Copernicus DEM GLO-30 Free Licence and the
+  inspected file headers confirm horizontal EPSG:4326; the files carry **no
+  vertical GeoKey**. The handbook EGM2008 declaration is evidence of provider
+  intent, not an encoded file datum. Required attribution remains the DLR/Airbus
+  COPERNICUS wording.
+- **ADM-01 HDX COD-AB:** the file is CRS84/valid; the licence field remains
+  CC BY-IGO with `isopen=false` unexplained (V-04). The file evidence does not
+  resolve V-03/V-04 or the R1 lineage ruling.
+- **ADM-04 geoBoundaries:** file valid; upstream CC BY 3.0 IGO label retained;
+  R1 remains unresolved.
+- **ADM-05 World Bank:** catalog CC BY 4.0 label retained; live page observed
+  Version 2 (Latest) with metadata date 2026-12-10, not v3 as recorded in
+  Mission 019. The Khulna geometry is incompatible and the original attributes
+  contain BOMs; the file does not qualify.
+
+**No licence or permission decision changed.** All nine seeded real licences
+keep deny-all rows; V-01 and V-07 remain open. No curator review or permission
+row was written, no audit row was added for a real licence, and no institution
+was contacted. Terms assessments remain evidence, while all `permissions` in
+both manifests stay `false`. Mission 020 did not use the local demo curator
+account to self-approve a real licence, and it did not approve a licence-wide
+`CC-BY-4.0` permission that would affect unrelated datasets.

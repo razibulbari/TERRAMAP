@@ -1,5 +1,18 @@
 # Quality evidence
 
+## Mission 020 — real candidate file verification and boundary qualification
+
+| File | What it records |
+|---|---|
+| `mission-020-report.md` | Mission 020 findings, verdict B, file verification, boundary and dataset gates, tests, Docker, limits, commits and blockers |
+| `mission-020-boundary-qualification.md` | Khulna boundary file checks for HDX COD-AB, geoBoundaries and World Bank; V-242 closure and remaining blockers |
+| `mission-020-dataset-verification.md` | File verification, geographic suitability and licence decisions for WorldCover, Copernicus DEM and boundary candidates; no approvals |
+| `mission-020-source-inventory.md` | Updated 34-source inventory summary and status counts after file inspection |
+| `mission-020-file-inspection.json` | Reproducible hashes, CRS, geometry, topology, raster headers and pixel checks for the inspected files |
+| `mission-020-sources.json` | Mission 020 source manifest with file evidence, stages and all permissions false |
+| `mission-020-qualification.json` | Gate evaluation: 2 technically qualified, 0 approved, 0 allowed to ingest/publish/redistribute |
+| `ADR-020-file-level-qualification-evidence.md` (in `docs/adr/`) | Decision record for file inspection, stricter technical evidence, stages, CRS84 and vertical GeoKey handling |
+
 ## Mission 019 — dataset readiness and geographic data qualification
 
 | File | What it records |
