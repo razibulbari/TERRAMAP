@@ -18,12 +18,15 @@ from app.modules.catalog.versions import (
     adopt_product,
     create_version,
     latest_validation,
+    manifest_completeness,
+    set_asset_manifest,
     version_detail,
 )
 from app.modules.catalog.schemas import PublishResultOut, ValidationResultOut
 from app.modules.catalog.version_schemas import (
     AdoptIn,
     AdoptResultOut,
+    AssetManifestIn,
     VersionCreateIn,
     VersionDetailOut,
 )
@@ -64,6 +67,37 @@ def read_version(
     actor: Actor = Depends(get_actor),
 ) -> VersionDetailOut:
     return version_detail(session, version_id=version_id, actor=actor)
+
+
+@router.put(
+    "/versions/{version_id}/asset-manifest",
+    response_model=VersionDetailOut,
+    summary="Set the expected asset manifest for a draft version",
+    dependencies=[Depends(require_csrf)],
+)
+def put_asset_manifest(
+    version_id: uuid.UUID,
+    payload: AssetManifestIn,
+    request: Request,
+    session: Session = Depends(get_session),
+    actor: Actor = Depends(get_actor),
+) -> VersionDetailOut:
+    detail = set_asset_manifest(
+        session, version_id=version_id, payload=payload, actor=actor, ip=_ip(request)
+    )
+    session.commit()
+    return detail
+
+
+@router.get(
+    "/versions/{version_id}/completeness", summary="Version completeness and lifecycle"
+)
+def read_completeness(
+    version_id: uuid.UUID,
+    session: Session = Depends(get_session),
+    actor: Actor = Depends(get_actor),
+) -> dict:
+    return manifest_completeness(session, version_id=version_id, actor=actor)
 
 
 @router.post(

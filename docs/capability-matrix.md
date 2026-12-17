@@ -17,6 +17,10 @@ Statuses reflect recorded evidence, not implementation intent. See
 | Backup and restore in a disposable environment | Mission 017; `docs/quality/` fingerprints (12 layers, 13 objects, 48 tiles identical). Mission 018 Docker run: 737 389-byte dump, equal fingerprints, 13 storage objects |
 | Geospatial correctness baseline (analytic vector algebra, CRS/units, raster pixel and NoData/NaN parity, tolerances) | Mission 018; 16 unit + 22 integration tests, `docs/quality/mission-018-report.md`, `mission-018-bench.json` / `.md`, `mission-018-fixtures.json`, `mission-018-demo.json` |
 | Source qualification gate model and evidence manifest (technical vs legal separation, default deny, duplicate-ingestion rules) | Mission 019/020; 30 tests in `test_source_qualification.py` plus 3 in `test_file_inspection.py`; reproducible real-file inspection for 5 candidates; 34 sources assessed, 2 technically qualified (ENV-02 narrow geographic context; TER-01 horizontal only), 16 licence-reviewed, 1 metadata-reviewed, 12 quarantined, 3 rejected; `docs/quality/mission-020-*.md/json`; **no source approved and no real dataset ingested** |
+| Multi-asset version manifest, completeness and separated lifecycle | Mission 021; migration `0019`; `test_asset_manifest.py` (5 unit) and `test_multi_asset_version.py` (6 integration); `docs/quality/mission-021-multi-asset-architecture.md`; **no real multi-asset dataset adopted** |
+| Curator approval evidence references and explicit `decision_state` | Mission 021; licence/permission/version-permission APIs, curation UI and audit; `docs/quality/mission-021-approval-workflow.md`; **no real approval granted** |
+| Version-level visibility, layer asset ownership binding, must-revalidate public tile cache and effective-permission coherence | Mission 021; integration tests in `test_multi_asset_version.py` and updated `test_vector_tiles.py`; `docs/quality/mission-021-permission-enforcement.md` |
+| Synthetic-only curator HTTP ingestion (raw body, `SYNTH-` prefix, size limit, rollback, audit) | Mission 021; `test_multi_asset_version.py`; `docs/quality/mission-021-ingestion-readiness.md`; **no real data accepted** |
 
 ## Implemented but partially verified
 
@@ -30,6 +34,7 @@ Statuses reflect recorded evidence, not implementation intent. See
 | Geodesic buffer accuracy | Polygonal approximation with configured segment count; vertex error 0.098 % at 100 m with 64 segments; demo uses 16 segments |
 | Raster georeferencing | Affine GeoTIFF tags only; ModelTransformation unsupported; four raster operations (`summary_statistics`, `masked_statistics`, `range_mask`, `window_extract`) |
 | 500 000-feature profile | Mission 019 re-run passed ceilings: staging 242.3 s / 753 MB peak, bbox p95 101 ms, attribute p95 55 ms, join p95 82 ms, tile p95 1 034 ms; 0 failures. Staging time/memory and tile latency remain limits (Mission 016 reference; V-203/V-234/V-251) |
+| Mission 021 Docker build/health/backup-restore verification | Local host checks and disposable PostgreSQL integration passed; Docker daemon was not reachable in the Mission 021 session, so Docker stack promotion check remains open (V-260) |
 
 ## Experimental
 

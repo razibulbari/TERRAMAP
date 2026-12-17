@@ -1,6 +1,6 @@
 # TERRAMAP — Verification task register
 
-Updated after Mission 020 (2026-12-15). Statuses reflect evidence, not
+Updated after Mission 021 (2026-12-17). Statuses reflect evidence, not
 implementation intent.
 
 Legend: **Closed** = evidence recorded. **Open** = no evidence yet.
@@ -441,6 +441,20 @@ real dataset still needs the licence decision, the R1 ruling and V-52 to V-56.
 V-02 (grid inventory beyond the tested horizontal case), V-10 (the 200 000
 feature threshold), V-11 (PMTiles eligibility) and V-21 (SSRF, still not
 applicable: no URL is fetched) are unchanged.
+
+## Mission 021
+
+| ID | Task | Status | Evidence |
+|---|---|---|---|
+| V-252 | Multi-asset expected manifest and completeness rules | **Closed 2026-12-17** | Migration `0019`; `catalog/completeness.py`; unit tests; integration tests in `test_multi_asset_version.py`; `mission-021-multi-asset-architecture.md`. No manifest keeps `not_defined` |
+| V-253 | WorldCover seed/version metadata reconciliation | **Closed 2026-12-17** | Seed facts corrected with idempotent `seed.worldcover_metadata_reconciled` audit; `test_worldcover_seed_reconciliation_is_idempotent_and_audited`; `mission-021-worldcover-adoption-plan.md`; real adoption blocked |
+| V-254 | World Bank version 2/3 discrepancy | **Evaluated 2026-12-17; provider confirmation open** | Live portal on 2026-12-16 shows v2 latest and retains v3 files; inspected file is v2; ADM-05 quarantined; `mission-021-worldbank-version-reconciliation.md` |
+| V-255 | Curator approval evidence and decision state | **Closed 2026-12-17** | Optional evidence references and `decision_state` in APIs/schema/frontend/audit; no real approval; `mission-021-approval-workflow.md` |
+| V-256 | Version-level permission visibility and layer asset binding | **Closed 2026-12-17** | Per-version effective action checks on catalogue reads and map layers; mismatch/forbidden 404; integration test; `mission-021-permission-enforcement.md` |
+| V-257 | Public tile cache revalidation after permission change | **Closed 2026-12-17** | Public tiles return `public, max-age=0, must-revalidate`; updated tile test checks no `immutable` and ETag 304 |
+| V-258 | Synthetic-only curator HTTP ingestion | **Closed 2026-12-17 (synthetic only)** | `POST /curation/ingestions`, `SYNTH-` prefix, streaming size limit, cleanup, pipeline reuse, rollback/audit, tests; no URL fetch; `mission-021-ingestion-readiness.md` |
+| V-259 | Real multi-asset adoption, real licence approval and boundary resolution | **Open / blocked** | Human governance required; `INGEST_SYNTHETIC_ONLY` stays active; V-02, V-03/V-04 and 9+1 vs 9+5 conflict remain open |
+| V-260 | Mission 021 Docker stack and backup/restore promotion check | **Open** | Docker daemon not reachable on 2026-12-17; rerun `docker compose build/up`, health, proxy, seed and backup/restore comparison before promotion |
 
 ## Mission 008 note
 

@@ -34,7 +34,13 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.core.errors import AppError, ErrorCode, NotFoundError
 from app.modules.catalog.models import Asset, Dataset, DatasetVersion
-from app.modules.catalog.service import latest_published_version, read_action, visible_dataset_clause
+from app.modules.catalog.models import VersionPermission
+from app.modules.catalog.service import (
+    latest_published_version,
+    read_action,
+    visible_dataset_clause,
+)
+from app.modules.iam.policy import effective_permissions
 from app.modules.mapping.schemas import (
     LayerDataOut,
     LayerDatasetOut,
@@ -49,7 +55,7 @@ from app.modules.publication.models import Layer, LayerTileset, Style
 from app.modules.storage.factory import get_storage
 from app.modules.vector.models import VectorProfile, VectorSource
 from app.modules.vector.tiles import mvt_layer_name, render_tile
-from app.modules.reference.models import License, Publisher
+from app.modules.reference.models import License, LicensePermission, Publisher
 from app.modules.iam.policy import Actor
 
 # MapLibre renders WGS84 longitude/latitude. Other CRS values are recorded but
@@ -230,8 +236,53 @@ def _staged_source(session: Session, asset_id: uuid.UUID | None) -> VectorSource
     ).first()
 
 
-def _describe(session: Session, layer: Layer, dataset: Dataset) -> MapLayerOut | None:
-    version = latest_published_version(session, dataset.id)
+def _layer_version(
+    session: Session, layer: Layer, dataset: Dataset, action
+) -> DatasetVersion | None:
+    """The version that owns the layer asset, or the latest visible version.
+
+    A layer linked to an asset must use that asset's own version and dataset.
+    A mismatch, hidden version or revoked action returns None (caller sends 404).
+    """
+    if layer.asset_id is not None:
+        asset = session.get(Asset, layer.asset_id)
+        if asset is None:
+            return None
+        version = session.get(DatasetVersion, asset.dataset_version_id)
+        if (
+            version is None
+            or version.dataset_id != layer.dataset_id
+            or dataset.id != layer.dataset_id
+            or version.status != "published"
+        ):
+            return None
+        overrides = {
+            row.action: row.allowed
+            for row in session.scalars(
+                select(VersionPermission).where(
+                    VersionPermission.dataset_version_id == version.id
+                )
+            ).all()
+        }
+        defaults = {
+            row.action: row.allowed
+            for row in session.scalars(
+                select(LicensePermission).where(
+                    LicensePermission.license_id == dataset.license_id
+                )
+            ).all()
+        } if dataset.license_id else {}
+        resolved = effective_permissions(
+            version_overrides=overrides, licence_defaults=defaults
+        )
+        return version if resolved[action.value].allowed else None
+    return latest_published_version(session, dataset.id, action=action)
+
+
+def _describe(
+    session: Session, layer: Layer, dataset: Dataset, action
+) -> MapLayerOut | None:
+    version = _layer_version(session, layer, dataset, action)
     if version is None:
         return None
 
@@ -320,7 +371,7 @@ def list_layers(session: Session, actor: Actor | None) -> list[MapLayerOut]:
         dataset = session.get(Dataset, layer.dataset_id)
         if dataset is None:
             continue
-        described = _describe(session, layer, dataset)
+        described = _describe(session, layer, dataset, action)
         if described is not None:
             result.append(described)
     return result
@@ -335,7 +386,7 @@ def _single_layer(session: Session, slug: str, actor: Actor | None) -> MapLayerO
     dataset = session.get(Dataset, layer.dataset_id)
     if dataset is None:
         raise NotFoundError("map layer not found")
-    described = _describe(session, layer, dataset)
+    described = _describe(session, layer, dataset, action)
     if described is None:
         raise NotFoundError("map layer not found")
     return described
@@ -526,7 +577,9 @@ def _tile_cache_control(row: Layer, actor: Actor | None) -> str:
     """
     settings = get_settings()
     if actor is None and row.is_public and row.cache_policy == "public_immutable":
-        return f"public, max-age={settings.vector_tile_public_max_age_seconds}, immutable"
+        # Public tiles must be revalidated so a revoked permission stops access
+        # after the origin check; no immutable shared caching.
+        return "public, max-age=0, must-revalidate"
     return "private, no-store"
 
 
@@ -548,7 +601,10 @@ def get_layer_tile(
             status=409,
         )
     row = _layer_row(session, slug)
-    version = latest_published_version(session, row.dataset_id)
+    dataset = session.get(Dataset, row.dataset_id)
+    if dataset is None:
+        raise NotFoundError("map layer not found")
+    version = _layer_version(session, row, dataset, read_action(actor))
     if version is None:
         raise NotFoundError("map layer not found")
     source = _staged_source(session, row.asset_id)

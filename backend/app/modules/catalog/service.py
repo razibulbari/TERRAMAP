@@ -134,13 +134,95 @@ def visible_dataset_clause(action: DataAction):
     return _visibility_clause(action)
 
 
-def latest_published_version(session: Session, dataset_id: uuid.UUID) -> DatasetVersion | None:
-    return session.scalars(
-        select(DatasetVersion)
-        .where(DatasetVersion.dataset_id == dataset_id, DatasetVersion.status == "published")
-        .order_by(DatasetVersion.publication_date.desc().nulls_last(), DatasetVersion.created_at.desc())
+def _version_permission_allows(version: DatasetVersion, dataset: Dataset, action: DataAction):
+    """SQL condition: effective permission for this version for an action."""
+    override = (
+        select(VersionPermission.allowed)
+        .where(
+            VersionPermission.dataset_version_id == version.id,
+            VersionPermission.action == action.value,
+        )
         .limit(1)
+        .scalar_subquery()
+    )
+    default = (
+        select(LicensePermission.allowed)
+        .where(
+            LicensePermission.license_id == dataset.license_id,
+            LicensePermission.action == action.value,
+        )
+        .limit(1)
+        .correlate(dataset)
+        .scalar_subquery()
+    )
+    return and_(func.coalesce(default, false()), func.coalesce(override, true())).is_(True)
+
+
+def version_visible(
+    session: Session, version: DatasetVersion, actor: Actor | None
+) -> bool:
+    """A published version is visible only when the caller's action is allowed."""
+    if version.status != "published":
+        return False
+    dataset = session.get(Dataset, version.dataset_id)
+    if dataset is None or dataset.deleted_at is not None:
+        return False
+    action = read_action(actor)
+    overrides = {
+        row.action: row.allowed
+        for row in session.scalars(
+            select(VersionPermission).where(
+                VersionPermission.dataset_version_id == version.id
+            )
+        ).all()
+    }
+    defaults = {
+        row.action: row.allowed
+        for row in session.scalars(
+            select(LicensePermission).where(
+                LicensePermission.license_id == dataset.license_id
+            )
+        ).all()
+    } if dataset.license_id else {}
+    resolved = effective_permissions(version_overrides=overrides, licence_defaults=defaults)
+    return resolved[action.value].allowed
+
+
+def latest_published_version(
+    session: Session, dataset_id: uuid.UUID, action: DataAction | None = None
+) -> DatasetVersion | None:
+    stmt = select(DatasetVersion).where(
+        DatasetVersion.dataset_id == dataset_id,
+        DatasetVersion.status == "published",
+    )
+    if action is not None:
+        dataset = session.get(Dataset, dataset_id)
+        if dataset is None or dataset.deleted_at is not None:
+            return None
+        stmt = stmt.join(Dataset, Dataset.id == DatasetVersion.dataset_id).where(
+            _version_permission_allows(DatasetVersion, Dataset, action)
+        )
+    return session.scalars(
+        stmt.order_by(
+            DatasetVersion.publication_date.desc().nulls_last(),
+            DatasetVersion.created_at.desc(),
+        ).limit(1)
     ).first()
+
+
+def _published_versions_query(
+    session: Session, dataset: Dataset, action: DataAction
+):
+    return (
+        select(DatasetVersion)
+        .join(Dataset, Dataset.id == DatasetVersion.dataset_id)
+        .where(
+            DatasetVersion.dataset_id == dataset.id,
+            DatasetVersion.status == "published",
+            _version_permission_allows(DatasetVersion, Dataset, action),
+        )
+        .order_by(DatasetVersion.publication_date.desc().nulls_last())
+    )
 
 
 def _version_out(version: DatasetVersion) -> VersionOut:
@@ -280,7 +362,7 @@ def list_datasets(session: Session, query: DatasetQuery, actor: Actor | None) ->
 
     items: list[DatasetSummaryOut] = []
     for dataset in rows:
-        items.append(_summary(session, dataset, latest_published_version(session, dataset.id)))
+        items.append(_summary(session, dataset, latest_published_version(session, dataset.id, action)))
 
     return DatasetListOut(items=items, next_cursor=next_cursor, total_estimate=total)
 
@@ -300,14 +382,9 @@ def _load_visible_dataset(session: Session, slug: str, actor: Actor | None) -> D
 
 def get_dataset(session: Session, slug: str, actor: Actor | None) -> DatasetDetailOut:
     dataset = _load_visible_dataset(session, slug, actor)
-    version = latest_published_version(session, dataset.id)
-    versions = list(
-        session.scalars(
-            select(DatasetVersion)
-            .where(DatasetVersion.dataset_id == dataset.id, DatasetVersion.status == "published")
-            .order_by(DatasetVersion.publication_date.desc().nulls_last())
-        ).all()
-    )
+    action = read_action(actor)
+    version = latest_published_version(session, dataset.id, action)
+    versions = list(session.scalars(_published_versions_query(session, dataset, action)).all())
     regions = list(
         session.scalars(
             select(DatasetRegion.region_id).where(DatasetRegion.dataset_id == dataset.id)
@@ -325,13 +402,8 @@ def get_dataset(session: Session, slug: str, actor: Actor | None) -> DatasetDeta
 
 def list_versions(session: Session, slug: str, actor: Actor | None) -> VersionListOut:
     dataset = _load_visible_dataset(session, slug, actor)
-    rows = list(
-        session.scalars(
-            select(DatasetVersion)
-            .where(DatasetVersion.dataset_id == dataset.id, DatasetVersion.status == "published")
-            .order_by(DatasetVersion.publication_date.desc().nulls_last())
-        ).all()
-    )
+    action = read_action(actor)
+    rows = list(session.scalars(_published_versions_query(session, dataset, action)).all())
     return VersionListOut(
         items=[_version_out(row) for row in rows], next_cursor=None, total_estimate=len(rows)
     )
@@ -339,11 +411,10 @@ def list_versions(session: Session, slug: str, actor: Actor | None) -> VersionLi
 
 def get_version(session: Session, slug: str, label: str, actor: Actor | None) -> VersionOut:
     dataset = _load_visible_dataset(session, slug, actor)
+    action = read_action(actor)
     version = session.scalars(
-        select(DatasetVersion).where(
-            DatasetVersion.dataset_id == dataset.id,
-            DatasetVersion.version_label == label,
-            DatasetVersion.status == "published",
+        _published_versions_query(session, dataset, action).where(
+            DatasetVersion.version_label == label
         )
     ).first()
     if version is None:
@@ -353,11 +424,10 @@ def get_version(session: Session, slug: str, label: str, actor: Actor | None) ->
 
 def list_assets(session: Session, slug: str, label: str, actor: Actor | None) -> list[AssetOut]:
     dataset = _load_visible_dataset(session, slug, actor)
+    action = read_action(actor)
     version = session.scalars(
-        select(DatasetVersion).where(
-            DatasetVersion.dataset_id == dataset.id,
-            DatasetVersion.version_label == label,
-            DatasetVersion.status == "published",
+        _published_versions_query(session, dataset, action).where(
+            DatasetVersion.version_label == label
         )
     ).first()
     if version is None:
@@ -373,6 +443,8 @@ def list_assets(session: Session, slug: str, label: str, actor: Actor | None) ->
             size_bytes=item.size_bytes,
             sha256=item.sha256,
             crs=f"EPSG:{item.crs_srid}" if item.crs_srid else None,
+            tile_id=item.tile_id,
+            qualification_status=item.qualification_status,
         )
         for item in rows
         if item.role in ASSET_ROLES

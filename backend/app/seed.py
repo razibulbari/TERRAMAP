@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.core.errors import ConfigurationError
 from app.db.session import get_session_factory
+from app.modules.audit.service import record_audit
 from app.modules.catalog.models import Dataset, DatasetVersion
 from app.modules.publication.models import Layer, Style
 from app.modules.reference.models import (
@@ -111,15 +112,26 @@ DATASETS = (
         "publisher": "European Space Agency",
         "license": "CC-BY-4.0",
         "legacy_code": "ENV-02",
-        "description": "Global 10 m land cover, 11 classes, published overall accuracy 75%.",
+        "description": (
+            "Global 10 m land cover, 11 classes. The product validation report gives "
+            "a global overall accuracy of 76.7% ± 0.5; no Khulna-local accuracy exists. "
+            "Catalogue record only: no data asset is registered and the licence is not approved."
+        ),
         "version": {
             "label": "2021-v200",
             "access_route": "open",
             "crs_srid": 4326,
             "observation_start": date(2021, 1, 1),
+            "observation_end": date(2021, 12, 31),
             "observation_precision": "year",
-            "publication_date": None,
-            "publication_precision": "unknown",
+            "publication_date": date(2022, 10, 28),
+            "publication_precision": "day",
+            "source_url": "https://esa-worldcover.org/en/data-access",
+            "quality_summary": {
+                "product_accuracy_reported_overall": "76.7% ± 0.5",
+                "product_accuracy_scope": "global product validation report, not local Khulna accuracy",
+                "note": "Catalogue metadata only; no 2021 v200 asset is registered.",
+            },
             "resolution_text": "10 m",
             "native_resolution_m": 10,
         },
@@ -292,9 +304,12 @@ def seed(session: Session) -> dict[str, int]:
                 version_label=spec["label"],
                 status="draft",
                 observation_start=spec["observation_start"],
+                observation_end=spec.get("observation_end"),
                 observation_precision=spec["observation_precision"],
                 publication_date=spec["publication_date"],
                 publication_precision=spec["publication_precision"],
+                source_url=spec.get("source_url"),
+                quality_summary=spec.get("quality_summary"),
                 access_route=spec["access_route"],
                 crs_srid=spec["crs_srid"],
                 vertical_datum="UNKNOWN",
@@ -304,6 +319,8 @@ def seed(session: Session) -> dict[str, int]:
         )
         counts["dataset_version"] += 1
 
+    _reconcile_worldcover_metadata(session)
+
     for key, value in SETTINGS:
         if session.get(Setting, key) is None:
             session.add(Setting(key=key, value=value, scope="system"))
@@ -311,6 +328,79 @@ def seed(session: Session) -> dict[str, int]:
 
     session.flush()
     return counts
+
+
+def _reconcile_worldcover_metadata(session: Session) -> None:
+    """Repair the old WorldCover seed facts without silently overwriting edits.
+
+    Runs on every `seed()` call. It changes only the legacy placeholder values
+    (the 75% description, missing publication date/observation end/source URL)
+    and writes one audit event with before/after. A row a curator already edited
+    to other values is left alone.
+    """
+    dataset = session.scalars(
+        select(Dataset).where(Dataset.slug == "env-02-esa-worldcover")
+    ).first()
+    if dataset is None:
+        return
+    item = next(
+        entry for entry in DATASETS if entry["slug"] == "env-02-esa-worldcover"
+    )
+    spec = item["version"]
+    version = session.scalars(
+        select(DatasetVersion).where(
+            DatasetVersion.dataset_id == dataset.id,
+            DatasetVersion.version_label == spec["label"],
+        )
+    ).first()
+    if version is None:
+        return
+    before: dict[str, object] = {}
+    after: dict[str, object] = {}
+    legacy_description = "Global 10 m land cover, 11 classes, published overall accuracy 75%."
+    if dataset.description == legacy_description:
+        before["description"] = dataset.description
+        dataset.description = item["description"]
+        after["description"] = dataset.description
+    if version.observation_end is None:
+        before["observation_end"] = None
+        version.observation_end = spec["observation_end"]
+        after["observation_end"] = version.observation_end.isoformat()
+    if version.publication_date is None:
+        before["publication_date"] = None
+        version.publication_date = spec["publication_date"]
+        version.publication_precision = spec["publication_precision"]
+        after["publication_date"] = version.publication_date.isoformat()
+        after["publication_precision"] = version.publication_precision
+    if version.source_url is None:
+        before["source_url"] = None
+        version.source_url = spec["source_url"]
+        after["source_url"] = version.source_url
+    if version.quality_summary is None:
+        before["quality_summary"] = None
+        version.quality_summary = spec["quality_summary"]
+        after["quality_summary"] = version.quality_summary
+    if not after:
+        return
+    session.flush()
+    record_audit(
+        session,
+        action="seed.worldcover_metadata_reconciled",
+        entity_type="dataset_version",
+        entity_id=str(version.id),
+        actor_id=None,
+        before=before,
+        after={
+            "dataset": dataset.slug,
+            "version": version.version_label,
+            "status": version.status,
+            "facts": after,
+            "note": (
+                "Reconciled seed metadata only. No asset, permission or publication "
+                "state was changed; licence remains unapproved and default deny."
+            ),
+        },
+    )
 
 
 def seed_dev_fixture(session: Session) -> dict[str, int]:

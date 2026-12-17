@@ -70,6 +70,19 @@
 | `mission-015-validation-findings.png` | 125 version-validation findings, 0 blocking |
 | `mission-015-vector-jobs.png` | The Vector workspace listing the five succeeded synthetic jobs |
 
+## Mission 021 — multi-asset readiness and enforcement
+
+| File | What it records |
+|---|---|
+| `mission-021-report.md` | Deliverables, checks, blockers and A–F verdicts |
+| `mission-021-multi-asset-architecture.md` | Manifest, completeness, lifecycle and API design |
+| `mission-021-worldcover-adoption-plan.md` | Seed reconciliation and blocked real adoption plan |
+| `mission-021-worldbank-version-reconciliation.md` | Version 2/3 discrepancy finding; ADM-05 quarantined |
+| `mission-021-approval-workflow.md` | Evidence references and decision state |
+| `mission-021-ingestion-readiness.md` | Synthetic-only HTTP ingestion readiness |
+| `mission-021-permission-enforcement.md` | Version visibility, layer binding, cache and coherence fixes |
+
+
 ## Mission 014 — version integration and publication readiness
 
 | File | What it records |

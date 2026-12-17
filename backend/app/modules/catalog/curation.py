@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import AppError, ErrorCode, NotFoundError, ValidationError
 from app.modules.audit.service import record_audit
+from app.modules.catalog.completeness import evaluate_completeness
 from app.modules.catalog.derived_validation import (
     product_for_asset,
     validate_derived_product,
@@ -156,11 +157,15 @@ def list_licences(session: Session) -> list[LicenceCurationOut]:
                 attribution_required=licence.attribution_required,
                 share_alike=licence.share_alike,
                 reviewed_at=licence.reviewed_at,
+                review_note=licence.review_note,
+                review_evidence_reference=licence.review_evidence_reference,
                 permissions=[
                     LicencePermissionRowOut(
                         action=row.action,
                         allowed=row.allowed,
                         condition_text=row.condition_text,
+                        decision_state=row.decision_state,
+                        evidence_reference=row.evidence_reference,
                         decided_at=row.decided_at,
                     )
                     for row in permissions
@@ -177,14 +182,21 @@ def review_licence(
     code: str,
     review_status: str,
     note: str,
+    evidence_reference: str | None = None,
     actor: Actor,
     ip: str | None = None,
 ) -> LicenceCurationOut:
     require(actor, ApiAction.PERMISSION_DECIDE)
     licence = _licence(session, code)
-    before = {"review_status": licence.review_status}
+    before = {
+        "review_status": licence.review_status,
+        "review_note": licence.review_note,
+        "review_evidence_reference": licence.review_evidence_reference,
+    }
 
     licence.review_status = review_status
+    licence.review_note = note
+    licence.review_evidence_reference = evidence_reference
     if review_status in (_APPROVED, "rejected"):
         licence.reviewed_by = uuid.UUID(actor.id) if _is_uuid(actor.id) else None
         licence.reviewed_at = datetime.now(UTC)
@@ -197,7 +209,12 @@ def review_licence(
         entity_type="license",
         entity_id=str(licence.id),
         before=before,
-        after={"review_status": review_status, "note": note, "code": licence.code},
+        after={
+            "review_status": review_status,
+            "note": note,
+            "evidence_reference": evidence_reference,
+            "code": licence.code,
+        },
         ip=ip,
     )
     return next(item for item in list_licences(session) if item.code == code)
@@ -210,6 +227,7 @@ def decide_licence_permission(
     action: str,
     allowed: bool,
     condition_text: str | None,
+    evidence_reference: str | None = None,
     actor: Actor,
     ip: str | None = None,
 ) -> LicenceCurationOut:
@@ -228,12 +246,19 @@ def decide_licence_permission(
     _check_coherence(proposed)
 
     row = session.get(LicensePermission, (licence.id, action))
-    before = None if row is None else {"allowed": row.allowed, "condition_text": row.condition_text}
+    before = None if row is None else {
+        "allowed": row.allowed,
+        "condition_text": row.condition_text,
+        "decision_state": row.decision_state,
+        "evidence_reference": row.evidence_reference,
+    }
     if row is None:
         row = LicensePermission(license_id=licence.id, action=action, allowed=allowed)
         session.add(row)
     row.allowed = allowed
     row.condition_text = condition_text
+    row.evidence_reference = evidence_reference
+    row.decision_state = "approved" if allowed else "denied"
     row.decided_by = uuid.UUID(actor.id) if _is_uuid(actor.id) else None
     row.decided_at = datetime.now(UTC)
     session.flush()
@@ -249,6 +274,8 @@ def decide_licence_permission(
             "action": action,
             "allowed": allowed,
             "condition_text": condition_text,
+            "decision_state": row.decision_state,
+            "evidence_reference": evidence_reference,
             "code": licence.code,
         },
         ip=ip,
@@ -285,6 +312,7 @@ def decide_version_permission(
     action: str,
     allowed: bool,
     reason: str,
+    evidence_reference: str | None = None,
     actor: Actor,
     ip: str | None = None,
 ) -> dict[str, object]:
@@ -307,13 +335,25 @@ def decide_version_permission(
             status=409,
         )
 
+    proposed_overrides = _version_overrides(session, version.id)
+    proposed_overrides[action] = allowed
+    effective = effective_permissions(
+        version_overrides=proposed_overrides, licence_defaults=defaults
+    )
+    _check_coherence({name: decision.allowed for name, decision in effective.items()})
+
     row = session.get(VersionPermission, (version.id, action))
-    before = None if row is None else {"allowed": row.allowed, "reason": row.reason}
+    before = None if row is None else {
+        "allowed": row.allowed,
+        "reason": row.reason,
+        "evidence_reference": row.evidence_reference,
+    }
     if row is None:
         row = VersionPermission(dataset_version_id=version.id, action=action, allowed=allowed)
         session.add(row)
     row.allowed = allowed
     row.reason = reason
+    row.evidence_reference = evidence_reference
     row.decided_by = uuid.UUID(actor.id) if _is_uuid(actor.id) else None
     row.decided_at = datetime.now(UTC)
     session.flush()
@@ -331,6 +371,7 @@ def decide_version_permission(
             "action": action,
             "allowed": allowed,
             "reason": reason,
+            "evidence_reference": evidence_reference,
         },
         ip=ip,
     )
@@ -340,6 +381,7 @@ def decide_version_permission(
         "action": action,
         "allowed": allowed,
         "reason": reason,
+        "evidence_reference": evidence_reference,
     }
 
 
@@ -508,6 +550,118 @@ def _asset_findings(session: Session, version: DatasetVersion) -> list[Validatio
     return findings
 
 
+def _manifest_findings(
+    session: Session, version: DatasetVersion
+) -> list[ValidationFindingOut]:
+    """Completeness rules. No manifest keeps the old version-only behaviour."""
+    completeness = evaluate_completeness(session, version)
+    if not completeness["manifest_defined"]:
+        return [
+            _rule(
+                "VERSION_ASSET_MANIFEST",
+                "info",
+                True,
+                "no expected asset manifest is defined; completeness is not evaluated",
+                detail={"state": "not_defined"},
+            )
+        ]
+    findings: list[ValidationFindingOut] = [
+        _rule(
+            "VERSION_ASSET_MANIFEST",
+            "blocking",
+            bool(completeness["manifest_valid"]),
+            "expected asset manifest is valid"
+            if completeness["manifest_valid"]
+            else "expected asset manifest is invalid",
+            detail={"errors": completeness["errors"]},
+        ),
+        _rule(
+            "VERSION_ASSETS_COMPLETE",
+            "blocking",
+            completeness["state"] == "complete",
+            f"expected assets: {completeness['present_required_count']}/"
+            f"{completeness['required_count']} required present; state {completeness['state']}",
+            detail={
+                "state": completeness["state"],
+                "missing_required": completeness["missing_required"],
+                "missing_optional": completeness["missing_optional"],
+                "unexpected_assets": completeness["unexpected_assets"],
+                "duplicate_matches": completeness["duplicate_matches"],
+            },
+        ),
+        _rule(
+            "VERSION_ASSET_QUALIFICATION",
+            "blocking" if completeness["state"] == "complete" else "warning",
+            not completeness["unqualified_required"],
+            "all required assets are technically qualified"
+            if not completeness["unqualified_required"]
+            else f"{len(completeness['unqualified_required'])} required asset(s) are not technically qualified",
+            detail={"assets": completeness["unqualified_required"]},
+        ),
+        _rule(
+            "VERSION_ASSET_CHECKSUMS",
+            "blocking",
+            not completeness["checksum_mismatches"] and not completeness["size_mismatches"],
+            "asset checksums and sizes match the manifest"
+            if not completeness["checksum_mismatches"] and not completeness["size_mismatches"]
+            else "an asset checksum or size does not match the manifest",
+            detail={
+                "checksum_mismatches": completeness["checksum_mismatches"],
+                "size_mismatches": completeness["size_mismatches"],
+                "extent_mismatches": completeness["extent_mismatches"],
+            },
+        ),
+        _rule(
+            "VERSION_ASSET_CRS_CONSISTENT",
+            "blocking",
+            not completeness["crs_conflicts"],
+            "asset CRS values are consistent"
+            if not completeness["crs_conflicts"]
+            else "inconsistent CRS values across assets or the version",
+            detail={"crs_conflicts": completeness["crs_conflicts"]},
+        ),
+        _rule(
+            "VERSION_ASSET_PRODUCT_CONSISTENT",
+            "blocking",
+            not completeness["product_conflicts"]
+            and not completeness["date_conflicts"]
+            and not completeness["resolution_conflicts"],
+            "asset product version, date and resolution are consistent"
+            if not completeness["product_conflicts"]
+            and not completeness["date_conflicts"]
+            and not completeness["resolution_conflicts"]
+            else "inconsistent product version, date or resolution",
+            detail={
+                "product_conflicts": completeness["product_conflicts"],
+                "date_conflicts": completeness["date_conflicts"],
+                "resolution_conflicts": completeness["resolution_conflicts"],
+            },
+        ),
+        _rule(
+            "VERSION_TILE_OVERLAP",
+            "blocking",
+            not completeness["overlapping_tiles"],
+            "no expected tile extents overlap"
+            if not completeness["overlapping_tiles"]
+            else "expected tile extents overlap",
+            detail={"overlapping_tiles": completeness["overlapping_tiles"]},
+        ),
+    ]
+    if completeness["coverage"] is not None:
+        findings.append(
+            _rule(
+                "VERSION_ASSET_COVERAGE",
+                "blocking",
+                bool(completeness["coverage"]["complete"]),
+                "present assets cover the declared coverage area"
+                if completeness["coverage"]["complete"]
+                else "present assets do not cover the declared coverage area",
+                detail=completeness["coverage"],
+            )
+        )
+    return findings
+
+
 def _evaluate(
     session: Session, version: DatasetVersion, licence: License | None
 ) -> list[ValidationFindingOut]:
@@ -568,6 +722,7 @@ def _evaluate(
         )
     )
     findings.extend(_asset_findings(session, version))
+    findings.extend(_manifest_findings(session, version))
     return findings
 
 

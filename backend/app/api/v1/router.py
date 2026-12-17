@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
-from app.api.v1 import auth, curation, datasets, health, layers, processing, regions, vector, versions
+from app.api.v1 import auth, curation, datasets, health, ingestion, layers, processing, regions, vector, versions
 
 api_router = APIRouter()
 api_router.include_router(health.router)
@@ -16,3 +16,4 @@ api_router.include_router(layers.router)
 api_router.include_router(processing.router)
 api_router.include_router(vector.router)
 api_router.include_router(versions.router)
+api_router.include_router(ingestion.router)

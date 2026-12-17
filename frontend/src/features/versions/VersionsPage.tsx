@@ -356,6 +356,22 @@ export function VersionsPage() {
             </p>
           </Panel>
 
+          <Panel title="Completeness and lifecycle" id="completeness-heading">
+            <p className="muted">
+              Completeness: <strong>{String(detail.completeness?.state ?? "not_defined")}</strong> ·
+              Technical qualification:{" "}
+              <strong>{String(detail.lifecycle?.technical_qualification ?? "not_defined")}</strong> ·
+              Permission approval:{" "}
+              <strong>{String(detail.lifecycle?.permission_approval ?? "not_approved")}</strong> ·
+              Publication: <strong>{String(detail.lifecycle?.publication ?? detail.status)}</strong>
+            </p>
+            <p className="muted">
+              {detail.completeness?.manifest_defined
+                ? `Expected assets: ${String(detail.completeness?.present_required_count ?? 0)} of ${String(detail.completeness?.required_count ?? 0)} required present (${String(detail.completeness?.asset_count ?? 0)} stored).`
+                : "No expected asset manifest is defined. Completeness is not evaluated."}
+            </p>
+          </Panel>
+
           <Panel title="Assets and provenance" id="assets-heading">
             {detail.assets.length === 0 ? (
               <EmptyState

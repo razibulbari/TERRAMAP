@@ -251,6 +251,8 @@ export type CuratorPermission = {
   action: string;
   allowed: boolean;
   condition_text: string | null;
+  decision_state?: string;
+  evidence_reference?: string | null;
   decided_at: string | null;
 };
 
@@ -262,6 +264,8 @@ export type CuratorLicence = {
   attribution_required: boolean;
   share_alike: boolean;
   reviewed_at: string | null;
+  review_note?: string | null;
+  review_evidence_reference?: string | null;
   permissions: CuratorPermission[];
   datasets: number;
 };
@@ -426,6 +430,10 @@ export type VersionAsset = {
   sha256: string;
   crs: string | null;
   band_count: number | null;
+  tile_id?: string | null;
+  qualification_status?: string;
+  source_reference?: string | null;
+  extent?: number[] | null;
   derived: {
     product_id: string;
     job_id: string;
@@ -503,6 +511,9 @@ export type VersionDetail = {
   validation_history: { run_id: string; created_at: string | null; blocking_failures: number }[];
   readiness: { check: string; passed: boolean; detail: string }[];
   publish_ready: boolean;
+  completeness?: Record<string, unknown>;
+  lifecycle?: Record<string, unknown>;
+  asset_manifest?: Record<string, unknown> | null;
   history: { id: string; label: string; status: string; created_at: string; published: boolean; supersedes: string | null }[];
   note: string;
 };
@@ -586,20 +597,34 @@ export const api = {
     }),
 
   curatorLicences: () => request<CuratorLicence[]>("/curation/licences"),
-  reviewLicence: (code: string, reviewStatus: string, note: string) =>
+  reviewLicence: (
+    code: string,
+    reviewStatus: string,
+    note: string,
+    evidenceReference: string | null = null,
+  ) =>
     request<CuratorLicence>(`/curation/licences/${code}/review`, {
       method: "POST",
-      body: JSON.stringify({ review_status: reviewStatus, note }),
+      body: JSON.stringify({
+        review_status: reviewStatus,
+        note,
+        evidence_reference: evidenceReference,
+      }),
     }),
   decideLicencePermission: (
     code: string,
     action: string,
     allowed: boolean,
     conditionText: string | null,
+    evidenceReference: string | null = null,
   ) =>
     request<CuratorLicence>(`/curation/licences/${code}/permissions/${action}`, {
       method: "PUT",
-      body: JSON.stringify({ allowed, condition_text: conditionText }),
+      body: JSON.stringify({
+        allowed,
+        condition_text: conditionText,
+        evidence_reference: evidenceReference,
+      }),
     }),
   curatorDatasets: () => request<CuratorDataset[]>("/curation/datasets"),
   createVersion: (

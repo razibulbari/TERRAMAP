@@ -447,13 +447,14 @@ def test_internal_tile_is_not_publicly_cacheable(curator):
     assert "Cookie" in response.headers.get("vary", "")
 
 
-def test_public_immutable_tile_uses_a_versioned_etag(anonymous):
+def test_public_tile_uses_a_revalidated_versioned_etag(anonymous):
     x, y = tile_xy(*POINT)
     first = anonymous.get(_tile_url(PUBLIC_LAYER, ZOOM, x, y))
     assert first.status_code == 200
     cache_control = first.headers["cache-control"]
     assert cache_control.startswith("public")
-    assert "immutable" in cache_control
+    assert "must-revalidate" in cache_control
+    assert "immutable" not in cache_control
     etag = first.headers["etag"]
     assert etag.startswith('"')
 

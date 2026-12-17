@@ -21,6 +21,13 @@
 | `source-qualification.md` | Candidate boundary sources, licence evidence and the ingestion specification (Mission 008; historical baseline reassessed in Mission 019) |
 | `quality/mission-019-report.md` | Mission 019 dataset readiness, qualification evidence, Khulna boundary assessment, CRS/datum matrix, validation and limits |
 | `quality/mission-020-report.md` | Mission 020 real candidate file verification, Khulna boundary qualification, dataset gates, CRS/vertical update, tests, Docker limits and verdict B |
+| `quality/mission-021-report.md` | Mission 021 multi-asset manifest/completeness, WorldCover seed reconciliation, World Bank version review, approval evidence, guarded synthetic HTTP ingestion, permission enforcement and A–F verdicts |
+| `quality/mission-021-multi-asset-architecture.md` | Multi-asset version model, completeness states, lifecycle separation and curator endpoints |
+| `quality/mission-021-worldcover-adoption-plan.md` | Reconciled WorldCover seed facts and blocked real adoption plan |
+| `quality/mission-021-worldbank-version-reconciliation.md` | World Bank dataset `0038272` version 2/3 discrepancy evidence and quarantine decision |
+| `quality/mission-021-approval-workflow.md` | Licence/permission evidence references and explicit decision state |
+| `quality/mission-021-ingestion-readiness.md` | Synthetic-only curator HTTP ingestion readiness and limits |
+| `quality/mission-021-permission-enforcement.md` | Version visibility, layer ownership, cache revalidation and coherence fixes |
 | `ingestion-architecture.md` | Pipeline stages, CRS service, vector and raster pathways, register of limitations and performance (Mission 009) |
 | `interoperability.md` | External GeoTIFF and COG validation, vector format matrix, dependency weights, recommended production formats (Mission 010) |
 | `raster-processing.md` | Pixel decoding, windowed reads, operations, COG access, format matrix and benchmarks (Mission 011) |
@@ -30,7 +37,7 @@
 | `vector-processing.md` | Staging, PostGIS schema, validation and repair, operations, CRS rules, queries, joins, jobs, provenance, map delivery, join-plan evidence, benchmarks, vector tiles, feature inspection and cache behaviour (Missions 015 and 016) |
 | `mission-016-report` and benchmark records | `quality/mission-016-report.md`, `quality/mission-016-bench.json`, `quality/mission-016-bench-report.md`, `quality/mission-016-plans.json`, `quality/mission-016-browser.json` |
 | `licence-review.md` | How a licence is reviewed and decided |
-| `adr/` | ADR-001 to ADR-020 |
+| `adr/` | ADR-001 to ADR-021 |
 
 ## ADR index
 

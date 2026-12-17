@@ -31,6 +31,36 @@ class AdoptIn(BaseModel):
     note: str | None = Field(default=None, max_length=500)
 
 
+class ExpectedAssetIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    asset_key: str = Field(min_length=1, max_length=80)
+    role: str = "primary"
+    required: bool = True
+    tile_id: str | None = Field(default=None, max_length=80)
+    expected_filename: str | None = Field(default=None, max_length=300)
+    expected_sha256: str | None = Field(default=None, max_length=64)
+    expected_size_bytes: int | None = Field(default=None, gt=0)
+    crs_srid: int | None = Field(default=None, gt=0)
+    bbox_4326: list[float] | None = None
+    resolution_m: float | None = Field(default=None, gt=0)
+    product_version: str | None = Field(default=None, max_length=80)
+    acquisition_date: date | None = None
+
+
+class AssetManifestIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    schema_version: int = 1
+    expected_assets: list[ExpectedAssetIn]
+    coverage_bbox_4326: list[float] | None = None
+    notes: str | None = Field(default=None, max_length=2000)
+
+
+def manifest_payload(payload: "AssetManifestIn") -> dict[str, Any]:
+    return payload.model_dump(mode="json", exclude_none=True)
+
+
 class VersionAssetOut(BaseModel):
     asset_id: str
     role: str
@@ -40,6 +70,10 @@ class VersionAssetOut(BaseModel):
     sha256: str
     crs: str | None
     band_count: int | None
+    tile_id: str | None = None
+    qualification_status: str = "unverified"
+    source_reference: str | None = None
+    extent: list[float] | None = None
     derived: dict[str, Any] | None = None
 
 
@@ -114,6 +148,9 @@ class VersionDetailOut(BaseModel):
     validation_history: list[dict[str, Any]]
     readiness: list[ReadinessCheckOut]
     publish_ready: bool
+    completeness: dict[str, Any] = Field(default_factory=dict)
+    lifecycle: dict[str, Any] = Field(default_factory=dict)
+    asset_manifest: dict[str, Any] | None = None
     history: list[VersionHistoryOut]
     note: str
 
@@ -131,6 +168,8 @@ class AdoptResultOut(BaseModel):
 __all__ = [
     "AdoptIn",
     "AdoptResultOut",
+    "AssetManifestIn",
+    "ExpectedAssetIn",
     "ReadinessCheckOut",
     "ValidationRunOut",
     "VersionAdoptionOut",

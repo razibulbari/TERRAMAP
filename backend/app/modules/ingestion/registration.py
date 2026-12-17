@@ -88,6 +88,9 @@ class AssetSpec:
     crs_source: str
     geometry_type: str | None = None
     band_count: int | None = None
+    tile_id: str | None = None
+    source_reference: str | None = None
+    spatial_extent: tuple[float, float, float, float] | None = None
 
     def describe(self) -> dict[str, Any]:
         return {
@@ -233,6 +236,9 @@ def plan_registration(run: IngestionRun) -> RegistrationPlan:
         band_count=(
             run.raster_validation.inspection.band_count if run.raster_validation else None
         ),
+        tile_id=descriptor.tile_id,
+        source_reference=descriptor.source_reference,
+        spatial_extent=run.bbox_4326,
     )
 
     raster_profile = None
@@ -429,6 +435,15 @@ def register(session: Any, plan: RegistrationPlan, *, run: IngestionRun) -> Regi
             crs_source=spec.crs_source,
             geometry_type=spec.geometry_type,
             band_count=spec.band_count,
+            tile_id=spec.tile_id,
+            source_reference=spec.source_reference,
+            spatial_extent=(
+                WKTElement(str(bbox_polygon(spec.spatial_extent)), srid=4326)
+                if spec.spatial_extent
+                else None
+            ),
+            inspected_at=datetime.now(UTC),
+            qualification_status="technically_qualified",
         )
         session.add(asset)
         session.flush()

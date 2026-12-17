@@ -71,6 +71,8 @@ class AssetOut(BaseModel):
     size_bytes: int
     sha256: str
     crs: str | None
+    tile_id: str | None = None
+    qualification_status: str = "unverified"
 
 
 class DatasetDetailOut(DatasetSummaryOut):
@@ -97,6 +99,8 @@ class LicencePermissionRowOut(BaseModel):
     action: str
     allowed: bool
     condition_text: str | None = None
+    decision_state: str = "unreviewed"
+    evidence_reference: str | None = None
     decided_at: datetime | None = None
 
 
@@ -108,6 +112,8 @@ class LicenceCurationOut(BaseModel):
     attribution_required: bool
     share_alike: bool
     reviewed_at: datetime | None
+    review_note: str | None = None
+    review_evidence_reference: str | None = None
     permissions: list[LicencePermissionRowOut]
     datasets: int
 
@@ -116,16 +122,19 @@ class LicenceReviewIn(BaseModel):
     review_status: Literal["under_review", "approved", "rejected"]
     note: str = Field(min_length=10, max_length=2000,
                       description="Why the source licence supports this decision")
+    evidence_reference: str | None = Field(default=None, max_length=1000)
 
 
 class LicencePermissionIn(BaseModel):
     allowed: bool
     condition_text: str | None = Field(default=None, max_length=500)
+    evidence_reference: str | None = Field(default=None, max_length=1000)
 
 
 class VersionPermissionIn(BaseModel):
     allowed: bool
     reason: str = Field(min_length=5, max_length=500)
+    evidence_reference: str | None = Field(default=None, max_length=1000)
 
 
 class CurationVersionOut(BaseModel):

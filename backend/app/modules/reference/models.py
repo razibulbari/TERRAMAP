@@ -80,6 +80,8 @@ class License(Base):
     )
     reviewed_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    review_note: Mapped[str | None] = mapped_column(Text)
+    review_evidence_reference: Mapped[str | None] = mapped_column(String(1000))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
@@ -101,6 +103,10 @@ class LicensePermission(Base):
     action: Mapped[str] = mapped_column(String(24), primary_key=True)
     allowed: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
     condition_text: Mapped[str | None] = mapped_column(Text)
+    evidence_reference: Mapped[str | None] = mapped_column(String(1000))
+    decision_state: Mapped[str] = mapped_column(
+        String(16), nullable=False, server_default=text("'unreviewed'")
+    )
     decided_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
@@ -109,6 +115,10 @@ class LicensePermission(Base):
             "action IN ('internal_view','internal_analysis','public_view',"
             "'public_download','redistribution')",
             name="license_permission_action_valid",
+        ),
+        CheckConstraint(
+            "decision_state IN ('unreviewed','approved','denied')",
+            name="license_permission_decision_state_valid",
         ),
     )
 

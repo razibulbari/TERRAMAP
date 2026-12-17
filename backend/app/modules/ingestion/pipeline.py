@@ -94,6 +94,8 @@ class SourceDescriptor:
     expected_geometry: str | None = None
     synthetic: bool = True
     max_bytes: int = MAX_SOURCE_BYTES
+    tile_id: str | None = None
+    source_reference: str | None = None
 
 
 @dataclass(slots=True)

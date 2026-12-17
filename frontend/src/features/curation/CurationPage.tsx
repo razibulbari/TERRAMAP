@@ -43,6 +43,7 @@ export function CurationPage() {
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
+  const [evidenceRef, setEvidenceRef] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [outcome, setOutcome] = useState<{ tone: "ok" | "danger"; text: string } | null>(null);
 
@@ -87,14 +88,25 @@ export function CurationPage() {
 
   function review(code: string, status: "approved" | "rejected") {
     void run(`${code}:${status}`, async () => {
-      const licence = await api.reviewLicence(code, status, note.trim());
+      const licence = await api.reviewLicence(
+        code,
+        status,
+        note.trim(),
+        evidenceRef.trim() || null,
+      );
       return `${licence.code} is now ${licence.review_status}. The decision is in the audit log.`;
     });
   }
 
   function decidePermission(code: string, action: string, allowed: boolean) {
     void run(`${code}:${action}`, async () => {
-      const licence = await api.decideLicencePermission(code, action, allowed, note.trim() || null);
+      const licence = await api.decideLicencePermission(
+        code,
+        action,
+        allowed,
+        note.trim() || null,
+        evidenceRef.trim() || null,
+      );
       const row = licence.permissions.find((item) => item.action === action);
       return `${licence.code} ${action} is now ${row?.allowed ? "allowed" : "denied"}.`;
     });
@@ -169,6 +181,17 @@ export function CurationPage() {
             placeholder="Source licence checked, conditions recorded, reviewer initials…"
           />
         </Field>
+        <Field
+          label="Evidence reference (optional)"
+          hint="Link or document reference for the licence review or permission decision. Do not paste private licence text."
+        >
+          <input
+            value={evidenceRef}
+            onChange={(event) => setEvidenceRef(event.target.value)}
+            placeholder="e.g. email-2026-12-17 or PUM section 4"
+            maxLength={1000}
+          />
+        </Field>
         {!noteReady ? (
           <p className="muted">A note is required before any decision. The buttons stay disabled.</p>
         ) : null}
@@ -234,6 +257,10 @@ export function CurationPage() {
                         <td>{action.label}</td>
                         <td>
                           <Badge tone={allowed ? "ok" : "warn"}>{allowed ? "allowed" : "denied"}</Badge>
+                          <span className="cell-sub">
+                            {row?.decision_state ?? (allowed ? "approved" : "unreviewed")}
+                            {row?.evidence_reference ? ` · ${row.evidence_reference}` : ""}
+                          </span>
                         </td>
                         <td>
                           <div className="curation-card__toggle">

@@ -58,6 +58,7 @@ def review_licence(
         code=code,
         review_status=payload.review_status,
         note=payload.note,
+        evidence_reference=payload.evidence_reference,
         actor=actor,
         ip=_ip(request),
     )
@@ -83,6 +84,7 @@ def decide_licence_permission(
         action=action,
         allowed=payload.allowed,
         condition_text=payload.condition_text,
+        evidence_reference=payload.evidence_reference,
         actor=actor,
         ip=_ip(request),
     )
@@ -118,6 +120,7 @@ def decide_version_permission(
         action=action,
         allowed=payload.allowed,
         reason=payload.reason,
+        evidence_reference=payload.evidence_reference,
         actor=actor,
         ip=_ip(request),
     )

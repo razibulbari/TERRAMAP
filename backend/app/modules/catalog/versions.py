@@ -21,12 +21,17 @@ import uuid
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import select, text
+from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError, ErrorCode, NotFoundError, ValidationError
 from app.modules.audit.service import record_audit
+from app.modules.catalog.completeness import (
+    evaluate_completeness,
+    validate_asset_manifest,
+    version_lifecycle,
+)
 from app.modules.catalog.derived_validation import (
     DerivedReport,
     product_for_asset,
@@ -51,6 +56,8 @@ from app.modules.catalog.version_schemas import (
     VersionHistoryOut,
     VersionFindingOut,
     ValidationRunOut,
+    AssetManifestIn,
+    manifest_payload,
 )
 from app.modules.iam.policy import (
     Actor,
@@ -249,6 +256,21 @@ def _asset_out(session: Session, asset: Asset) -> VersionAssetOut:
             "adopted_at": adoption.adopted_at if adoption else None,
             "job_status": job.status if job else None,
         }
+    extent: list[float] | None = None
+    if asset.spatial_extent is not None:
+        envelope = session.scalar(
+            text(
+                "SELECT ST_AsGeoJSON(ST_Envelope(spatial_extent)) FROM asset WHERE id = :id"
+            ),
+            {"id": asset.id},
+        )
+        if envelope:
+            import json
+
+            ring = json.loads(envelope)["coordinates"][0]
+            xs = [float(point[0]) for point in ring]
+            ys = [float(point[1]) for point in ring]
+            extent = [min(xs), min(ys), max(xs), max(ys)]
     return VersionAssetOut(
         asset_id=str(asset.id),
         role=asset.role,
@@ -258,6 +280,10 @@ def _asset_out(session: Session, asset: Asset) -> VersionAssetOut:
         sha256=asset.sha256,
         crs=f"EPSG:{asset.crs_srid}" if asset.crs_srid else None,
         band_count=asset.band_count,
+        tile_id=asset.tile_id,
+        qualification_status=asset.qualification_status,
+        source_reference=asset.source_reference,
+        extent=extent,
         derived=derived,
     )
 
@@ -457,6 +483,9 @@ def adopt_product(
         band_count=product.bands,
         pixel_size_x=product.pixel_size_x,
         pixel_size_y=product.pixel_size_y,
+        inspected_at=_now(),
+        qualification_status="technically_qualified",
+        source_reference=f"derived-product:{product.id}",
         is_immutable=True,
     )
     session.add(asset)
@@ -629,6 +658,11 @@ def _readiness(
     derived_ok = all(
         product_for_asset(session, asset.id) is not None for asset in derived_assets
     )
+    completeness = evaluate_completeness(session, version)
+    manifest_ok = completeness["state"] in ("not_defined", "complete")
+    manifest_qualified = completeness["state"] == "not_defined" or bool(
+        completeness["technically_qualified"]
+    )
     blocking = latest.blocking_failures if latest else None
     checks = [
         {
@@ -658,6 +692,16 @@ def _readiness(
             "check": "assets_present",
             "passed": bool(assets),
             "detail": f"{len(assets)} asset(s), {len(derived_assets)} derived",
+        },
+        {
+            "check": "asset_manifest_complete",
+            "passed": manifest_ok and manifest_qualified,
+            "detail": (
+                "no expected manifest is defined"
+                if completeness["state"] == "not_defined"
+                else f"completeness state {completeness['state']}; "
+                f"technical qualification {'yes' if manifest_qualified else 'no'}"
+            ),
         },
         {
             "check": "derived_assets_linked",
@@ -698,7 +742,7 @@ def _readiness(
         },
     ]
     mandatory = {"licence_approved", "version_validated", "validation_passing", "assets_present",
-                 "derived_assets_linked"}
+                 "derived_assets_linked", "asset_manifest_complete"}
     ready = all(item["passed"] for item in checks if item["check"] in mandatory)
     return checks, ready
 
@@ -725,6 +769,17 @@ def version_detail(
     latest = _latest_run(session, version.id)
     checks, ready = _readiness(
         session, version=version, dataset=dataset, assets=assets, latest=latest
+    )
+    completeness = evaluate_completeness(session, version)
+    permissions = effective_permissions(
+        version_overrides=_overrides(session, version.id),
+        licence_defaults=_licence_defaults(session, dataset.license_id),
+    )
+    lifecycle = version_lifecycle(
+        completeness=completeness,
+        version=version,
+        permissions=permissions,
+        asset_count=len(assets),
     )
     history = [
         VersionHistoryOut(
@@ -779,12 +834,92 @@ def version_detail(
         ],
         readiness=checks,
         publish_ready=ready,
+        completeness=completeness,
+        lifecycle=lifecycle,
+        asset_manifest=version.asset_manifest,
         history=history,
         note=(
             "Publication is a separate curator action. A ready version still needs "
             "an approved licence, a passing validation run and the publish permission."
         ),
     )
+
+
+def set_asset_manifest(
+    session: Session,
+    *,
+    version_id: uuid.UUID,
+    payload: AssetManifestIn,
+    actor: Actor,
+    ip: str | None = None,
+) -> VersionDetailOut:
+    """Curator action: declare the expected asset inventory for a draft version."""
+    require(actor, ApiAction.VERSION_WRITE)
+    version, dataset = _version(session, version_id)
+    if version.status == "published":
+        raise AppError(
+            code=ErrorCode.VERSION_IMMUTABLE,
+            message="a published version is immutable; create a new version instead",
+            status=409,
+        )
+    normalised = validate_asset_manifest(manifest_payload(payload))
+    before = None if version.asset_manifest is None else {
+        "schema_version": version.asset_manifest.get("schema_version"),
+        "expected_count": len(version.asset_manifest.get("expected_assets") or []),
+    }
+    previous_status = version.status
+    version.asset_manifest = normalised
+    if version.status == "validated":
+        version.status = "draft"
+    session.flush()
+    record_audit(
+        session,
+        actor_id=actor.id,
+        action="version.asset_manifest_set",
+        entity_type="dataset_version",
+        entity_id=str(version.id),
+        before=before,
+        after={
+            "dataset": dataset.slug,
+            "version": version.version_label,
+            "status_before": previous_status,
+            "status": version.status,
+            "expected_count": len(normalised["expected_assets"]),
+            "required_count": sum(
+                1 for item in normalised["expected_assets"] if item["required"]
+            ),
+            "manifest": normalised,
+        },
+        ip=ip,
+    )
+    return version_detail(session, version_id=version.id, actor=actor)
+
+
+def manifest_completeness(
+    session: Session, *, version_id: uuid.UUID, actor: Actor
+) -> dict[str, Any]:
+    """Read-only completeness and separate lifecycle view for a curator."""
+    require(actor, ApiAction.VERSION_WRITE)
+    version, dataset = _version(session, version_id)
+    completeness = evaluate_completeness(session, version)
+    assets = session.scalar(
+        select(func.count()).select_from(Asset).where(Asset.dataset_version_id == version.id)
+    ) or 0
+    permissions = effective_permissions(
+        version_overrides=_overrides(session, version.id),
+        licence_defaults=_licence_defaults(session, dataset.license_id),
+    )
+    return {
+        "version_id": str(version.id),
+        "completeness": completeness,
+        "lifecycle": version_lifecycle(
+            completeness=completeness,
+            version=version,
+            permissions=permissions,
+            asset_count=int(assets),
+        ),
+        "asset_manifest": version.asset_manifest,
+    }
 
 
 def latest_validation(session: Session, *, version_id: uuid.UUID, actor: Actor) -> dict[str, Any]:
@@ -824,5 +959,7 @@ __all__ = [
     "adopt_product",
     "create_version",
     "latest_validation",
+    "manifest_completeness",
+    "set_asset_manifest",
     "version_detail",
 ]

@@ -95,6 +95,7 @@ class Settings(BaseSettings):
 
     # HTTP
     cors_origins: str = "http://127.0.0.1:5173,http://localhost:5173"
+    ingestion_upload_max_bytes: int = Field(default=20 * 1024**2, ge=1, le=512 * 1024**2)
 
     @field_validator("storage_root", mode="after")
     @classmethod
@@ -151,6 +152,7 @@ class Settings(BaseSettings):
             "vector_join_max_pairs": self.vector_join_max_pairs,
             "vector_join_max_candidates": self.vector_join_max_candidates,
             "vector_tile_max_features": self.vector_tile_max_features,
+            "ingestion_upload_max_bytes": self.ingestion_upload_max_bytes,
             "bootstrap_enabled": self.bootstrap_enabled,
             "session_ttl_minutes": self.session_ttl_minutes,
         }

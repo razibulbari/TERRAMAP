@@ -34,7 +34,25 @@ from app.db.base import Base, Timestamps, UuidPk
 DATASET_DOMAINS = ("admin", "physical", "hydrology", "environmental", "human")
 VERSION_STATUSES = ("draft", "validating", "validated", "published", "deprecated", "rejected")
 ACCESS_ROUTES = ("open", "registration", "request", "paid", "view_only")
-ASSET_ROLES = ("raw", "metadata", "auxiliary", "derived", "pmtiles", "stac_item")
+ASSET_ROLES = (
+    "raw",
+    "primary",
+    "tile",
+    "metadata",
+    "auxiliary",
+    "georeferencing",
+    "documentation",
+    "preview",
+    "derived",
+    "pmtiles",
+    "stac_item",
+)
+ASSET_QUALIFICATION_STATUSES = (
+    "unverified",
+    "inspected",
+    "technically_qualified",
+    "rejected",
+)
 CRS_SOURCES = ("header", "sidecar", "declared_only", "unknown")
 SEVERITIES = ("blocking", "warning", "info")
 
@@ -106,6 +124,7 @@ class DatasetVersion(Base, UuidPk, Timestamps):
         Boolean, nullable=False, server_default=text("false")
     )
     quality_summary: Mapped[dict | None] = mapped_column(JSONB)
+    asset_manifest: Mapped[dict | None] = mapped_column(JSONB)
 
     __table_args__ = (
         CheckConstraint(
@@ -149,6 +168,14 @@ class Asset(Base, UuidPk):
     pixel_size_y: Mapped[float | None] = mapped_column(Numeric(14, 6))
     geometry_type: Mapped[str | None] = mapped_column(String(40))
     inspected_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    source_reference: Mapped[str | None] = mapped_column(String(1000))
+    spatial_extent: Mapped[object | None] = mapped_column(
+        Geometry("POLYGON", srid=4326, spatial_index=False)
+    )
+    qualification_status: Mapped[str] = mapped_column(
+        String(24), nullable=False, server_default=text("'unverified'")
+    )
+    tile_id: Mapped[str | None] = mapped_column(String(80))
     is_immutable: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("true"))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
@@ -156,14 +183,20 @@ class Asset(Base, UuidPk):
 
     __table_args__ = (
         CheckConstraint(
-            "role IN ('raw','metadata','auxiliary','derived','pmtiles','stac_item')",
+            "role IN ('raw','primary','tile','metadata','auxiliary','georeferencing',"
+            "'documentation','preview','derived','pmtiles','stac_item')",
             name="asset_role_valid",
+        ),
+        CheckConstraint(
+            "qualification_status IN ('unverified','inspected','technically_qualified','rejected')",
+            name="asset_qualification_status_valid",
         ),
         CheckConstraint(
             "crs_source IN ('header','sidecar','declared_only','unknown')",
             name="asset_crs_source_valid",
         ),
         Index("ix_asset_dataset_version_id", "dataset_version_id"),
+        Index("ix_asset_version_role_tile", "dataset_version_id", "role", "tile_id"),
     )
 
 
@@ -194,6 +227,7 @@ class VersionPermission(Base):
     action: Mapped[str] = mapped_column(String(24), primary_key=True)
     allowed: Mapped[bool] = mapped_column(Boolean, nullable=False)
     reason: Mapped[str] = mapped_column(Text, nullable=False)
+    evidence_reference: Mapped[str | None] = mapped_column(String(1000))
     decided_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
     decided_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False

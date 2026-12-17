@@ -228,7 +228,7 @@ def _migration_rule_codes() -> tuple[set[str], set[str], str]:
         Path(__file__).resolve().parents[2]
         / "migrations"
         / "versions"
-        / "0014_rule_code_namespaces.py"
+        / "0019_multi_asset_manifest.py"
     )
     spec = importlib.util.spec_from_file_location("migration_0013", path)
     module = importlib.util.module_from_spec(spec)
