@@ -77,3 +77,30 @@ def test_manifest_rejects_invalid_extent_and_empty_list():
         )
     with pytest.raises(ValidationError):
         validate_asset_manifest(_manifest(expected_assets=[]))
+
+
+def test_raster_manifest_fields_are_validated_and_normalised():
+    entry = _manifest()["expected_assets"][0]
+    raster_entry = {
+        **entry,
+        "width": 36000, "height": 36000, "bands": 1, "dtype": "uint8",
+        "nodata": 0, "pixel_size": [0.0002777777777777778, -0.0002777777777777778],
+        "origin": [87.0, 24.0], "pixel_interpretation": "land_cover_class",
+    }
+    result = validate_asset_manifest(_manifest(expected_assets=[raster_entry]))
+    normalised = result["expected_assets"][0]
+    assert normalised["width"] == 36000 and normalised["height"] == 36000
+    assert normalised["bands"] == 1
+    assert normalised["dtype"] == "uint8"
+    assert normalised["nodata"] == 0.0
+    assert normalised["pixel_size"] == [0.0002777777777777778, -0.0002777777777777778]
+    assert normalised["origin"] == [87.0, 24.0]
+    assert normalised["pixel_interpretation"] == "land_cover_class"
+    for bad_field, bad_value in (
+        ("width", 0), ("height", -1), ("bands", True), ("dtype", "complex64"),
+        ("nodata", "zero"), ("pixel_size", [0, -0.1]), ("pixel_size", [0.1]),
+        ("origin", ["x", 24.0]), ("pixel_interpretation", ""),
+    ):
+        bad = {**raster_entry, bad_field: bad_value}
+        with pytest.raises(ValidationError):
+            validate_asset_manifest(_manifest(expected_assets=[bad]))

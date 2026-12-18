@@ -115,6 +115,54 @@ def _allowed_backend(requested: str | None, settings: Settings) -> str:
     return backend
 
 
+def _additional_mosaic_source(session: Session, asset_id: uuid.UUID) -> Asset:
+    """Validate one extra mosaic source with the same gates as the primary."""
+    asset = session.get(Asset, asset_id)
+    if asset is None:
+        raise NotFoundError("asset not found")
+    if asset.role != "raw":
+        raise AppError(
+            code=ErrorCode.VALIDATION_FAILED,
+            message="only a raw source asset can be processed",
+            status=422,
+        )
+    if str(asset.format).upper() not in ELIGIBLE_FORMATS:
+        raise AppError(
+            code=ErrorCode.UNSUPPORTED_FORMAT,
+            message=f"processing does not read {asset.format} assets",
+            status=422,
+        )
+    version = session.get(DatasetVersion, asset.dataset_version_id)
+    if version is None:
+        raise NotFoundError("asset version not found")
+    if not _analysis_decision(session, version):
+        raise AppError(
+            code=ErrorCode.DATA_ACCESS_DENIED,
+            message="the licence for a mosaic source version does not allow internal analysis",
+            status=403,
+        )
+    profile = session.get(RasterProfile, asset.id)
+    if profile is None:
+        raise AppError(
+            code=ErrorCode.VALIDATION_FAILED,
+            message="a mosaic source has no raster profile and cannot be processed",
+            status=422,
+        )
+    if profile.dtype not in SUPPORTED_DTYPES:
+        raise AppError(
+            code=ErrorCode.VALIDATION_FAILED,
+            message=f"the processing pipeline does not support {profile.dtype} samples",
+            status=422,
+        )
+    if asset.crs_srid is None:
+        raise AppError(
+            code=ErrorCode.CRS_UNKNOWN,
+            message="a mosaic source has no declared CRS; processing never assumes one",
+            status=422,
+        )
+    return asset
+
+
 def create_job(
     session: Session,
     *,
@@ -192,6 +240,20 @@ def create_job(
             message="the asset has no declared CRS; processing never assumes one",
             status=422,
         )
+
+    if operation == "mosaic":
+        listed = [uuid.UUID(item) for item in normalized.get("sources", [])]
+        if not listed:
+            listed = [asset.id]
+        if asset.id not in listed:
+            raise AppError(
+                code=ErrorCode.VALIDATION_FAILED,
+                message="the mosaic sources list must include the job asset id",
+                status=422,
+            )
+        for other_id in listed:
+            if other_id != asset.id:
+                _additional_mosaic_source(session, other_id)
 
     chosen_backend = _allowed_backend(backend, settings)
 

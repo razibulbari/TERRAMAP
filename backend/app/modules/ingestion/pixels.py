@@ -87,6 +87,8 @@ class PixelAccessError(ValidationError):
             errors[0].update(details)
         super().__init__(message, errors)
         self.situation = situation
+        # Stable code for runners that record an error code from a pixel fault.
+        self.code = situation
 
 
 def _situation(situation: str, message: str, **details: Any) -> None:

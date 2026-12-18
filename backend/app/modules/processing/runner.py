@@ -37,6 +37,8 @@ from app.modules.ingestion.pixels import PixelAccessError, open_raster_stream
 from app.modules.ingestion.raster_ops import band_statistics, mask_statistics
 from app.modules.processing.interface import ProcessingInput, open_processing_input
 from app.modules.processing.models import DerivedAdoption, DerivedProduct, Job, JobRun  # noqa: F401
+from app.modules.processing.mosaic import plan_mosaic, read_mosaic_window
+from app.modules.processing.resample import plan_reprojection, reproject_window
 from app.modules.processing.operations import (
     MASK_NODATA,
     OPERATIONS,
@@ -194,6 +196,7 @@ def _record_success(
     result: dict[str, Any],
     metrics: dict[str, Any],
     created_by: uuid.UUID | None,
+    lineage_parents: list[tuple[str, str]] | None = None,
 ) -> None:
     """Register the product and complete the job in one transaction."""
     session.add(
@@ -229,19 +232,23 @@ def _record_success(
     product_id = session.execute(
         select(DerivedProduct.id).where(DerivedProduct.job_id == job_id)
     ).scalar_one()
-    session.execute(
-        text(
-            "INSERT INTO lineage (child_type, child_id, parent_type, parent_id, relation,"
-            " job_run_id, transform_note) VALUES ('derived_product', :child, 'asset',"
-            " :parent, 'derived_from', :run, :note)"
-        ),
-        {
-            "child": product_id,
-            "parent": asset_id,
-            "run": run_id,
-            "note": f"{spec_name} {spec_version} on the {backend} backend",
-        },
-    )
+    parents = lineage_parents or [
+        (str(asset_id), f"{spec_name} {spec_version} on the {backend} backend")
+    ]
+    for parent_id, note in parents:
+        session.execute(
+            text(
+                "INSERT INTO lineage (child_type, child_id, parent_type, parent_id, relation,"
+                " job_run_id, transform_note) VALUES ('derived_product', :child, 'asset',"
+                " :parent, 'derived_from', :run, :note)"
+            ),
+            {
+                "child": product_id,
+                "parent": parent_id,
+                "run": run_id,
+                "note": note,
+            },
+        )
     outcome = session.execute(
         update(Job)
         .where(Job.id == job_id, Job.status == "running")
@@ -391,7 +398,15 @@ def _validate_output(
             and reader.height == expected.height,
             "bands_match": reader.bands == expected.bands,
             "dtype_match": str(reader.dtype) == expected.dtype,
-            "nodata_match": reader.nodata == expected.nodata,
+            "nodata_match": (
+                reader.nodata == expected.nodata
+                or (
+                    reader.nodata is not None
+                    and expected.nodata is not None
+                    and np.isnan(reader.nodata)
+                    and np.isnan(expected.nodata)
+                )
+            ),
         }
         if sample_check is not None:
             validation.update(sample_check(reader))
@@ -504,6 +519,8 @@ def execute_job(
     temporary: _TempOutput | None = None
     output_meta = None
     published = False
+    additional_inputs: list[ProcessingInput] = []
+    mosaic_lineage: list[tuple[str, str]] | None = None
     tracemalloc.start()
     try:
         inp = open_processing_input(
@@ -592,6 +609,107 @@ def execute_job(
                     },
                     "validation": validation,
                 }
+            elif spec.name == "mosaic":
+                (
+                    temporary,
+                    output_spec,
+                    validation_call,
+                    mosaic_lineage,
+                    extra_result,
+                ) = _run_mosaic(
+                    session, inp, storage, parameters, progress, metrics, budget_bytes,
+                    additional_inputs,
+                )
+                actual = {
+                    "width": output_spec.width,
+                    "height": output_spec.height,
+                    "bands": output_spec.bands,
+                    "dtype": output_spec.dtype,
+                    "nodata": output_spec.nodata,
+                }
+                path = temporary.finish()
+                with path.open("rb") as handle:
+                    output_meta = storage.put(output_key, handle, content_type="image/tiff")
+                published = True
+                output = OutputRaster(
+                    path=path,
+                    width=output_spec.width,
+                    height=output_spec.height,
+                    bands=output_spec.bands,
+                    dtype=output_spec.dtype,
+                    nodata=output_spec.nodata,
+                    crs_srid=output_spec.srid,
+                )
+                metrics.output_size = output_meta.size
+                metrics.bytes_written = output_meta.size
+                validation = _validate_output(
+                    storage, output_key, expected=output, sample_check=validation_call
+                )
+                result = {
+                    "operation": spec.name,
+                    "operation_version": spec.version,
+                    "window_size": window_size,
+                    "window_note": window_reason,
+                    "output": {
+                        "width": output_spec.width,
+                        "height": output_spec.height,
+                        "bands": output_spec.bands,
+                        "dtype": output_spec.dtype,
+                        "nodata": output_spec.nodata,
+                        "crs": f"EPSG:{output_spec.srid}",
+                        "sha256": output_meta.sha256,
+                        "size_bytes": output_meta.size,
+                    },
+                    "validation": validation,
+                    **extra_result,
+                }
+            elif spec.name == "reproject":
+                temporary, output_spec, validation_call, extra_result = _run_reproject(
+                    inp, parameters, progress, metrics, budget_bytes
+                )
+                actual = {
+                    "width": output_spec.width,
+                    "height": output_spec.height,
+                    "bands": output_spec.bands,
+                    "dtype": output_spec.dtype,
+                    "nodata": output_spec.nodata,
+                }
+                path = temporary.finish()
+                with path.open("rb") as handle:
+                    output_meta = storage.put(output_key, handle, content_type="image/tiff")
+                published = True
+                output = OutputRaster(
+                    path=path,
+                    width=output_spec.width,
+                    height=output_spec.height,
+                    bands=output_spec.bands,
+                    dtype=output_spec.dtype,
+                    nodata=output_spec.nodata,
+                    crs_srid=output_spec.srid,
+                )
+                metrics.output_size = output_meta.size
+                metrics.bytes_written = output_meta.size
+                validation = _validate_output(
+                    storage, output_key, expected=output, sample_check=validation_call
+                )
+                result = {
+                    "operation": spec.name,
+                    "operation_version": spec.version,
+                    "window_size": window_size,
+                    "window_note": window_reason,
+                    "output": {
+                        "width": output_spec.width,
+                        "height": output_spec.height,
+                        "bands": output_spec.bands,
+                        "dtype": output_spec.dtype,
+                        "nodata": output_spec.nodata,
+                        "crs": f"EPSG:{output_spec.srid}",
+                        "sha256": output_meta.sha256,
+                        "size_bytes": output_meta.size,
+                    },
+                    "validation": validation,
+                    **extra_result,
+                }
             else:  # pragma: no cover - the registry and the dispatch are tested together
                 raise ProcessingError(
                     "UNKNOWN_OPERATION", f"operation {spec.name!r} has no runner"
@@ -624,6 +742,7 @@ def execute_job(
                     result=result,
                     metrics=metric_values,
                     created_by=job.requested_by,
+                    lineage_parents=mosaic_lineage,
                 )
             else:
                 outcome = session.execute(
@@ -653,6 +772,11 @@ def execute_job(
             return "succeeded"
         finally:
             inp.close()
+            for extra in additional_inputs:
+                try:
+                    extra.close()
+                except Exception:  # noqa: BLE001 - cleanup must not hide the result
+                    pass
     except JobCancelled:
         if temporary is not None:
             temporary.discard()
@@ -1031,6 +1155,229 @@ def _run_raster_operation(
         }
 
     return temp, output_spec, extract_check
+
+
+def _datasets_equal(left: np.ndarray, right: np.ndarray) -> bool:
+    if left.shape != right.shape:
+        return False
+    if np.issubdtype(left.dtype, np.floating) or np.issubdtype(right.dtype, np.floating):
+        return bool(np.array_equal(left, right, equal_nan=True))
+    return bool(np.array_equal(left, right))
+
+
+def _strip_rows(
+    *, width: int, bands: int, itemsize: int, budget_bytes: int, height: int
+) -> int:
+    per_row = width * bands * itemsize * 2
+    if per_row > budget_bytes:
+        raise ProcessingError(
+            "PROCESSING_MEMORY_BUDGET",
+            "a single output row exceeds the configured memory budget; reduce width or raise the budget",
+            {"row_bytes": per_row, "budget_bytes": budget_bytes},
+        )
+    return max(1, min(OUTPUT_STRIP_ROWS, budget_bytes // max(1, per_row), height))
+
+
+def _run_mosaic(
+    session: Session,
+    primary: ProcessingInput,
+    storage: StorageBackend,
+    parameters: dict[str, Any],
+    progress: Callable[[int], None],
+    metrics: JobMetrics,
+    budget_bytes: int,
+    additional_inputs: list[ProcessingInput],
+) -> tuple[_TempOutput, GeoTiffSpec, Callable[[Any], dict[str, Any]], list[tuple[str, str]], dict[str, Any]]:
+    source_ids = list(parameters.get("sources") or []) or [primary.asset_id]
+    inputs: list[ProcessingInput] = []
+    ordered_ids: list[str] = []
+    for source_id in source_ids:
+        if source_id == primary.asset_id:
+            inputs.append(primary)
+            ordered_ids.append(source_id)
+            continue
+        asset = session.get(Asset, uuid.UUID(source_id))
+        profile = session.get(RasterProfile, uuid.UUID(source_id))
+        if asset is None or profile is None:
+            raise ProcessingError(
+                "PROCESSING_INPUT_MISSING",
+                "a mosaic source asset or its raster profile no longer exists",
+                {"asset_id": source_id},
+            )
+        opened = open_processing_input(
+            storage,
+            asset_id=str(asset.id),
+            storage_key=asset.storage_key,
+            crs_srid=int(asset.crs_srid or 0),
+            transform=profile.transform,
+            nodata=profile.nodata,
+        )
+        additional_inputs.append(opened)
+        inputs.append(opened)
+        ordered_ids.append(source_id)
+
+    policy = parameters.get("overlap_policy", "first")
+    plan = plan_mosaic(
+        inputs,
+        policy=policy,
+        output_nodata=parameters.get("output_nodata"),
+        continuous=bool(parameters.get("continuous", False)),
+    )
+    itemsize = np.dtype(plan.dtype).itemsize
+    strip_rows = _strip_rows(
+        width=plan.width, bands=plan.bands, itemsize=itemsize,
+        budget_bytes=budget_bytes, height=plan.height,
+    )
+    temp = _TempOutput()
+    output_spec = GeoTiffSpec(
+        width=plan.width,
+        height=plan.height,
+        bands=plan.bands,
+        dtype=plan.dtype,
+        srid=plan.crs_srid,
+        origin=plan.origin,
+        pixel_size=plan.pixel_size,
+        nodata=plan.output_nodata,
+        strip_rows=strip_rows,
+    )
+    try:
+        writer = temp.open(output_spec)
+        overlap = covered = uncovered = 0
+        for row in range(0, plan.height, strip_rows):
+            rows = min(strip_rows, plan.height - row)
+            if row > 0:
+                progress(min(99, int(100 * row / plan.height)))
+            window = read_mosaic_window(
+                plan, column=0, row=row, width=plan.width, height=rows
+            )
+            writer.write_rows(window.data)
+            overlap += window.overlap_pixels
+            covered += window.covered_pixels
+            uncovered += window.uncovered_pixels
+            metrics.windows += 1
+        writer.close()
+    except Exception:
+        temp.discard()
+        raise
+    metrics.bytes_read = sum(int(item.bytes_read) for item in inputs)
+
+    def sample_check(reader: Any) -> dict[str, Any]:
+        rows = min(strip_rows, plan.height)
+        expected = read_mosaic_window(
+            plan, column=0, row=0, width=plan.width, height=rows
+        ).data
+        decoded = reader.read_window(0, 0, plan.width, rows)
+        matches = _datasets_equal(decoded.data, expected)
+        return {
+            "sample_rows": int(rows),
+            "sample_match": matches,
+            "sample_mismatches": int(np.count_nonzero(decoded.data != expected)),
+        }
+
+    extra = {
+        "overlap_policy": policy,
+        "continuous": bool(plan.continuous),
+        "sources": ordered_ids,
+        "source_extents": [
+            {
+                "asset_id": extent.asset_id,
+                "column_offset": extent.column_offset,
+                "row_offset": extent.row_offset,
+                "width": extent.width,
+                "height": extent.height,
+            }
+            for extent in plan.extents
+        ],
+        "overlap_pixels": overlap,
+        "covered_pixels": covered,
+        "uncovered_pixels": uncovered,
+        "coverage_complete": plan.coverage_complete,
+        "origin": list(plan.origin),
+        "pixel_size": list(plan.pixel_size),
+        "output_nodata": plan.output_nodata,
+    }
+    lineage = [
+        (source_id, f"mosaic {policy} source {index} of {len(ordered_ids)}")
+        for index, source_id in enumerate(ordered_ids)
+    ]
+    return temp, output_spec, sample_check, lineage, extra
+
+
+def _run_reproject(
+    inp: ProcessingInput,
+    parameters: dict[str, Any],
+    progress: Callable[[int], None],
+    metrics: JobMetrics,
+    budget_bytes: int,
+) -> tuple[_TempOutput, GeoTiffSpec, Callable[[Any], dict[str, Any]], dict[str, Any]]:
+    plan = plan_reprojection(
+        inp,
+        target_srid=int(parameters["target_srid"]),
+        resolution=tuple(parameters["resolution"]),
+        extent=tuple(parameters["extent"]) if parameters.get("extent") is not None else None,
+        method=parameters.get("method", "nearest"),
+        categorical=bool(parameters.get("categorical", True)),
+        output_nodata=parameters.get("output_nodata"),
+    )
+    itemsize = inp.reader.dtype.itemsize
+    strip_rows = _strip_rows(
+        width=plan.width, bands=inp.bands, itemsize=itemsize,
+        budget_bytes=budget_bytes, height=plan.height,
+    )
+    temp = _TempOutput()
+    output_spec = GeoTiffSpec(
+        width=plan.width,
+        height=plan.height,
+        bands=inp.bands,
+        dtype=inp.dtype,
+        srid=plan.target_srid,
+        origin=plan.origin,
+        pixel_size=plan.pixel_size,
+        nodata=plan.nodata,
+        strip_rows=strip_rows,
+    )
+    try:
+        writer = temp.open(output_spec)
+        for row in range(0, plan.height, strip_rows):
+            rows = min(strip_rows, plan.height - row)
+            if row > 0:
+                progress(min(99, int(100 * row / plan.height)))
+            data = reproject_window(
+                plan, inp, column=0, row=row, width=plan.width, height=rows
+            )
+            writer.write_rows(data)
+            metrics.windows += 1
+        writer.close()
+    except Exception:
+        temp.discard()
+        raise
+    metrics.bytes_read = inp.bytes_read
+
+    def sample_check(reader: Any) -> dict[str, Any]:
+        rows = min(strip_rows, plan.height)
+        expected = reproject_window(
+            plan, inp, column=0, row=0, width=plan.width, height=rows
+        )
+        decoded = reader.read_window(0, 0, plan.width, rows)
+        matches = _datasets_equal(decoded.data, expected)
+        return {
+            "sample_rows": int(rows),
+            "sample_match": matches,
+            "sample_mismatches": int(np.count_nonzero(decoded.data != expected)),
+        }
+
+    extra = {
+        "source_crs": f"EPSG:{plan.source_srid}",
+        "target_crs": f"EPSG:{plan.target_srid}",
+        "transformation": plan.transform.describe(),
+        "method": plan.method,
+        "categorical": plan.categorical,
+        "extent": list(plan.bounds),
+        "origin": list(plan.origin),
+        "pixel_size": list(plan.pixel_size),
+        "output_nodata": plan.nodata,
+    }
+    return temp, output_spec, sample_check, extra
 
 
 __all__ = ["JobCancelled", "execute_job"]

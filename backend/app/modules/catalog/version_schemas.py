@@ -46,6 +46,16 @@ class ExpectedAssetIn(BaseModel):
     resolution_m: float | None = Field(default=None, gt=0)
     product_version: str | None = Field(default=None, max_length=80)
     acquisition_date: date | None = None
+    # Optional raster metadata (Mission 022). Full consistency checks run in
+    # catalog.completeness.validate_asset_manifest.
+    width: int | None = Field(default=None, gt=0)
+    height: int | None = Field(default=None, gt=0)
+    bands: int | None = Field(default=None, gt=0)
+    dtype: str | None = Field(default=None, max_length=20)
+    nodata: float | None = None
+    pixel_size: list[float] | None = None
+    origin: list[float] | None = None
+    pixel_interpretation: str | None = Field(default=None, max_length=80)
 
 
 class AssetManifestIn(BaseModel):

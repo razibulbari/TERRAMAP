@@ -41,6 +41,8 @@ def test_every_operation_declares_its_contract():
         "masked_statistics",
         "range_mask",
         "window_extract",
+        "mosaic",
+        "reproject",
     }
     for spec in OPERATIONS.values():
         described = spec.describe()
@@ -51,12 +53,15 @@ def test_every_operation_declares_its_contract():
         assert described["parameters"], spec.name
         if spec.output_kind == "raster":
             assert spec.output_dtype
-            assert spec.output_bands == 1
+            if spec.name in ("range_mask", "window_extract"):
+                assert spec.output_bands == 1
+            else:
+                assert spec.output_bands is None
 
 
 def test_unknown_operation_is_refused():
     with pytest.raises(ProcessingError) as raised:
-        get_operation("reproject")
+        get_operation("warp")
     assert raised.value.code == "UNKNOWN_OPERATION"
 
 

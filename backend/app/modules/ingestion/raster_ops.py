@@ -290,6 +290,191 @@ def view_of(reader: RasterPixels) -> RasterView:
     return RasterView(reader)
 
 
+def categorical_histogram(
+    values: np.ndarray,
+    *,
+    nodata: float | None = None,
+    max_bins: int = 256,
+) -> dict[str, Any]:
+    """Exact counts of each valid sample value (Mission 022).
+
+    NoData and NaN are excluded. The histogram is exact: when the number of
+    distinct valid values exceeds `max_bins` the function refuses with
+    `RASTER_HISTOGRAM_TOO_MANY_BINS` instead of truncating or sampling silently.
+    """
+    if max_bins <= 0:
+        raise PixelAccessError(
+            "RASTER_HISTOGRAM_TOO_MANY_BINS", "max_bins must be positive"
+        )
+    flat = _masked(values, nodata, True)
+    if flat.size == 0:
+        return {"total": int(np.asarray(values).size), "valid": 0, "bins": [], "exact": True}
+    uniques, counts = np.unique(flat, return_counts=True)
+    if uniques.size > max_bins:
+        raise PixelAccessError(
+            "RASTER_HISTOGRAM_TOO_MANY_BINS",
+            f"{uniques.size} distinct values exceed the {max_bins} bin limit",
+            {"distinct": int(uniques.size), "max_bins": max_bins},
+        )
+    return {
+        "total": int(np.asarray(values).size),
+        "valid": int(flat.size),
+        "bins": [
+            {"value": float(value) if not np.isfinite(value) or value != int(value) else int(value),
+             "count": int(count)}
+            for value, count in zip(uniques, counts)
+        ],
+        "exact": True,
+    }
+
+
+def windowed_statistics(
+    reader: RasterPixels,
+    *,
+    window_size: int = 512,
+    bands: Iterable[int] | None = None,
+    ignore_nodata: bool = True,
+    backend: str | None = None,
+    histogram: bool = False,
+    max_bins: int = 256,
+    level: int = 0,
+) -> dict[str, Any]:
+    """Exact per-band statistics over one raster, read in bounded windows.
+
+    Every window is merged with the parallel Chan update, so the result is the
+    exact whole-raster statistic (not an estimate) and memory is bounded by one
+    window. `valid_percentage` is computed from exact counts. An optional exact
+    categorical histogram is included when `histogram=True`.
+    """
+    from app.modules.processing.window import (
+        MergedBandStatistics,
+        plan_windows,
+        validate_window_size,
+    )
+
+    validate_window_size(window_size)
+    target = reader.levels[level]
+    width, height = target.width, target.height
+    chosen_bands = tuple(range(reader.bands)) if bands is None else tuple(bands)
+    for band in chosen_bands:
+        if band < 0 or band >= reader.bands:
+            raise PixelAccessError(
+                "RASTER_BAND_NOT_FOUND",
+                f"band index {band} is outside the {reader.bands} band(s) of the file",
+            )
+    merged = {band: MergedBandStatistics(band=band) for band in chosen_bands}
+    histogram_counts: dict[int, dict[float, int]] = {band: {} for band in chosen_bands}
+    window_count = 0
+    for window in plan_windows(width, height, window_size):
+        block = reader.read_window(
+            window.column, window.row, window.width, window.height,
+            level=level, bands=chosen_bands,
+        )
+        for index, band in enumerate(chosen_bands):
+            values = block.data[:, :, index]
+            stat = band_statistics(
+                values, band=band, nodata=block.nodata,
+                ignore_nodata=ignore_nodata, backend=backend,
+            )
+            merged[band].add(
+                total=stat.total, valid=stat.valid_count,
+                minimum=stat.minimum, maximum=stat.maximum,
+                mean=stat.mean, stddev=stat.stddev,
+            )
+            if histogram:
+                window_hist = categorical_histogram(
+                    values, nodata=block.nodata, max_bins=max_bins
+                )
+                counts = histogram_counts[band]
+                for entry in window_hist["bins"]:
+                    key = float(entry["value"])
+                    counts[key] = counts.get(key, 0) + int(entry["count"])
+                if len(counts) > max_bins:
+                    raise PixelAccessError(
+                        "RASTER_HISTOGRAM_TOO_MANY_BINS",
+                        f"more than {max_bins} distinct values across windows",
+                    )
+        window_count += 1
+    result_bands: list[dict[str, Any]] = []
+    for band in chosen_bands:
+        described = merged[band].describe()
+        total = int(described["total"])
+        valid = int(described["valid"])
+        described["valid_percentage"] = round(100.0 * valid / total, 6) if total else None
+        if histogram:
+            counts = histogram_counts[band]
+            described["histogram"] = {
+                "exact": True,
+                "bin_count": len(counts),
+                "bins": [
+                    {"value": int(value) if value.is_integer() else value, "count": count}
+                    for value, count in sorted(counts.items())
+                ],
+            }
+        result_bands.append(described)
+    return {
+        "exact": True,
+        "method": "windowed_exact",
+        "window_size": window_size,
+        "window_count": window_count,
+        "bytes_read": reader.source.bytes_read,
+        "bands": result_bands,
+        "definitions": {
+            "stddev": "population standard deviation (divisor N)",
+            "valid_percentage": "100 * valid / total, exact",
+        },
+    }
+
+
+def sampled_statistics(
+    reader: RasterPixels,
+    *,
+    sample_step: int = 10,
+    bands: Iterable[int] | None = None,
+    level: int = 0,
+) -> dict[str, Any]:
+    """Approximate statistics from a deterministic row sample.
+
+    Clearly marked `estimated: true`; it is never mixed with exact statistics.
+    Rows are taken every `sample_step` rows starting at row 0. The caller must
+    not present these numbers as exact measurements.
+    """
+    if sample_step <= 0:
+        raise PixelAccessError("RASTER_SAMPLE_INVALID", "sample_step must be positive")
+    target = reader.levels[level]
+    chosen_bands = tuple(range(reader.bands)) if bands is None else tuple(bands)
+    samples: dict[int, list[np.ndarray]] = {band: [] for band in chosen_bands}
+    rows_sampled = 0
+    for row in range(0, target.height, sample_step):
+        block = reader.read_window(
+            0, row, target.width, 1, level=level, bands=chosen_bands
+        )
+        rows_sampled += 1
+        for index, band in enumerate(chosen_bands):
+            samples[band].append(block.data[:, :, index].reshape(-1))
+    result_bands: list[dict[str, Any]] = []
+    for band in chosen_bands:
+        if not samples[band]:
+            result_bands.append({"band": band, "total": 0, "valid": 0})
+            continue
+        values = np.concatenate(samples[band]).reshape(-1, 1)
+        stat = band_statistics(values, band=band, nodata=reader.nodata)
+        described = stat.describe()
+        described["valid_percentage_estimate"] = (
+            round(100.0 * stat.valid_count / stat.total, 6) if stat.total else None
+        )
+        result_bands.append(described)
+    return {
+        "exact": False,
+        "estimated": True,
+        "method": "row_sample",
+        "sample_step": sample_step,
+        "rows_sampled": rows_sampled,
+        "rows_total": target.height,
+        "bands": result_bands,
+    }
+
+
 __all__ = [
     "BandStatistics",
     "MaskRule",
@@ -297,6 +482,9 @@ __all__ = [
     "RasterView",
     "band_statistics",
     "block_statistics",
+    "categorical_histogram",
     "mask_statistics",
+    "sampled_statistics",
     "view_of",
+    "windowed_statistics",
 ]

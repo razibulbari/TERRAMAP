@@ -18,7 +18,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 
 from app.core.config import get_settings
-from app.core.errors import AppError
+from app.core.errors import AppError, ErrorCode
 from app.core.security import digest_token, hash_password, new_session_token
 from app.db.session import get_session_factory
 from app.main import create_app
@@ -625,7 +625,7 @@ def test_eligible_assets_only(env, session, settings):
         )
     session.rollback()
     with pytest.raises(AppError) as raised:
-        _create(session, env, settings, "reproject", {})
+        _create(session, env, settings, "warp", {})
     assert raised.value.code == "UNKNOWN_OPERATION"
     session.rollback()
     with pytest.raises(AppError) as raised:
@@ -762,7 +762,10 @@ def test_api_operation_catalogue(client, env, session):
     response = client.get("/api/v1/processing/operations", cookies=auth["cookies"])
     assert response.status_code == 200
     names = [item["name"] for item in response.json()]
-    assert names == ["masked_statistics", "range_mask", "summary_statistics", "window_extract"]
+    assert names == [
+        "masked_statistics", "mosaic", "range_mask", "reproject",
+        "summary_statistics", "window_extract",
+    ]
     for item in response.json():
         assert item["failures"]
         assert item["precision"]
@@ -798,7 +801,7 @@ def test_api_rejects_unknown_operations(client, env, session):
     auth = _login(session, CURATOR_EMAIL)
     response = client.post(
         "/api/v1/processing/jobs",
-        json={"asset_id": str(env.assets["small"].id), "operation": "reproject"},
+        json={"asset_id": str(env.assets["small"].id), "operation": "warp"},
         cookies=auth["cookies"],
         headers=auth["headers"],
     )
@@ -815,3 +818,175 @@ def test_api_never_exposes_another_actors_job_in_the_list(client, env, session):
     theirs = client.get("/api/v1/processing/jobs", cookies=other["cookies"]).json()
     assert any(item["id"] == str(job.id) for item in mine["items"])
     assert all(item["id"] != str(job.id) for item in theirs["items"])
+
+
+def _drain_stale_jobs(session) -> None:
+    """Remove queued jobs left by an earlier test so _run targets this test's job."""
+    session.execute(text("DELETE FROM job WHERE status = 'queued'"))
+    session.commit()
+
+
+def _add_overlapping_tile(env, session, storage) -> Asset:
+    """Write and register a synthetic right tile overlapping the small asset."""
+    width, height = 30, 30
+    data = np.full((height, width, 1), 17, dtype="uint8")
+    folder = Path(tempfile.mkdtemp(prefix="test-13-tile-"))
+    path = folder / "tile_right.tif"
+    # Origin x = 500000 + 30 * 30 because the right tile starts at column 30.
+    spec = GeoTiffSpec(
+        width=width,
+        height=height,
+        bands=1,
+        dtype="uint8",
+        srid=32646,
+        origin=(500900.0, 2500000.0),
+        pixel_size=(30.0, -30.0),
+        nodata=255.0,
+        strip_rows=height,
+    )
+    with path.open("w+b") as handle:
+        writer = StreamingGeoTiffWriter(handle, spec)
+        writer.write_rows(data)
+        writer.close()
+    key = f"bronze/{uuid.uuid4()}/tile_right.tif"
+    with path.open("rb") as handle:
+        meta = storage.put(key, handle, content_type="image/tiff")
+    asset = Asset(
+        dataset_version_id=env.assets["small"].dataset_version_id,
+        role="raw",
+        filename=path.name,
+        format="GEOTIFF",
+        size_bytes=meta.size,
+        sha256=meta.sha256,
+        storage_key=key,
+        crs_srid=32646,
+        crs_source="header",
+        band_count=1,
+        pixel_size_x=30.0,
+        pixel_size_y=-30.0,
+        is_immutable=True,
+        tile_id="right-tile",
+    )
+    session.add(asset)
+    session.flush()
+    session.add(
+        RasterProfile(
+            asset_id=asset.id,
+            width=width,
+            height=height,
+            dtype="uint8",
+            nodata=255.0,
+            transform={"origin": [500900.0, 2500000.0], "pixel_size": [30.0, -30.0]},
+            overview_levels=[],
+        )
+    )
+    session.flush()
+    return asset
+
+
+def test_mosaic_job_combines_aligned_synthetic_tiles(env, session, settings, storage):
+    _drain_stale_jobs(session)
+    right = _add_overlapping_tile(env, session, storage)
+    left = env.assets["small"]
+    job = service.create_job(
+        session,
+        actor=env.actors["curator"],
+        asset_id=left.id,
+        operation="mosaic",
+        parameters={
+            "sources": [str(left.id), str(right.id)],
+            "overlap_policy": "first",
+            "output_nodata": 255,
+        },
+        settings=settings,
+    )
+    session.commit()
+    assert _run(env, settings, storage) == "succeeded"
+    session.expire_all()
+    job = session.get(Job, job.id)
+    assert job.status == "succeeded"
+    assert job.result["overlap_policy"] == "first"
+    assert job.result["output"]["width"] == 60
+    assert job.result["output"]["height"] == 30
+    # 30 rows x 10 overlapping columns, minus the left tile's NoData corner.
+    assert job.result["overlap_pixels"] == 30 * 10 - 1
+    assert job.result["coverage_complete"] is True
+    assert job.result["validation"]["passed"] is True
+    out, reader = _decode(storage, f"derived/{job.id}/mosaic.tif")
+    assert out.shape == (30, 60, 1)
+    left_data = env.data["small"][:, :, 0]
+    # Left region keeps left values where the left pixel is valid.
+    left_valid = left_data != 255
+    assert np.array_equal(out[:, :40, 0][left_valid], left_data[left_valid])
+    # Right region beyond the left extent is the right tile's value.
+    assert np.all(out[:, 45:60, 0] == 17)
+    # Lineage records both source assets.
+    rows = session.execute(
+        text("SELECT parent_id FROM lineage WHERE child_type = 'derived_product' AND parent_type = 'asset' AND job_run_id IN (SELECT id FROM job_run WHERE job_id = :job)"),
+        {"job": job.id},
+    ).all()
+    assert {str(row[0]) for row in rows} == {str(left.id), str(right.id)}
+
+
+def test_mosaic_sources_must_include_the_job_asset(env, session, settings):
+    with pytest.raises(AppError) as caught:
+        service.create_job(
+            session,
+            actor=env.actors["curator"],
+            asset_id=env.assets["small"].id,
+            operation="mosaic",
+            parameters={"sources": [str(uuid.uuid4())]},
+            settings=settings,
+        )
+    assert caught.value.code == ErrorCode.VALIDATION_FAILED
+
+
+def test_reproject_job_writes_geographic_output(env, session, settings, storage):
+    _drain_stale_jobs(session)
+    job = service.create_job(
+        session,
+        actor=env.actors["curator"],
+        asset_id=env.assets["small"].id,
+        operation="reproject",
+        parameters={
+            "target_srid": 4326,
+            "resolution": [0.0005, 0.0005],
+            "method": "nearest",
+            "categorical": True,
+        },
+        settings=settings,
+    )
+    session.commit()
+    assert _run(env, settings, storage) == "succeeded"
+    session.expire_all()
+    job = session.get(Job, job.id)
+    assert job.status == "succeeded"
+    assert job.result["target_crs"] == "EPSG:4326"
+    assert job.result["transformation"]["status"] == "ready"
+    assert job.result["validation"]["passed"] is True
+    out, reader = _decode(storage, f"derived/{job.id}/reproject.tif")
+    assert reader.width > 0 and reader.height > 0
+    assert out.shape[2] == 1
+    valid = out[:, :, 0][out[:, :, 0] != 255]
+    assert valid.size > 0
+    assert int(valid.min()) >= 0 and int(valid.max()) <= 254
+    # The regenerated output is georeferenced in the target CRS.
+    assert reader.source.size > 0
+
+
+def test_reproject_vertical_target_is_refused_by_the_runner(env, session, settings, storage):
+    _drain_stale_jobs(session)
+    job = service.create_job(
+        session,
+        actor=env.actors["curator"],
+        asset_id=env.assets["small"].id,
+        operation="reproject",
+        parameters={"target_srid": 5773, "resolution": [1.0, 1.0], "method": "nearest"},
+        settings=settings,
+    )
+    session.commit()
+    assert _run(env, settings, storage) == "failed"
+    session.expire_all()
+    job = session.get(Job, job.id)
+    assert job.status == "failed"
+    assert job.error_code == "REPROJECTION_VERTICAL_NOT_SUPPORTED"

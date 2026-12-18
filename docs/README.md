@@ -28,6 +28,12 @@
 | `quality/mission-021-approval-workflow.md` | Licence/permission evidence references and explicit decision state |
 | `quality/mission-021-ingestion-readiness.md` | Synthetic-only curator HTTP ingestion readiness and limits |
 | `quality/mission-021-permission-enforcement.md` | Version visibility, layer ownership, cache revalidation and coherence fixes |
+| `quality/mission-022-report.md` | Mission 022 raster infrastructure, independent validation, benchmarks, Docker, tests and A–I verdicts |
+| `quality/mission-022-multitile-raster-architecture.md` | Raster manifest extension, completeness checks and synthetic multi-tile fixtures |
+| `quality/mission-022-mosaicking-evaluation.md` | Windowed physical mosaic, overlap policies, virtual mosaic evaluation and validation |
+| `quality/mission-022-reprojection-resampling.md` | Explicit horizontal reprojection, resampling methods, categorical/NoData rules and numerical validation |
+| `quality/mission-022-cog-overview-evaluation.md` | COG writer, internal overviews, rio-cogeo validation and storage/delivery evaluation |
+| `quality/mission-022-raster-delivery.md` | Raster tile/window delivery options, MapLibre readiness and deferral decision |
 | `ingestion-architecture.md` | Pipeline stages, CRS service, vector and raster pathways, register of limitations and performance (Mission 009) |
 | `interoperability.md` | External GeoTIFF and COG validation, vector format matrix, dependency weights, recommended production formats (Mission 010) |
 | `raster-processing.md` | Pixel decoding, windowed reads, operations, COG access, format matrix and benchmarks (Mission 011) |
@@ -37,7 +43,7 @@
 | `vector-processing.md` | Staging, PostGIS schema, validation and repair, operations, CRS rules, queries, joins, jobs, provenance, map delivery, join-plan evidence, benchmarks, vector tiles, feature inspection and cache behaviour (Missions 015 and 016) |
 | `mission-016-report` and benchmark records | `quality/mission-016-report.md`, `quality/mission-016-bench.json`, `quality/mission-016-bench-report.md`, `quality/mission-016-plans.json`, `quality/mission-016-browser.json` |
 | `licence-review.md` | How a licence is reviewed and decided |
-| `adr/` | ADR-001 to ADR-021 |
+| `adr/` | ADR-001 to ADR-022 |
 
 ## ADR index
 
@@ -63,6 +69,8 @@
 | ADR-018 | PMTiles archive delivery deferred: no eligible public layer, no verified byte-range backend, on-demand tiles already meet the measured need |
 | ADR-019 | Source qualification statuses and use-specific gates: technical qualification separate from legal permission, default deny, file/CRS evidence required, no schema change in Mission 019 |
 | ADR-020 | File-level qualification evidence and independent stage flags: reproducible GeoJSON/GeoTIFF inspection, stricter technical evidence, explicit geographic gate, OGC:CRS84 aliases and vertical GeoKey reporting; no new migration |
+| ADR-021 | Multi-asset version manifests, approval evidence and guarded synthetic HTTP ingestion |
+| ADR-022 | Raster infrastructure: manifest consistency, windowed mosaic, horizontal reprojection, exact statistics and COG writer; NumPy stays default, GDAL/Rasterio test-only, raster delivery deferred |
 
 ## Reading order for a new development agent
 

@@ -1,0 +1,312 @@
+{
+  "cog": {
+    "categorical": {
+      "checks": {
+        "crs": true,
+        "has_overviews": true,
+        "header_before_data": true,
+        "nodata_tag": true,
+        "pixel_roundtrip": true,
+        "rio_cogeo_valid": true,
+        "tiled": true
+      },
+      "inspection": {
+        "compression": "DEFLATE_ADOBE",
+        "header_before_data": true,
+        "overview_count": 6,
+        "tile_size": null
+      },
+      "metadata": {
+        "block_shapes": [
+          [
+            16,
+            16
+          ]
+        ],
+        "count": 1,
+        "crs": "EPSG:32646",
+        "dtype": "uint8",
+        "height": 64,
+        "nodata": 255.0,
+        "overviews": [
+          2,
+          4,
+          8,
+          16,
+          24,
+          48
+        ],
+        "transform": [
+          30.0,
+          0.0,
+          500000.0,
+          0.0,
+          -30.0,
+          2500000.0
+        ],
+        "width": 48
+      },
+      "passed": true,
+      "reference": "rio-cogeo cog_validate(strict=True) + rasterio/GDAL read",
+      "rio_cogeo_errors": [],
+      "rio_cogeo_warnings": [],
+      "sha256": "3bd2ed99ebd2f3be31238f5d66ed8d224ace47ccc859f934b52e4fb409054370",
+      "size_bytes": 4336
+    },
+    "continuous": {
+      "checks": {
+        "crs": true,
+        "has_overviews": true,
+        "header_before_data": true,
+        "nodata_tag": true,
+        "pixel_roundtrip": true,
+        "rio_cogeo_valid": true,
+        "tiled": true
+      },
+      "inspection": {
+        "compression": "DEFLATE_ADOBE",
+        "header_before_data": true,
+        "overview_count": 6,
+        "tile_size": null
+      },
+      "metadata": {
+        "block_shapes": [
+          [
+            16,
+            16
+          ]
+        ],
+        "count": 1,
+        "crs": "EPSG:32646",
+        "dtype": "float32",
+        "height": 64,
+        "nodata": -9999.0,
+        "overviews": [
+          2,
+          4,
+          8,
+          16,
+          24,
+          48
+        ],
+        "transform": [
+          30.0,
+          0.0,
+          500000.0,
+          0.0,
+          -30.0,
+          2500000.0
+        ],
+        "width": 48
+      },
+      "passed": true,
+      "reference": "rio-cogeo cog_validate(strict=True) + rasterio/GDAL read",
+      "rio_cogeo_errors": [],
+      "rio_cogeo_warnings": [],
+      "sha256": "a0adf9d1e598699fb7a311b3c8b171c3583b85f276e3d0c329ff3bf9dd5073e4",
+      "size_bytes": 11842
+    }
+  },
+  "date": "2026-12-17",
+  "environment": {
+    "gdal": "3.12.2",
+    "numpy": "2.5.5",
+    "python": "3.14.5",
+    "rasterio": "1.5.2",
+    "tifffile": "2026.12.12"
+  },
+  "fixtures": {
+    "left_cat_sha256": "b046c7c9bc5054919d3028ce3a990459731346aba0a6b1d32cdb1901603bedf1",
+    "plane_sha256": "a4dca4ecd19981d105e8a2209f997c8cf9a92f984a021ea1eb12cb8cdf808bf3",
+    "right_cat_sha256": "0888c093a31081eef1596e2e85b6d14dac2dbd851375e44329c6f5ac30f9d675"
+  },
+  "mission": "022",
+  "mosaic": {
+    "checks": {
+      "coverage_complete": true,
+      "dimensions": true,
+      "nodata_preserved": true,
+      "overlap_pixels": true,
+      "pixels_equal_reference": true
+    },
+    "passed": true,
+    "pixel_mismatches": 0,
+    "plan": {
+      "covered_pixels": 3679,
+      "height": 40,
+      "origin": [
+        500000.0,
+        2500000.0
+      ],
+      "overlap_pixels": 478,
+      "pixel_size": [
+        30.0,
+        -30.0
+      ],
+      "uncovered_pixels": 1,
+      "width": 92
+    },
+    "tool": "numpy reference built from rasterio reads"
+  },
+  "mosaic_gap": {
+    "checks": {
+      "coverage_incomplete": true,
+      "gap_is_nodata": true,
+      "gap_not_zero": true,
+      "gap_pixels": true
+    },
+    "expected_uncovered_pixels": 162,
+    "passed": true,
+    "plan": {
+      "height": 40,
+      "width": 88
+    },
+    "window": {
+      "column": 0,
+      "contributing_sources": [
+        "gap",
+        "left"
+      ],
+      "covered_pixels": 3358,
+      "height": 40,
+      "overlap_pixels": 0,
+      "row": 0,
+      "uncovered_pixels": 162,
+      "width": 88
+    }
+  },
+  "passed": true,
+  "production_dependency_note": "rasterio, GDAL and rio-cogeo are test-only reference tools; the application imports none of them.",
+  "purpose": "Independent raster validation with GDAL/rasterio and rio-cogeo",
+  "reprojection": {
+    "bilinear": {
+      "analytic_plane_max_difference": 1.5252156288170227e-05,
+      "analytic_plane_valid_compared": 1470,
+      "centre_transform_error_degrees": [
+        0.0,
+        0.0
+      ],
+      "checks": {
+        "analytic_plane": true,
+        "centre_transform": true,
+        "nodata_mask_equal": true,
+        "within_gdal_tolerance": true
+      },
+      "gdal_tolerance": 0.5,
+      "height": 32,
+      "max_absolute_difference_vs_gdal": 0.36102294921875,
+      "mean_absolute_difference_vs_gdal": 0.030364129854285198,
+      "mismatch_pixels": 1472,
+      "origin": [
+        93.00000000000001,
+        22.60664690157294
+      ],
+      "ours_nodata_pixels": 0,
+      "passed": true,
+      "pixel_size": [
+        0.0004,
+        -0.0004
+      ],
+      "reference": "rasterio.warp.reproject (bilinear)",
+      "reference_nodata_pixels": 0,
+      "valid_compared": 1472,
+      "width": 46
+    },
+    "nearest": {
+      "analytic_plane_max_difference": null,
+      "analytic_plane_valid_compared": null,
+      "centre_transform_error_degrees": [
+        0.0,
+        0.0
+      ],
+      "checks": {
+        "analytic_plane": true,
+        "centre_transform": true,
+        "nodata_mask_equal": true,
+        "within_gdal_tolerance": true
+      },
+      "gdal_tolerance": 0.0,
+      "height": 32,
+      "max_absolute_difference_vs_gdal": 0.0,
+      "mean_absolute_difference_vs_gdal": 0.0,
+      "mismatch_pixels": 0,
+      "origin": [
+        93.00000000000001,
+        22.60664690157294
+      ],
+      "ours_nodata_pixels": 0,
+      "passed": true,
+      "pixel_size": [
+        0.0004,
+        -0.0004
+      ],
+      "reference": "rasterio.warp.reproject (nearest)",
+      "reference_nodata_pixels": 0,
+      "valid_compared": 1472,
+      "width": 46
+    }
+  },
+  "statistics": {
+    "actual": {
+      "maximum": 367.0,
+      "mean": 308.87463343108504,
+      "method": "windowed_exact",
+      "minimum": 250.75,
+      "nodata": 3,
+      "stddev": 24.942254604352126,
+      "valid": 3069
+    },
+    "checks": {
+      "exact_flag": true,
+      "histogram": true,
+      "max": true,
+      "mean": true,
+      "min": true,
+      "nodata_count": true,
+      "sampled_distinct": true,
+      "sampled_estimated": true,
+      "stddev": true,
+      "valid_count": true
+    },
+    "expected": {
+      "distinct_values": 156,
+      "maximum": 367.0,
+      "mean": 308.87463343108504,
+      "minimum": 250.75,
+      "nodata": 3,
+      "stddev": 24.942254604352133,
+      "valid": 3069
+    },
+    "passed": true,
+    "reference": "rasterio main-band read + numpy float64 statistics"
+  },
+  "tile_readback": {
+    "checks": {
+      "crs": true,
+      "dtype": true,
+      "nodata": true,
+      "pixels_equal": true,
+      "shape": true,
+      "transform": true
+    },
+    "metadata": {
+      "count": 1,
+      "crs": "EPSG:32646",
+      "dtype": "uint8",
+      "height": 40,
+      "nodata": 255.0,
+      "transform": [
+        30.0,
+        0.0,
+        500000.0,
+        0.0,
+        -30.0,
+        2500000.0
+      ],
+      "width": 64
+    },
+    "passed": true,
+    "pixel_mismatches": 0,
+    "tool": "rasterio 1.5.2 / GDAL 3.12.2"
+  }
+}

@@ -1,0 +1,195 @@
+{
+  "cog": {
+    "cases": [
+      {
+        "bands": 1,
+        "case": "cog_2048_u8_nearest",
+        "dtype": "uint8",
+        "height": 2048,
+        "input_bytes": 4194304,
+        "output_bytes": 1700107,
+        "overview_method": "nearest",
+        "peak_memory_mb": 13.0,
+        "time_ms": 356.6,
+        "width": 2048
+      },
+      {
+        "bands": 1,
+        "case": "cog_1024_f32_average",
+        "dtype": "float32",
+        "height": 1024,
+        "input_bytes": 4194304,
+        "output_bytes": 4932100,
+        "overview_method": "average",
+        "peak_memory_mb": 30.0,
+        "time_ms": 216.7,
+        "width": 1024
+      }
+    ]
+  },
+  "date": "2026-12-17",
+  "environment": {
+    "numpy": "2.5.5",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.14.5"
+  },
+  "mission": "022",
+  "mosaic": {
+    "bytes_read_full": 46137344,
+    "full_window": {
+      "covered_pixels": 8126462,
+      "overlap_pixels": 262142,
+      "peak_memory_mb": 114.89,
+      "time_ms": 363.3,
+      "uncovered_pixels": 2
+    },
+    "output_height": 2048,
+    "output_width": 3968,
+    "overlap_columns": 128,
+    "source_bytes": [
+      4194680,
+      4194680
+    ],
+    "tile_height": 2048,
+    "tile_width": 2048,
+    "windowed_512": {
+      "peak_memory_mb": 5.25,
+      "pixels_seen": 8126464,
+      "time_ms": 173.6,
+      "windows": 32
+    }
+  },
+  "note": "Synthetic deterministic fixtures only. Peak memory is tracemalloc Python allocation peak, not total RSS.",
+  "reprojection": {
+    "cases": [
+      {
+        "bytes_read": 4194304,
+        "categorical": true,
+        "method": "nearest",
+        "output_height": 694,
+        "output_width": 747,
+        "peak_memory_mb": 50.49,
+        "source_bytes": 4194650,
+        "source_height": 1024,
+        "source_width": 1024,
+        "time_ms": 174.4
+      },
+      {
+        "bytes_read": 16777216,
+        "categorical": false,
+        "method": "bilinear",
+        "output_height": 694,
+        "output_width": 747,
+        "peak_memory_mb": 96.44,
+        "source_bytes": 4194650,
+        "source_height": 1024,
+        "source_width": 1024,
+        "time_ms": 355.3
+      }
+    ]
+  },
+  "statistics": {
+    "cases": [
+      {
+        "bands": 1,
+        "case": "s1024_single_u8",
+        "dtype": "uint8",
+        "exact": {
+          "exact_flag": true,
+          "mean": 99.47502417569002,
+          "peak_memory_mb": 6.31,
+          "time_ms": 33.4,
+          "valid": 1048574,
+          "window_count": 4
+        },
+        "file_bytes": 1048920,
+        "height": 1024,
+        "sampled": {
+          "estimated": true,
+          "peak_memory_mb": 10.92,
+          "sample_rows": null,
+          "time_ms": 701.6,
+          "valid": 65535
+        },
+        "width": 1024,
+        "windowed_reading": true,
+        "write_ms": 31.0
+      },
+      {
+        "bands": 1,
+        "case": "s4096_single_u16",
+        "dtype": "uint16",
+        "exact": {
+          "exact_flag": true,
+          "mean": 1999.8108231199767,
+          "peak_memory_mb": 7.01,
+          "time_ms": 756.7,
+          "valid": 16777214,
+          "window_count": 64
+        },
+        "file_bytes": 33554874,
+        "height": 4096,
+        "sampled": {
+          "estimated": true,
+          "peak_memory_mb": 28.07,
+          "sample_rows": null,
+          "time_ms": 588.6,
+          "valid": 1048575
+        },
+        "width": 4096,
+        "windowed_reading": true,
+        "write_ms": 111.9
+      },
+      {
+        "bands": 3,
+        "case": "s4096_three_u8",
+        "dtype": "uint8",
+        "exact": {
+          "exact_flag": true,
+          "mean": 99.48142969386933,
+          "peak_memory_mb": 10.51,
+          "time_ms": 2039.3,
+          "valid": 16777214,
+          "window_count": 64
+        },
+        "file_bytes": 50332100,
+        "height": 4096,
+        "sampled": {
+          "estimated": true,
+          "peak_memory_mb": 28.13,
+          "sample_rows": null,
+          "time_ms": 1241.4,
+          "valid": 1048575
+        },
+        "width": 4096,
+        "windowed_reading": true,
+        "write_ms": 566.7
+      },
+      {
+        "bands": 1,
+        "case": "s8192_single_u8",
+        "dtype": "uint8",
+        "exact": {
+          "exact_flag": true,
+          "mean": 99.4994160681789,
+          "peak_memory_mb": 6.51,
+          "time_ms": 2954.3,
+          "valid": 67108862,
+          "window_count": 256
+        },
+        "file_bytes": 67109432,
+        "height": 8192,
+        "sampled": {
+          "estimated": true,
+          "peak_memory_mb": 104.13,
+          "sample_rows": null,
+          "time_ms": 1251.0,
+          "valid": 4194303
+        },
+        "width": 8192,
+        "windowed_reading": true,
+        "write_ms": 643.5
+      }
+    ]
+  }
+}

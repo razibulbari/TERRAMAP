@@ -18,6 +18,8 @@ import numpy as np
 
 from app.modules.ingestion.raster_ops import MaskRule
 from app.modules.ingestion.pixels import PixelBlock
+from app.modules.processing.mosaic import POLICIES as MOSAIC_POLICIES
+from app.modules.processing.resample import METHODS as RESAMPLING_METHODS
 
 SUPPORTED_DTYPES = (
     "uint8",
@@ -203,6 +205,88 @@ OPERATIONS: dict[str, OperationSpec] = {
             "the source CRS or georeferencing is missing",
         ),
     ),
+    "mosaic": OperationSpec(
+        name="mosaic",
+        version="1.0.0",
+        title="Windowed raster mosaic",
+        description=(
+            "Combine aligned rasters into one GeoTIFF on their common grid with an "
+            "explicit overlap policy."
+        ),
+        output_kind="raster",
+        output_dtype="source dtype (floating point for mean)",
+        output_bands=None,
+        parameters={
+            "sources": "optional ordered list of asset UUIDs; must include the job asset; the primary asset alone when omitted",
+            "overlap_policy": "first, priority, last, min, max or mean; default first",
+            "continuous": "must be true for mean overlap; default false",
+            "output_nodata": "number used where no source has a valid pixel; optional",
+        },
+        crs_behaviour=(
+            "all sources must share one CRS and one pixel grid; the output keeps that "
+            "CRS and no reprojection is performed"
+        ),
+        nodata_behaviour=(
+            "each source's NoData/NaN is excluded; pixels with no valid source become "
+            "the explicit output NoData value"
+        ),
+        memory_note=(
+            "one output window plus one source window per intersecting source; source "
+            "pixels outside the window are not decoded"
+        ),
+        precision_note=(
+            "first/last/min/max keep exact source values; mean is float64 and only "
+            "allowed for continuous floating-point data"
+        ),
+        failure_conditions=(
+            "sources differ in CRS, pixel size, grid alignment, band count or sample type",
+            "mean is requested for integer or categorical data",
+            "no output NoData value can be determined",
+            "a source is outside the raster or unreadable",
+        ),
+    ),
+    "reproject": OperationSpec(
+        name="reproject",
+        version="1.0.0",
+        title="Raster reprojection and resampling",
+        description=(
+            "Transform a raster to an explicit target CRS and grid with a declared "
+            "resampling method."
+        ),
+        output_kind="raster",
+        output_dtype="source dtype",
+        output_bands=None,
+        parameters={
+            "target_srid": "target EPSG code; required",
+            "resolution": "[x, y] positive output pixel size in target CRS units; required",
+            "method": "nearest, bilinear, average or mode; default nearest",
+            "categorical": "true refuses interpolating methods; default true",
+            "extent": "optional [minx, miny, maxx, maxy] in the target CRS",
+            "output_nodata": "number for pixels with no valid source sample; optional",
+        },
+        crs_behaviour=(
+            "an explicit horizontal coordinate transformation through the PROJ plan; "
+            "vertical/compound CRS conversion is refused (V-02)"
+        ),
+        nodata_behaviour=(
+            "source NoData/NaN is excluded; samples with no valid source become the "
+            "explicit output NoData value"
+        ),
+        memory_note=(
+            "windowed output reads bounded source windows; the reference path is not a "
+            "performance replacement for GDAL on very large rasters"
+        ),
+        precision_note=(
+            "nearest preserves values exactly; bilinear/average are float64 and only "
+            "allowed for continuous data; mode is exact for categorical data"
+        ),
+        failure_conditions=(
+            "the transformation needs an unavailable grid or is refused",
+            "a vertical or compound CRS is requested",
+            "an interpolating method is requested for categorical data",
+            "no output NoData value can be determined",
+        ),
+    ),
 }
 
 
@@ -313,6 +397,127 @@ def validate_parameters(name: str, parameters: dict[str, Any] | None) -> dict[st
             "height": _integer(raw["height"], "height", minimum=1) if "height" in raw else _raise_missing("height"),
             "level": _integer(raw.get("level", 0), "level", minimum=0),
         }
+
+    if name == "mosaic":
+        import uuid as _uuid
+
+        normalized_mosaic: dict[str, Any] = {
+            "overlap_policy": raw.get("overlap_policy", "first"),
+            "continuous": bool(raw.get("continuous", False)),
+        }
+        if normalized_mosaic["overlap_policy"] not in MOSAIC_POLICIES:
+            raise ProcessingError(
+                "PROCESSING_PARAMETER_INVALID",
+                "overlap_policy must be one of " + ", ".join(MOSAIC_POLICIES),
+                {"parameter": "overlap_policy"},
+            )
+        if "continuous" in raw and not isinstance(raw["continuous"], bool):
+            raise ProcessingError(
+                "PROCESSING_PARAMETER_INVALID",
+                "continuous must be a boolean",
+                {"parameter": "continuous"},
+            )
+        sources = raw.get("sources")
+        if sources is not None:
+            if not isinstance(sources, list) or not sources or len(sources) > 512:
+                raise ProcessingError(
+                    "PROCESSING_PARAMETER_INVALID",
+                    "sources must be a non-empty list of at most 512 asset ids",
+                    {"parameter": "sources"},
+                )
+            canonical: list[str] = []
+            for item in sources:
+                if not isinstance(item, str):
+                    raise ProcessingError(
+                        "PROCESSING_PARAMETER_INVALID",
+                        "each source must be an asset id string",
+                        {"parameter": "sources"},
+                    )
+                try:
+                    parsed = str(_uuid.UUID(item))
+                except ValueError:
+                    raise ProcessingError(
+                        "PROCESSING_PARAMETER_INVALID",
+                        "each source must be a UUID",
+                        {"parameter": "sources", "value": item},
+                    ) from None
+                if parsed in canonical:
+                    raise ProcessingError(
+                        "PROCESSING_PARAMETER_INVALID",
+                        "a source asset is listed more than once",
+                        {"parameter": "sources", "value": parsed},
+                    )
+                canonical.append(parsed)
+            normalized_mosaic["sources"] = canonical
+        else:
+            normalized_mosaic["sources"] = []
+        if raw.get("output_nodata") is not None:
+            normalized_mosaic["output_nodata"] = _number(raw["output_nodata"], "output_nodata")
+        return normalized_mosaic
+
+    if name == "reproject":
+        if "target_srid" not in raw:
+            _raise_missing("target_srid")
+        target_srid = _integer(raw["target_srid"], "target_srid", minimum=1)
+        resolution = raw.get("resolution")
+        if (
+            not isinstance(resolution, (list, tuple))
+            or len(resolution) != 2
+        ):
+            raise ProcessingError(
+                "PROCESSING_PARAMETER_INVALID",
+                "resolution must be a list of two positive numbers",
+                {"parameter": "resolution"},
+            )
+        res_x = _number(resolution[0], "resolution")
+        res_y = _number(resolution[1], "resolution")
+        if res_x <= 0 or res_y <= 0:
+            raise ProcessingError(
+                "PROCESSING_PARAMETER_INVALID",
+                "resolution values must be positive",
+                {"parameter": "resolution"},
+            )
+        method = raw.get("method", "nearest")
+        if method not in RESAMPLING_METHODS:
+            raise ProcessingError(
+                "PROCESSING_PARAMETER_INVALID",
+                "method must be one of " + ", ".join(RESAMPLING_METHODS),
+                {"parameter": "method"},
+            )
+        categorical = raw.get("categorical", True)
+        if not isinstance(categorical, bool):
+            raise ProcessingError(
+                "PROCESSING_PARAMETER_INVALID",
+                "categorical must be a boolean",
+                {"parameter": "categorical"},
+            )
+        normalized_reproject: dict[str, Any] = {
+            "target_srid": target_srid,
+            "resolution": [res_x, res_y],
+            "method": method,
+            "categorical": categorical,
+        }
+        if raw.get("extent") is not None:
+            extent = raw["extent"]
+            if not isinstance(extent, (list, tuple)) or len(extent) != 4:
+                raise ProcessingError(
+                    "PROCESSING_PARAMETER_INVALID",
+                    "extent must be [minx, miny, maxx, maxy]",
+                    {"parameter": "extent"},
+                )
+            bounds = [_number(item, "extent") for item in extent]
+            if bounds[0] >= bounds[2] or bounds[1] >= bounds[3]:
+                raise ProcessingError(
+                    "PROCESSING_PARAMETER_INVALID",
+                    "extent min values must be below max values",
+                    {"parameter": "extent"},
+                )
+            normalized_reproject["extent"] = bounds
+        if raw.get("output_nodata") is not None:
+            normalized_reproject["output_nodata"] = _number(
+                raw["output_nodata"], "output_nodata"
+            )
+        return normalized_reproject
 
     raise ProcessingError("UNKNOWN_OPERATION", f"unknown operation {name!r}")
 

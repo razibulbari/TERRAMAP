@@ -234,3 +234,37 @@ python -m venv /tmp/rioenv
 ../.venv/Scripts/python -m pytest -q tests/unit/test_raster_pixels.py \
     tests/unit/test_raster_operations.py tests/unit/test_cog_access.py
 ```
+
+## Mission 022 — metadata, statistics and derivative operations
+
+Mission 022 extends this foundation without replacing the decoder or NumPy
+pipeline. See `docs/quality/mission-022-report.md` for the full evidence.
+
+- **Raster manifest metadata:** optional `width`, `height`, `bands`, `dtype`,
+  `nodata`, `pixel_size`, `origin` and `pixel_interpretation` on expected
+  manifest assets. Completeness reports profile mismatches, band/dtype/NoData/
+  pixel-interpretation conflicts, grid misalignments and coverage gaps;
+  blocking rule `VERSION_RASTER_CONSISTENT` records these in version validation.
+- **Metadata/statistics:** `raster_ops.windowed_statistics` computes exact
+  per-band statistics from bounded windows, including `valid_percentage` and an
+  optional exact categorical histogram. `categorical_histogram` refuses more
+  than `max_bins` distinct values (`RASTER_HISTOGRAM_TOO_MANY_BINS`) instead of
+  truncating. `sampled_statistics` is explicitly marked `estimated: true` and
+  is never reported as exact. NaN and NoData are excluded from every statistic.
+- **Windowed operations:** six operations now exist: `summary_statistics`,
+  `masked_statistics`, `range_mask`, `window_extract`, `mosaic` and `reproject`.
+  `mosaic` requires one CRS and an aligned pixel grid, supports
+  `first/priority/last/min/max/mean` overlap policies, refuses `mean` for
+  integer/categorical data and records every source in lineage. `reproject`
+  uses explicit PROJ plans, refuses vertical/compound CRSs (V-02) and refuses
+  bilinear/average for categorical data by default; supported methods are
+  `nearest`, `bilinear`, `average` and `mode`. Cubic resampling is deferred.
+- **COG writer:** `processing/cog.py` writes tiled DEFLATE classic GeoTIFFs
+  with internal halving overviews (`nearest`, `mode`, `average` with
+  float+continuous guard), metadata before data and an explicit in-memory
+  `max_bytes` limit. `rio-cogeo` strict validation and rasterio round-trip pass
+  on synthetic fixtures. Streaming COG generation, BigTIFF and mask bands are
+  deferred.
+- **Delivery:** raster tile delivery and MapLibre raster layers were evaluated
+  and deferred; `RASTER_SERVING_NOT_IMPLEMENTED` remains. No real data was
+  ingested; `INGEST_SYNTHETIC_ONLY` stays active.

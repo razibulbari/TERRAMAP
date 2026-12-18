@@ -17,9 +17,19 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app.core.errors import ValidationError
-from app.modules.catalog.models import Asset, DatasetVersion
+from app.modules.catalog.models import Asset, DatasetVersion, RasterProfile
 
 SCHEMA_VERSION = 1
+RASTER_DTYPES = (
+    "uint8",
+    "uint16",
+    "uint32",
+    "int8",
+    "int16",
+    "int32",
+    "float32",
+    "float64",
+)
 MANIFEST_ROLES = (
     "raw",
     "primary",
@@ -39,6 +49,10 @@ _ENTRY_KEYS = {
     "asset_key", "role", "required", "tile_id", "expected_filename",
     "expected_sha256", "expected_size_bytes", "crs_srid", "bbox_4326",
     "resolution_m", "product_version", "acquisition_date",
+    # Raster-specific metadata (Mission 022). Optional so existing manifests and
+    # non-raster assets keep working unchanged.
+    "width", "height", "bands", "dtype", "nodata", "pixel_size", "origin",
+    "pixel_interpretation",
 }
 
 
@@ -181,6 +195,54 @@ def validate_asset_manifest(manifest: Mapping[str, Any]) -> dict[str, Any]:
             else:
                 item["acquisition_date"] = parsed
 
+        for field in ("width", "height", "bands"):
+            value = raw.get(field)
+            if value is None:
+                continue
+            if not isinstance(value, int) or isinstance(value, bool) or value <= 0:
+                error(f"{prefix}.{field}", "must be a positive integer")
+            else:
+                item[field] = value
+        dtype = raw.get("dtype")
+        if dtype is not None:
+            if dtype not in RASTER_DTYPES:
+                error(f"{prefix}.dtype", "must be one of " + ", ".join(RASTER_DTYPES))
+            else:
+                item["dtype"] = dtype
+        nodata = raw.get("nodata")
+        if nodata is not None:
+            if isinstance(nodata, bool) or not isinstance(nodata, (int, float)):
+                error(f"{prefix}.nodata", "must be a number")
+            else:
+                item["nodata"] = float(nodata)
+        pair_specs = (("pixel_size", True), ("origin", False))
+        for field, nonzero in pair_specs:
+            value = raw.get(field)
+            if value is None:
+                continue
+            if not isinstance(value, (list, tuple)) or len(value) != 2:
+                error(f"{prefix}.{field}", "must be two numbers")
+                continue
+            try:
+                first, second = (float(part) for part in value)
+            except (TypeError, ValueError):
+                error(f"{prefix}.{field}", "must be two numbers")
+                continue
+            if nonzero and (first == 0 or second == 0):
+                error(f"{prefix}.{field}", "pixel size parts must not be zero")
+                continue
+            item[field] = [first, second]
+        interpretation = raw.get("pixel_interpretation")
+        if interpretation is not None:
+            if (
+                not isinstance(interpretation, str)
+                or not interpretation.strip()
+                or len(interpretation) > 80
+            ):
+                error(f"{prefix}.pixel_interpretation", "must be 1-80 characters")
+            else:
+                item["pixel_interpretation"] = interpretation.strip()
+
         if role in ("tile", "primary", "raw") and not any(
             field in item for field in ("tile_id", "expected_filename", "expected_sha256")
         ):
@@ -272,6 +334,14 @@ def evaluate_completeness(session: Session, version: DatasetVersion) -> dict[str
         "date_conflicts": [],
         "overlapping_tiles": [],
         "coverage": None,
+        "coverage_gaps": None,
+        # Raster-specific consistency (Mission 022).
+        "profile_mismatches": [],
+        "bands_conflicts": [],
+        "dtype_conflicts": [],
+        "nodata_conflicts": [],
+        "grid_misalignments": [],
+        "pixel_interpretation_conflicts": [],
         "errors": [],
     }
     if manifest is None:
@@ -285,6 +355,14 @@ def evaluate_completeness(session: Session, version: DatasetVersion) -> dict[str
     source_assets = [asset for asset in assets if asset.role in SOURCE_ASSET_ROLES]
     base["asset_count"] = len(assets)
     bboxes = _asset_bboxes(session, version.id)
+    profiles = {
+        profile.asset_id: profile
+        for profile in session.scalars(
+            select(RasterProfile).where(
+                RasterProfile.asset_id.in_([asset.id for asset in source_assets])
+            )
+        ).all()
+    } if source_assets else {}
     try:
         normalised = validate_asset_manifest(manifest)
     except ValidationError as error:
@@ -302,6 +380,7 @@ def evaluate_completeness(session: Session, version: DatasetVersion) -> dict[str
     used_ids: set[uuid.UUID] = set()
     present_bboxes: list[list[float]] = []
     matched: list[tuple[dict[str, Any], Asset]] = []
+    raster_signatures: list[dict[str, Any]] = []
 
     for entry in entries:
         candidates = _candidate_match(entry, source_assets)
@@ -377,6 +456,65 @@ def evaluate_completeness(session: Session, version: DatasetVersion) -> dict[str
                 {"asset_key": entry["asset_key"], "asset_id": str(asset.id),
                  "qualification_status": asset.qualification_status}
             )
+        profile = profiles.get(asset.id)
+        transform = profile.transform if profile is not None and isinstance(profile.transform, dict) else {}
+        actual = {
+            "asset_key": entry["asset_key"],
+            "asset_id": str(asset.id),
+            "width": profile.width if profile is not None else None,
+            "height": profile.height if profile is not None else None,
+            "bands": asset.band_count,
+            "dtype": profile.dtype if profile is not None else None,
+            "nodata": profile.nodata if profile is not None else None,
+            "pixel_size": transform.get("pixel_size"),
+            "origin": transform.get("origin"),
+            "pixel_interpretation": entry.get("pixel_interpretation"),
+        }
+        for field in ("width", "height", "bands", "dtype", "nodata"):
+            expected = entry.get(field)
+            if expected is None:
+                continue
+            observed = actual[field]
+            if observed is None:
+                base["profile_mismatches"].append(
+                    {"asset_key": entry["asset_key"], "asset_id": str(asset.id),
+                     "field": field, "expected": expected, "actual": None}
+                )
+                continue
+            if field == "nodata":
+                matches = observed is not None and float(observed) == float(expected)
+            elif field in ("width", "height", "bands"):
+                matches = int(observed) == int(expected)
+            else:
+                matches = str(observed) == str(expected)
+            if not matches:
+                base["profile_mismatches"].append(
+                    {"asset_key": entry["asset_key"], "asset_id": str(asset.id),
+                     "field": field, "expected": expected, "actual": observed}
+                )
+        for field in ("pixel_size", "origin"):
+            expected = entry.get(field)
+            if expected is None:
+                continue
+            observed = actual[field]
+            if not isinstance(observed, (list, tuple)) or len(observed) != 2:
+                base["profile_mismatches"].append(
+                    {"asset_key": entry["asset_key"], "asset_id": str(asset.id),
+                     "field": field, "expected": expected, "actual": observed}
+                )
+                continue
+            tolerance = 1e-9 if field == "pixel_size" else 1e-6
+            if max(abs(float(observed[i]) - float(expected[i])) for i in range(2)) > tolerance:
+                base["profile_mismatches"].append(
+                    {"asset_key": entry["asset_key"], "asset_id": str(asset.id),
+                     "field": field, "expected": expected,
+                     "actual": [float(observed[0]), float(observed[1])]}
+                )
+        if (
+            any(actual[field] is not None for field in ("width", "height", "bands", "dtype", "nodata"))
+            or actual["pixel_size"] or actual["origin"]
+        ):
+            raster_signatures.append(actual)
 
     for asset in source_assets:
         if asset.id not in matched_ids:
@@ -419,16 +557,90 @@ def evaluate_completeness(session: Session, version: DatasetVersion) -> dict[str
                     {"left": boxed[left][0], "right": boxed[right][0],
                      "overlap_square_degrees": area}
                 )
+    # Raster consistency across matched tiles and expected entries.
+    def _distinct(field: str) -> list[Any]:
+        values: list[Any] = []
+        for signature in raster_signatures:
+            value = signature.get(field)
+            if value is None:
+                continue
+            key = float(value) if field == "nodata" else value
+            if key not in values:
+                values.append(key)
+        for entry in entries:
+            value = entry.get(field)
+            if value is None:
+                continue
+            key = float(value) if field == "nodata" else value
+            if key not in values:
+                values.append(key)
+        return values
+
+    for field, bucket, label in (
+        ("bands", "bands_conflicts", "inconsistent band count"),
+        ("dtype", "dtype_conflicts", "inconsistent sample type"),
+        ("nodata", "nodata_conflicts", "inconsistent NoData convention"),
+        ("pixel_interpretation", "pixel_interpretation_conflicts", "inconsistent pixel interpretation"),
+    ):
+        values = _distinct(field)
+        if len(values) > 1:
+            base[bucket].append({"values": values, "reason": label})
+
+    # Grid alignment: every tile origin must sit on the reference pixel grid.
+    if len(raster_signatures) > 1:
+        reference = raster_signatures[0]
+        ref_px = reference.get("pixel_size")
+        ref_origin = reference.get("origin")
+        if ref_px and ref_origin:
+            for tile in raster_signatures[1:]:
+                px = tile.get("pixel_size")
+                origin = tile.get("origin")
+                if not px or not origin:
+                    continue
+                if any(
+                    abs(float(px[i]) - float(ref_px[i]))
+                    > 1e-9 * max(1.0, abs(float(ref_px[i])))
+                    for i in range(2)
+                ):
+                    base["grid_misalignments"].append(
+                        {"asset_key": tile["asset_key"], "reason": "pixel size differs",
+                         "reference_pixel_size": ref_px, "pixel_size": px}
+                    )
+                    continue
+                offsets = [
+                    (float(origin[i]) - float(ref_origin[i])) / float(ref_px[i]) for i in range(2)
+                ]
+                residuals = [abs(value - round(value)) for value in offsets]
+                if max(residuals) > 1e-6:
+                    base["grid_misalignments"].append(
+                        {"asset_key": tile["asset_key"],
+                         "reason": "origin is not on the reference pixel grid",
+                         "reference_origin": ref_origin, "origin": origin,
+                         "offset_pixels": offsets, "residual_pixels": residuals}
+                    )
+
     target = normalised.get("coverage_bbox_4326")
     if target is not None:
         base["coverage"] = {
             "required_bbox_4326": target,
             "complete": _bbox_union_contains(present_bboxes, target),
         }
+        from shapely.geometry import box as _box
+        from shapely.ops import unary_union as _unary_union
+
+        union = _unary_union([_box(*item) for item in present_bboxes]) if present_bboxes else None
+        gap = _box(*target).difference(union) if union is not None else _box(*target)
+        base["coverage_gaps"] = {
+            "area_square_degrees": 0.0 if gap.is_empty else float(gap.area),
+            "part_count": 0 if gap.is_empty else int(len(gap.geoms) if hasattr(gap, "geoms") else 1),
+        }
 
     conflicts = (
         base["crs_conflicts"] or base["resolution_conflicts"] or base["product_conflicts"]
         or base["date_conflicts"] or base["overlapping_tiles"] or base["duplicate_matches"]
+        or base["profile_mismatches"] or base["bands_conflicts"] or base["dtype_conflicts"]
+        or base["nodata_conflicts"] or base["grid_misalignments"]
+        or base["pixel_interpretation_conflicts"]
     )
     incomplete = (
         base["missing_required"] or base["unexpected_assets"]

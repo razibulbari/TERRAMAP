@@ -39,6 +39,8 @@ _TYPE_DOUBLE = 12
 
 GEOKEY_MODEL_TYPE = 1024
 GEOKEY_RASTER_TYPE = 1025
+GEOKEY_GEOGRAPHIC_TYPE = 2048
+GEOKEY_ANGULAR_UNITS = 2054
 GEOKEY_PROJECTED_TYPE = 3072
 GEOKEY_LINEAR_UNITS = 3076
 
@@ -143,6 +145,13 @@ class StreamingGeoTiffWriter:
     def _write_directory(self) -> None:
         spec = self._spec
         bits, sample_format = SUPPORTED_DTYPES[spec.dtype]
+        geographic = False
+        try:
+            from pyproj import CRS
+
+            geographic = bool(CRS.from_epsg(int(spec.srid)).is_geographic)
+        except Exception:  # noqa: BLE001 - keep the projected declaration
+            geographic = False
         keys = [
             1,
             1,
@@ -151,19 +160,19 @@ class StreamingGeoTiffWriter:
             GEOKEY_MODEL_TYPE,
             0,
             1,
-            1,
+            2 if geographic else 1,
             GEOKEY_RASTER_TYPE,
             0,
             1,
             1,
-            GEOKEY_PROJECTED_TYPE,
+            GEOKEY_GEOGRAPHIC_TYPE if geographic else GEOKEY_PROJECTED_TYPE,
             0,
             1,
             spec.srid,
-            GEOKEY_LINEAR_UNITS,
+            GEOKEY_ANGULAR_UNITS if geographic else GEOKEY_LINEAR_UNITS,
             0,
             1,
-            9001,
+            9122 if geographic else 9001,
         ]
         entries: list[tuple[int, int, tuple[Any, ...]]] = [
             (256, _TYPE_LONG, (spec.width,)),

@@ -1,0 +1,74 @@
+{
+  "ingestion": {
+    "asset_format": "GEOTIFF",
+    "asset_role": "raw",
+    "dataset_slug": "m022-docker-synthetic-tile",
+    "permissions_granted": false,
+    "qualification_status": "technically_qualified",
+    "sha256_present": true,
+    "status": "passed",
+    "storage_key_under_bronze": true,
+    "version_status": "draft"
+  },
+  "jobs": {
+    "reproject": {
+      "derived_format": "GEOTIFF",
+      "derived_product": true,
+      "derived_sha256_present": true,
+      "result_keys": [
+        "categorical",
+        "extent",
+        "method",
+        "operation",
+        "operation_version",
+        "origin",
+        "output",
+        "output_nodata",
+        "pixel_size",
+        "source_crs",
+        "target_crs",
+        "transformation",
+        "validation",
+        "window_note",
+        "window_size"
+      ],
+      "status": "succeeded",
+      "target_crs": "EPSG:4326",
+      "worker_outcome": "succeeded"
+    },
+    "summary_statistics": {
+      "derived_format": null,
+      "derived_product": false,
+      "derived_sha256_present": false,
+      "result_keys": [
+        "bands",
+        "level",
+        "operation",
+        "operation_version",
+        "window_count",
+        "window_note",
+        "window_shape",
+        "window_size"
+      ],
+      "status": "succeeded",
+      "target_crs": null,
+      "worker_outcome": "succeeded"
+    }
+  },
+  "passed": true,
+  "real_data_check": {
+    "assets_by_licence": {
+      "SYNTH-M022-DOCKER": 1
+    },
+    "non_synthetic_bronze_assets": [],
+    "worldcover_or_copernicus_assets": 0
+  },
+  "synthetic_only_guard": {
+    "blocked": true,
+    "ingest_synthetic_only_present": true,
+    "rule_codes": [
+      "INGEST_SYNTHETIC_ONLY"
+    ],
+    "status": "blocked"
+  }
+}

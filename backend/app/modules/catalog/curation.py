@@ -646,6 +646,32 @@ def _manifest_findings(
             else "expected tile extents overlap",
             detail={"overlapping_tiles": completeness["overlapping_tiles"]},
         ),
+        _rule(
+            "VERSION_RASTER_CONSISTENT",
+            "blocking",
+            not completeness.get("profile_mismatches")
+            and not completeness.get("bands_conflicts")
+            and not completeness.get("dtype_conflicts")
+            and not completeness.get("nodata_conflicts")
+            and not completeness.get("grid_misalignments")
+            and not completeness.get("pixel_interpretation_conflicts"),
+            "raster tile metadata, sample type, NoData and pixel grid are consistent"
+            if not completeness.get("profile_mismatches")
+            and not completeness.get("bands_conflicts")
+            and not completeness.get("dtype_conflicts")
+            and not completeness.get("nodata_conflicts")
+            and not completeness.get("grid_misalignments")
+            and not completeness.get("pixel_interpretation_conflicts")
+            else "raster tiles disagree on metadata, sample type, NoData or pixel grid",
+            detail={
+                "profile_mismatches": completeness.get("profile_mismatches"),
+                "bands_conflicts": completeness.get("bands_conflicts"),
+                "dtype_conflicts": completeness.get("dtype_conflicts"),
+                "nodata_conflicts": completeness.get("nodata_conflicts"),
+                "grid_misalignments": completeness.get("grid_misalignments"),
+                "pixel_interpretation_conflicts": completeness.get("pixel_interpretation_conflicts"),
+            },
+        ),
     ]
     if completeness["coverage"] is not None:
         findings.append(

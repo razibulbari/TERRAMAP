@@ -21,6 +21,7 @@ Statuses reflect recorded evidence, not implementation intent. See
 | Curator approval evidence references and explicit `decision_state` | Mission 021; licence/permission/version-permission APIs, curation UI and audit; `docs/quality/mission-021-approval-workflow.md`; **no real approval granted** |
 | Version-level visibility, layer asset ownership binding, must-revalidate public tile cache and effective-permission coherence | Mission 021; integration tests in `test_multi_asset_version.py` and updated `test_vector_tiles.py`; `docs/quality/mission-021-permission-enforcement.md` |
 | Synthetic-only curator HTTP ingestion (raw body, `SYNTH-` prefix, size limit, rollback, audit) | Mission 021; `test_multi_asset_version.py`; `docs/quality/mission-021-ingestion-readiness.md`; **no real data accepted** |
+| Multi-tile raster manifest consistency, windowed mosaic, horizontal reprojection/resampling, exact windowed statistics, and COG writer with internal overviews | Mission 022; `test_mosaic.py` (10), `test_resample.py` (7), `test_cog.py` (7, one rasterio skip on host), `test_raster_statistics.py` (4), `test_asset_manifest.py` (6), raster manifest/mosaic/reproject integration tests; independent validation `docs/quality/mission-022-validation.json` (rasterio 1.5.2 / GDAL 3.12.2, rio-cogeo strict); benchmark `mission-022-bench.json`; Docker smoke `mission-022-docker.json`; **synthetic fixtures only** |
 
 ## Implemented but partially verified
 
@@ -32,9 +33,9 @@ Statuses reflect recorded evidence, not implementation intent. See
 | Accessibility (automated) | axe 0 violations on the demo workspace; no human screen-reader audit (V-32) |
 | CI execution | Workflow runs on GitHub Actions (Mission 017 run 49257912138 passed; Mission 019 run 49617038715 passed; Mission 020 run 49852476872 passed); Mission 020 result recorded in `docs/quality/mission-020-report.md` §18 |
 | Geodesic buffer accuracy | Polygonal approximation with configured segment count; vertex error 0.098 % at 100 m with 64 segments; demo uses 16 segments |
-| Raster georeferencing | Affine GeoTIFF tags only; ModelTransformation unsupported; four raster operations (`summary_statistics`, `masked_statistics`, `range_mask`, `window_extract`) |
+| Raster georeferencing | Affine GeoTIFF tags only; ModelTransformation and BigTIFF unsupported; six raster operations (`summary_statistics`, `masked_statistics`, `range_mask`, `window_extract`, `mosaic`, `reproject`); cubic resampling and streaming COG generation deferred (Mission 022) |
 | 500 000-feature profile | Mission 019 re-run passed ceilings: staging 242.3 s / 753 MB peak, bbox p95 101 ms, attribute p95 55 ms, join p95 82 ms, tile p95 1 034 ms; 0 failures. Staging time/memory and tile latency remain limits (Mission 016 reference; V-203/V-234/V-251) |
-| Mission 021 Docker build/health/backup-restore verification | Local host checks and disposable PostgreSQL integration passed; Docker daemon was not reachable in the Mission 021 session, so Docker stack promotion check remains open (V-260) |
+| Mission 021 Docker build/health/backup-restore verification | Mission 022 re-ran the stack: backend/worker/migrate images built, migrations at `0019`, backend/worker/frontend/db healthy, proxy `/api/v1/health` and `/ready` 200 after frontend restart, synthetic ingestion/guard/processing smoke passed. Docker frontend image rebuild stalled at `npm ci`; existing healthy frontend image was kept. No backup/restore was needed because no schema or storage structure changed (V-260 closed for stack check; full clean frontend rebuild remains a note) |
 
 ## Experimental
 
@@ -42,6 +43,7 @@ Statuses reflect recorded evidence, not implementation intent. See
 |---|---|
 | Writer interoperability (GDAL/Rasterio read-back) | Evaluation only; GDAL and Rasterio are not adopted (ADR-011) |
 | COG read access | Partial; range and windowed reading open (V-77) |
+| COG writer and overviews | Mission 022 reference writer; `rio-cogeo` strict validation passed for synthetic categorical and continuous outputs; in-memory input, classic TIFF only, streaming deferred (see ADR-022) |
 
 ## Deferred
 
@@ -50,7 +52,8 @@ Statuses reflect recorded evidence, not implementation intent. See
 | PMTiles archive delivery | ADR-018; no eligible public layer, no verified byte-range backend (V-204) |
 | S3 and MinIO storage adapters | V-09 open |
 | STAC generation | V-12, V-13 open |
-| Rasterio/GDAL adoption | Adoption triggers named in ADR-011 |
+| Rasterio/GDAL adoption | Adoption triggers named in ADR-011; Mission 022 keeps them test-only reference tools (ADR-022) |
+| Raster tile delivery and MapLibre raster layers | Evaluated in Mission 022 and deferred; existing `RASTER_SERVING_NOT_IMPLEMENTED` refusal stays (`docs/quality/mission-022-raster-delivery.md`) |
 
 ## Unsupported
 

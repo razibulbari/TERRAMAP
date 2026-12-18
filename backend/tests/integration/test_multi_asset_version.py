@@ -19,7 +19,7 @@ from app.main import create_app
 from app.modules.audit.models import AuditLog
 from app.modules.catalog import curation, service
 from app.modules.catalog.completeness import evaluate_completeness
-from app.modules.catalog.models import Asset, Dataset, DatasetVersion, VersionPermission
+from app.modules.catalog.models import Asset, Dataset, DatasetVersion, RasterProfile, VersionPermission
 from app.modules.catalog.versions import set_asset_manifest
 from app.modules.catalog.version_schemas import AssetManifestIn
 from app.modules.iam.policy import Actor, DataAction
@@ -212,6 +212,107 @@ def test_manifest_completeness_missing_complete_and_conflict(session):
             session, version_id=v_qualified.id,
             payload=_manifest(duplicate), actor=actor,
         )
+
+
+def _raster_tile(session, version, *, key, sha, bbox, origin, nodata=255, dtype="uint8", bands=1, width=16, height=16):
+    asset = Asset(
+        dataset_version_id=version.id,
+        role="tile",
+        filename=f"{key}.tif",
+        format="GEOTIFF",
+        size_bytes=100,
+        sha256=sha,
+        storage_key=f"bronze/test/{sha}/{key}.tif",
+        crs_srid=4326,
+        crs_source="header",
+        band_count=bands,
+        tile_id=key,
+        qualification_status="technically_qualified",
+        spatial_extent=WKTElement(
+            f"POLYGON(({bbox[0]} {bbox[1]}, {bbox[2]} {bbox[1]}, {bbox[2]} {bbox[3]}, "
+            f"{bbox[0]} {bbox[3]}, {bbox[0]} {bbox[1]}))",
+            srid=4326,
+        ),
+    )
+    session.add(asset)
+    session.flush()
+    session.add(
+        RasterProfile(
+            asset_id=asset.id,
+            width=width,
+            height=height,
+            dtype=dtype,
+            nodata=nodata,
+            transform={"origin": list(origin), "pixel_size": [0.1, -0.1]},
+            overview_levels=[],
+        )
+    )
+    session.flush()
+    return asset
+
+
+def test_raster_tile_manifest_checks_grid_metadata_and_profile(session):
+    licence = _licence(session)
+    actor = _actor()
+    dataset = _dataset(session, licence)
+    sha_a, sha_b = uuid.uuid4().hex * 2, uuid.uuid4().hex * 2
+
+    def entry(key, sha, bbox, origin, **overrides):
+        base = {
+            "asset_key": key, "role": "tile", "required": True, "tile_id": key,
+            "expected_filename": f"{key}.tif", "expected_sha256": sha,
+            "expected_size_bytes": 100, "crs_srid": 4326, "bbox_4326": bbox,
+            "width": 16, "height": 16, "bands": 1, "dtype": "uint8",
+            "nodata": 255, "pixel_size": [0.1, -0.1], "origin": origin,
+            "pixel_interpretation": "land_cover_class",
+        }
+        base.update(overrides)
+        return base
+
+    entries = [
+        entry("TILE_A", sha_a, [87, 21, 88.6, 22.6], [87.0, 22.6]),
+        entry("TILE_B", sha_b, [88.6, 21, 90.2, 22.6], [88.6, 22.6]),
+    ]
+    aligned = _version(session, dataset, label="v-raster-aligned")
+    set_asset_manifest(
+        session, version_id=aligned.id,
+        payload=_manifest(entries, coverage=[87.2, 21.2, 90.0, 22.4]), actor=actor,
+    )
+    _raster_tile(session, aligned, key="TILE_A", sha=sha_a, bbox=[87, 21, 88.6, 22.6], origin=(87.0, 22.6))
+    _raster_tile(session, aligned, key="TILE_B", sha=sha_b, bbox=[88.6, 21, 90.2, 22.6], origin=(88.6, 22.6))
+    session.flush()
+    good = evaluate_completeness(session, aligned)
+    assert good["state"] == "complete"
+    assert good["technically_qualified"] is True
+    assert good["grid_misalignments"] == []
+    assert good["nodata_conflicts"] == []
+    assert good["profile_mismatches"] == []
+
+    conflict = _version(session, dataset, label="v-raster-conflict")
+    sha_c, sha_d = uuid.uuid4().hex * 2, uuid.uuid4().hex * 2
+    bad_entries = [
+        entry("TILE_C", sha_c, [87, 21, 88.6, 22.6], [87.0, 22.6]),
+        entry(
+            "TILE_D", sha_d, [88.6, 21, 90.2, 22.6], [88.65, 22.6],
+            nodata=0, dtype="uint16", bands=2,
+        ),
+    ]
+    set_asset_manifest(
+        session, version_id=conflict.id, payload=_manifest(bad_entries), actor=actor,
+    )
+    _raster_tile(session, conflict, key="TILE_C", sha=sha_c, bbox=[87, 21, 88.6, 22.6], origin=(87.0, 22.6))
+    # Misaligned origin, different NoData, sample type and band count.
+    _raster_tile(
+        session, conflict, key="TILE_D", sha=sha_d, bbox=[88.6, 21, 90.2, 22.6],
+        origin=(88.65, 22.6), nodata=0, dtype="uint16", bands=2,
+    )
+    session.flush()
+    bad = evaluate_completeness(session, conflict)
+    assert bad["state"] == "conflict"
+    assert bad["grid_misalignments"]
+    assert bad["nodata_conflicts"]
+    assert bad["dtype_conflicts"]
+    assert bad["bands_conflicts"]
 
 
 def test_version_override_narrows_only_its_version(session):
