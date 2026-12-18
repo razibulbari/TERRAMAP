@@ -22,11 +22,14 @@ Statuses reflect recorded evidence, not implementation intent. See
 | Version-level visibility, layer asset ownership binding, must-revalidate public tile cache and effective-permission coherence | Mission 021; integration tests in `test_multi_asset_version.py` and updated `test_vector_tiles.py`; `docs/quality/mission-021-permission-enforcement.md` |
 | Synthetic-only curator HTTP ingestion (raw body, `SYNTH-` prefix, size limit, rollback, audit) | Mission 021; `test_multi_asset_version.py`; `docs/quality/mission-021-ingestion-readiness.md`; **no real data accepted** |
 | Multi-tile raster manifest consistency, windowed mosaic, horizontal reprojection/resampling, exact windowed statistics, and COG writer with internal overviews | Mission 022; `test_mosaic.py` (10), `test_resample.py` (7), `test_cog.py` (7, one rasterio skip on host), `test_raster_statistics.py` (4), `test_asset_manifest.py` (6), raster manifest/mosaic/reproject integration tests; independent validation `docs/quality/mission-022-validation.json` (rasterio 1.5.2 / GDAL 3.12.2, rio-cogeo strict); benchmark `mission-022-bench.json`; Docker smoke `mission-022-docker.json`; **synthetic fixtures only** |
+| Secure on-demand raster delivery to MapLibre, versioned rendering config, MapLibre raster layer controls and metadata | Mission 023; `backend/app/modules/rendering/`, `GET /layers/{slug}/tiles/{z}/{x}/{y}.png`, `PUT /layers/{slug}/render`; 35 targeted backend tests (unit + integration) and 39 frontend tests pass; independent validation `mission-023-validation.json` (rasterio/GDAL/analytic, categorical 4326/32634, ramp bilinear, RGB); benchmarks `mission-023-bench.json`; disposable-DB smoke `mission-023-docker-smoke.json`; Docker browser check `mission-023-browser.json` (0 axe violations, 0 unexpected console errors); fresh frontend image build `mission-023-docker-build.json`; **synthetic only** |
 
 ## Implemented but partially verified
 
 | Capability | Gap |
 |---|---|
+| Raster tile performance and source-window ceilings | Synthetic host benchmarks only (cold tile 17–49 ms, warm sub-ms, 4-worker 9-tile concurrency); synchronous in-process rendering, bounded LRU cache, over-budget windows refused by `RASTER_TILE_SOURCE_LIMIT`; no real-data or unlimited-raster claim (V-278) |
+| Raster public caching and external cache tier | Public response path exists only for anonymous `is_public` + `public_immutable` layers with ETag/304; no real public layer exists; in-process cache only, no Redis/distributed cache (V-276) |
 | Attribute filters at 500 000 features | 733 ms p95, scan over JSONB (V-203) |
 | Staging memory and time at 500 000 features | 753 MB peak, 280.7 s (V-203) |
 | Rust accelerator | Optional, off by default; not installed in the runtime Docker image; local `cargo 1.100.1` / `rustc 1.100.1` now present and Rust tests/clippy passed in Mission 019 (V-234, V-248) |
@@ -53,7 +56,10 @@ Statuses reflect recorded evidence, not implementation intent. See
 | S3 and MinIO storage adapters | V-09 open |
 | STAC generation | V-12, V-13 open |
 | Rasterio/GDAL adoption | Adoption triggers named in ADR-011; Mission 022 keeps them test-only reference tools (ADR-022) |
-| Raster tile delivery and MapLibre raster layers | Evaluated in Mission 022 and deferred; existing `RASTER_SERVING_NOT_IMPLEMENTED` refusal stays (`docs/quality/mission-022-raster-delivery.md`) |
+| Pre-generated raster tile pyramids, TMS, WMTS and hybrid delivery | On-demand XYZ chosen in ADR-023; pre-generation/WMTS/hybrid deferred until measured need |
+| PMTiles raster delivery | Vector PMTiles deferred (ADR-018); raster PMTiles not implemented |
+| Distributed raster tile cache, CDN and streaming COG | In-process bounded LRU only; no measured need for Redis; streaming COG/BigTIFF remain deferred |
+| Vertical or compound CRS raster delivery | V-02: no verified vertical grids; transforms refused (horizontal only) |
 
 ## Unsupported
 

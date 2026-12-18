@@ -1,0 +1,64 @@
+{
+  "mission": "023",
+  "date": "2026-12-18",
+  "docker_version": "29.10.1, build c48360f",
+  "docker_compose_version": "v5.8.1",
+  "frontend_build": {
+    "command": "docker compose build frontend",
+    "exit_code": 0,
+    "root_cause_before_fix": "frontend/.dockerignore was missing, so the Docker build context included host node_modules and dist; npm ci stalled inside the image build.",
+    "corrections": [
+      "add frontend/.dockerignore excluding node_modules, dist, coverage, test reports and local caches",
+      "frontend Dockerfile sets PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 and disables npm audit/fund",
+      "frontend Dockerfile uses a BuildKit npm cache mount for npm ci"
+    ],
+    "observed_log_excerpt": [
+      "RUN --mount=type=cache,target=/root/.npm npm ci",
+      "npm ci dependency stage DONE 2.1s",
+      "vite build: built in 4.90s",
+      "Image terramap-frontend Built"
+    ],
+    "image": {
+      "tag": "terramap-frontend:latest",
+      "id": "sha256:294ea4f5e6ee5343e2e519bc585b39cd29f474933db87a0629417bc9d9362dfe",
+      "created": "2026-12-18T06:20:12.48732126Z"
+    }
+  },
+  "backend_build": {
+    "command": "docker compose build backend",
+    "exit_code": 0,
+    "image": {
+      "tag": "terramap-backend:latest",
+      "id": "sha256:35f27b0bb22697d6e39605412e5d1ad7daf75ae0a1008eca37c6226b7607228a",
+      "created": "2026-12-18T06:17:05.535230379Z"
+    }
+  },
+  "support_images": {
+    "worker": {
+      "tag": "terramap-worker:latest",
+      "id": "sha256:e0ec5426210895f6589282116e0f41d5eaa3bdd42ce1ca50e5ecf691bd2a4e10",
+      "created": "2026-12-18T05:12:08.431443365Z",
+      "note": "built earlier in the mission; worker code path unchanged by later rendering/auth edits"
+    },
+    "migrate": {
+      "tag": "terramap-migrate:latest",
+      "id": "sha256:f6aaad97c22da50123f4abf39e6adcedfe60262612feda287e98f93dc8c30937",
+      "created": "2026-12-18T05:12:08.431443365Z",
+      "note": "built earlier in the mission; migration head unchanged at 0019"
+    }
+  },
+  "stack": {
+    "compose_services": {
+      "db": "Up (healthy)",
+      "backend": "Up (healthy)",
+      "worker": "Up",
+      "frontend": "Up (healthy)"
+    },
+    "frontend_root_status": 200,
+    "proxy_health_status": 200,
+    "proxy_ready_status": 200,
+    "migration_head": "0019 (head)",
+    "smoke_report": "docs/quality/mission-023-docker-smoke.json",
+    "browser_report": "docs/quality/mission-023-browser.json"
+  }
+}

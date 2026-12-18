@@ -473,6 +473,23 @@ applicable: no URL is fetched) are unchanged.
 | V-271 | Mission 022 Docker runtime verification | **Closed 2026-12-18 (frontend image rebuild note)** | `backend/scripts/mission022_docker_smoke.py` in backend container against disposable DB; ingestion draft, synthetic guard, summary/reproject jobs, derived product, non-synthetic bronze assets 0; `mission-022-docker.json`; frontend host build passed |
 | V-272 | Real-data raster readiness | **Architecture ready; real ingestion blocked** | Synthetic-only guard active; no WorldCover/Copernicus/real bronze asset/permission; V-01/V-02 and human approval remain open |
 
+## Mission 023
+
+| ID | Task | Status | Evidence |
+|---|---|---|---|
+| V-273 | Raster delivery architecture evaluation and ADR | **Closed 2026-12-18** | `docs/adr/ADR-023-raster-delivery.md`; evaluated XYZ/TMS/WMTS/pre-generated/COG/hybrid; on-demand XYZ chosen; rejections, limitations and revisit triggers recorded |
+| V-274 | Secure raster tile endpoint, layer resolution and render configuration | **Closed 2026-12-18 (synthetic)** | `rendering/` module; `GET /layers/{slug}/tiles/{z}/{x}/{y}.png`, `PUT /layers/{slug}/render`; versioned `Style` row, no migration (`0019`); 35 targeted backend tests pass; `mission-023-docker-smoke.json` |
+| V-275 | CRS, NoData, categorical, RGB and bilinear independent validation | **Closed 2026-12-18 (horizontal only)** | `mission023_validation.py`, `mission-023-validation.json` passed with rasterio 1.5.2/GDAL 3.12.2/analytic references; 0 mismatches categorical 4326/32634 and RGB, ramp analytic ≤1.08e-5; vertical/compound refused (V-02) |
+| V-276 | Authorization, cache identity and invalidation | **Closed 2026-12-18 (synthetic)** | Per-request checks before cache; private `no-store`/`Vary: Cookie`/no ETag; public path gated by DB constraint; render update stale URL 409; revoke/unpublish 404 after warm hit; viewer 200, analyst/viewer PUT 403; `mission-023-docker-smoke.json` |
+| V-277 | Mission 022 bilinear discrepancy investigation | **Closed 2026-12-18** | `mission023_bilinear_investigation.py`, `mission-023-bilinear-investigation.json`: GDAL downsample kernel widening; fixed 2×2 kernel matches GDAL with XSCALE=YSCALE=1/tolerance=0 at 0.0; TERRAMAP vs analytic plane ≤1.53e-5; no product code change or tolerance loosening |
+| V-278 | Raster delivery performance, memory ceiling and concurrency benchmarks | **Closed 2026-12-18 (host synthetic ceilings)** | `mission023_benchmark.py`, `mission-023-bench.json`: 5 cases cold 17–49 ms, warm ~0.2 ms, 9/9 tiles with 4 workers, overview low-budget success, over-budget refusal 422 no key leak; host measurements only |
+| V-279 | Automated backend and frontend tests | **Closed 2026-12-18** | Backend targeted 35 passed (portable PostgreSQL 16.10/PostGIS); frontend typecheck exit 0 and 39 tests passed; CI result recorded in `mission-023-ci.json` and final response |
+| V-280 | Fresh frontend Docker build diagnosis and fix | **Closed 2026-12-18** | Missing `frontend/.dockerignore` caused host `node_modules`/`dist` context and stalled `npm ci`; `.dockerignore` + skip Playwright download + npm cache mount; fresh image `294ea4f5...`; `mission-023-docker-build.json` |
+| V-281 | Docker Compose smoke (synthetic lifecycle, permissions, cache, guard) | **Closed 2026-12-18 (synthetic)** | `mission023_docker_smoke.py` passed in backend container on disposable DB: migrations/seed, 4 synthetic layers, manifest mismatch then match, all tiles 200 opaque, permissions, render v1→v2 stale 409, revoke/unpublish 404/restore 200, `INGEST_SYNTHETIC_ONLY`, 6 `SYNTH-M023-DEMO` assets, 0 real; `mission-023-docker-smoke.json` |
+| V-282 | Browser validation against Dockerized app | **Closed 2026-12-18 (synthetic)** | `frontend/scripts/check-raster.mjs`, `mission-023-browser.json` passed: 4 layers, tile delivery through proxy for all 4, private headers, opacity/toggle/reorder/remove/restore, metadata dates/CRS/dtype/NoData/provenance/SHA-256, render update new key, read-only viewer, 0 axe violations, 0 external requests, 0 unexpected console errors; screenshots saved |
+| V-283 | Mission 023 report, capability, docs and data-readiness updates | **Closed 2026-12-18** | `mission-023-report.md` (20 sections, A–Q), ADR-023, `mission-023-data-readiness.md`, README index, capability matrix, API/raster/operations docs, verification register; no history rewrite |
+| V-284 | Real raster delivery and vertical/compound support | **Open / blocked** | `INGEST_SYNTHETIC_ONLY` active; no real licence/approval/permission or real asset; V-02 vertical policy open; Khulna boundary unqualified; no WorldCover/Copernicus data |
+
 ## Mission 008 note
 
 No new licences, no data and no schema. V-01 and V-11 move to stronger partial

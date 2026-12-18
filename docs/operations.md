@@ -206,4 +206,41 @@ came from the page.
 The session is an opaque random token in an `HttpOnly`, `SameSite=Lax` cookie
 named `terramap_session`, valid for 720 minutes by default. `Secure` is added
 outside the local environment. Signing out revokes the token on the server, so
-replaying the cookie returns 401.
+replaying the cookie returns 401. Login commits the session before the response
+returns so immediate authenticated reads see it (Mission 023 fix).
+
+## 8. Docker Compose build and Mission 023 raster verification
+
+- **Frontend clean build:** `frontend/.dockerignore` excludes host
+  `node_modules`, `dist`, coverage and local caches; the Dockerfile sets
+  `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1`, disables npm audit/fund and uses a
+  BuildKit npm cache mount. Without `.dockerignore`, the Docker context included
+  host `node_modules` and `npm ci` stalled (the Mission 022 carry-forward issue).
+- **Build and start:** `docker compose build backend frontend` and
+  `docker compose up -d --no-build`. Existing worker/migrate images run
+  unchanged code paths; migration head stays `0019`.
+- **Health checks:** `docker compose ps`; frontend root
+  `http://127.0.0.1:5173/`; proxy health/ready
+  `http://127.0.0.1:5173/api/v1/health` and `/api/v1/ready`; container alembic
+  current/heads = `0019 (head)`.
+- **Synthetic demo seed/reset (local only):** from the Compose backend container,
+  `python -m scripts.mission023_demo --reset --report /tmp/mission-023-demo.json`.
+  It recreates only synthetic `syn-m023-*` layers and demo accounts; it never
+  touches real data. The demo password comes from `TERRAMAP_DEMO_PASSWORD` in
+  `.env` and is never printed or committed.
+- **Docker smoke (disposable database):**
+  `docker compose exec -T backend python scripts/mission023_docker_smoke.py --report /tmp/mission-023-docker-smoke.json`.
+  It drops/recreates `terramap_m023_smoke`, migrates/seeds, runs the complete
+  synthetic raster lifecycle and HTTP permission/cache checks, and writes JSON.
+  Never point it at a database with data you need.
+- **Browser check against Compose:** with the demo seeded, run
+  `node scripts/check-raster.mjs` from `frontend/` (Playwright host dependencies).
+  It signs in as the synthetic demo curator, checks all four raster layers,
+  metadata, controls, render update, viewer read-only state, axe and console,
+  and writes `docs/quality/mission-023-browser.json` plus screenshots. Expected
+  tile-boundary 404s and the anonymous `/auth/me` 401 probe are classified
+  separately from unexpected console errors.
+- **Limits:** raster tile memory/cache/zoom settings are configuration
+  (`TERRAMAP_RASTER_TILE_SIZE`, `TERRAMAP_RASTER_TILE_CACHE_MB`,
+  `TERRAMAP_RASTER_TILE_MEMORY_BUDGET_MB`); see ADR-023 and the Mission 023
+  report for measured synthetic ceilings and blocked real-data gates.
