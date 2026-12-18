@@ -165,6 +165,15 @@ def _resolve_source(
     prefix = settings.api_v1_prefix.rstrip("/")
 
     if layer.kind == "raster":
+        if layer.asset_id is None:
+            # Legacy unbound raster layer: no immutable asset is bound, so the
+            # original COG/not-implemented contract stays in force.
+            return (
+                LayerSourceOut(type="cog"),
+                False,
+                "RASTER_SERVING_NOT_IMPLEMENTED",
+                None,
+            )
         if layer.tile_mode != "on_demand" or layer.tile_format != "png":
             return (
                 LayerSourceOut(type="xyz"),
