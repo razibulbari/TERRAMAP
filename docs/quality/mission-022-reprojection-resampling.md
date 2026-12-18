@@ -72,7 +72,7 @@ data is an error, not a silent change of class values.
 
 ## 4. Numerical validation
 
-Unit tests (`tests/unit/test_resample.py`, 8 tests) cover identity, projected
+Unit tests (`tests/unit/test_resample.py`, 7 tests) cover identity, projected
 to geographic nearest analytic centres, bilinear plane and NoData exclusion,
 average, mode tie-breaking, categorical interpolation refusal, vertical /
 compound CRS refusal, invalid resolution, same-CRS non-identity resampling and
