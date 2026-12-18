@@ -25,26 +25,25 @@
     }
   },
   "backend_build": {
-    "command": "docker compose build backend",
+    "command": "docker compose build backend worker migrate",
     "exit_code": 0,
     "image": {
       "tag": "terramap-backend:latest",
-      "id": "sha256:35f27b0bb22697d6e39605412e5d1ad7daf75ae0a1008eca37c6226b7607228a",
-      "created": "2026-12-18T06:17:05.535230379Z"
+      "id": "sha256:397701bbf1f3792d458957c0fb1be62da05185294b6f534e91eb4fe463c48b94",
+      "created": "2026-12-18T06:55:19.39540925Z"
     }
   },
   "support_images": {
     "worker": {
       "tag": "terramap-worker:latest",
-      "id": "sha256:e0ec5426210895f6589282116e0f41d5eaa3bdd42ce1ca50e5ecf691bd2a4e10",
-      "created": "2026-12-18T05:12:08.431443365Z",
-      "note": "built earlier in the mission; worker code path unchanged by later rendering/auth edits"
+      "id": "sha256:8b3d991ff6d3a2450fbf182f01d5ea8f10cff3d667852df89a160dd7c5df3d6c",
+      "created": "2026-12-18T06:55:19.39540925Z"
     },
     "migrate": {
       "tag": "terramap-migrate:latest",
-      "id": "sha256:f6aaad97c22da50123f4abf39e6adcedfe60262612feda287e98f93dc8c30937",
-      "created": "2026-12-18T05:12:08.431443365Z",
-      "note": "built earlier in the mission; migration head unchanged at 0019"
+      "id": "sha256:00b6b466d046f04769b88e7b51df3c6dc1701061b01db67e49ef3f26b95c2d79",
+      "created": "2026-12-18T06:55:19.39540925Z",
+      "note": "final rebuild; migration head unchanged at 0019"
     }
   },
   "stack": {

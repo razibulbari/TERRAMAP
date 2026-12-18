@@ -30,44 +30,44 @@
     },
     "derived": {
       "categorical_range_mask": {
-        "asset_id": "dd160f95-1985-4afd-88da-5d208f44b4a9",
+        "asset_id": "8842e326-19eb-407b-b13d-bc9d1dc9ff9f",
         "operation": "range_mask",
-        "product_id": "d2ad30fb-479f-4c48-8d6d-1af64e11f72d",
+        "product_id": "c946f717-842c-44d5-95c8-8e91e94428d4",
         "sha256": "c87f747295e439b03fe22244d06c4c86f0fddb9cdff6f13d641a872c3d500b0b",
         "validation_passed": true
       }
     },
     "jobs": {
       "categorical_range_mask": {
-        "id": "33e831a8-fdb3-4cdc-84ab-1bbede4550f3",
+        "id": "20b5ac7a-ed54-45b0-ad98-7f6f6c280dc6",
         "operation": "range_mask",
         "status": "succeeded"
       }
     },
     "layers": [
       {
-        "asset_id": "dd160f95-1985-4afd-88da-5d208f44b4a9",
+        "asset_id": "8842e326-19eb-407b-b13d-bc9d1dc9ff9f",
         "display_order": 15,
         "slug": "syn-m023-categorical-range-mask",
         "status": "published",
         "title": "Derived: synthetic categorical range mask (not real geography)"
       },
       {
-        "asset_id": "4a11670f-08fa-4796-b38f-4e47eb614981",
+        "asset_id": "3402b0f2-5a8c-4648-99e8-1d977d31dc1d",
         "display_order": 25,
         "slug": "syn-m023-continuous-ramp",
         "status": "published",
         "title": "SYNTHETIC continuous terrain ramp (not real elevation)"
       },
       {
-        "asset_id": "09736a89-7065-41cc-96f7-cf5b5257821c",
+        "asset_id": "e5a9d3f2-0879-4448-9739-b5b9283a4dac",
         "display_order": 35,
         "slug": "syn-m023-rgb-composite",
         "status": "published",
         "title": "SYNTHETIC RGB gradient composite (not imagery)"
       },
       {
-        "asset_id": "85252cc9-8a0a-49d2-ba64-332d287f6b24",
+        "asset_id": "fd027c86-daf9-4b8e-b311-bcfe9f54128d",
         "display_order": 45,
         "slug": "syn-m023-projected-categorical",
         "status": "published",
@@ -81,7 +81,7 @@
       "kind": "raster",
       "observation_start": "2026-01-01",
       "provenance": {
-        "job_id": "33e831a8-fdb3-4cdc-84ab-1bbede4550f3",
+        "job_id": "20b5ac7a-ed54-45b0-ad98-7f6f6c280dc6",
         "operation": "range_mask",
         "operation_version": "1.0.0",
         "validation_passed": true
@@ -92,7 +92,7 @@
       "raster_dtype": "uint8",
       "raster_nodata": 255.0,
       "registry_status": 200,
-      "render_key": "2510b8afa113efb9",
+      "render_key": "4e8249500b2eb5ed",
       "render_modes": [
         "grayscale",
         "ramp",
@@ -121,7 +121,7 @@
       "raster_dtype": "float32",
       "raster_nodata": -9999.0,
       "registry_status": 200,
-      "render_key": "65521cf50a4b2dce",
+      "render_key": "c6ffab1f2e1c4771",
       "render_modes": [
         "grayscale",
         "ramp",
@@ -150,7 +150,7 @@
       "raster_dtype": "uint8",
       "raster_nodata": 255.0,
       "registry_status": 200,
-      "render_key": "fd5488c8a4d361cf",
+      "render_key": "a7cd2d9ee5611216",
       "render_modes": [
         "grayscale",
         "ramp",
@@ -179,7 +179,7 @@
       "raster_dtype": "uint8",
       "raster_nodata": 255.0,
       "registry_status": 200,
-      "render_key": "fd3a286beb7f2b48",
+      "render_key": "c467f1ab1ea3818e",
       "render_modes": [
         "grayscale",
         "ramp",

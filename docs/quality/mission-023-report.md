@@ -252,8 +252,11 @@ GDAL 3.12.2, NumPy 2.5.5, Pillow 13.0.0, pyproj (`docs/quality/mission-023-valid
   test files (includes raster layer lifecycle, metadata, controls, viewer
   read-only, error/loading, cleanup, categorical validation regression).
 - Docker frontend production build passed inside the fresh image.
-- Full backend suite and CI status are recorded in §17; CI covers the project
-  test matrix. No test was skipped, weakened or hidden.
+- Full backend integration suite (after the legacy unbound raster contract fix):
+  `pytest -q tests/integration` → **236 passed**, 25 warnings, 19.03 s against
+  the portable PostgreSQL database. CI (run `50243415565`) passed backend,
+  frontend, migrations, rust and writer-interop jobs (§17). No test was skipped,
+  weakened or hidden.
 
 ## 14. Docker frontend build and smoke results
 
@@ -264,9 +267,11 @@ GDAL 3.12.2, NumPy 2.5.5, Pillow 13.0.0, pyproj (`docs/quality/mission-023-valid
   BuildKit npm cache mount.
 - Fresh `docker compose build frontend` exit 0; image
   `terramap-frontend:latest` id `sha256:294ea4f5...` created
-  2026-12-18T06:20:12Z. Backend rebuilt after auth fix: id `sha256:35f27b0b...`.
-  Worker/migrate images were built earlier in the mission; no worker/migration
-  code path changed after that build (head remains `0019`). Details in
+  2026-12-18T06:20:12Z. After the final backend fix, `docker compose build
+  backend worker migrate` rebuilt final images: backend `sha256:397701bb...`,
+  worker `sha256:8b3d991f...`, migrate `sha256:00b6b466...` created
+  2026-12-18T06:55:19Z (migration head remains `0019`). Docker smoke was re-run
+  on those final images and passed (`passed: true`). Details in
   `docs/quality/mission-023-docker-build.json`.
 - Compose services healthy/running: db healthy, backend healthy, worker up,
   frontend healthy; frontend root 200; proxy `/api/v1/health` 200 and
@@ -325,13 +330,24 @@ GDAL 3.12.2, NumPy 2.5.5, Pillow 13.0.0, pyproj (`docs/quality/mission-023-valid
 - Tests, scripts and verification-evidence commit:
   `53d8504487aab79336f586ec5c8836a5a5f8c715`
   ("Mission 023: add raster validation, benchmarks and Docker/browser evidence").
-- Documentation commit: the commit that adds this report; its hash, push and
-  GitHub Actions run ID/result are recorded in the follow-up
-  `docs/quality/mission-023-ci.json` and in the final response. CI is not claimed
-  successful until the run completes with all required jobs passing.
-- Local checks before commit: backend targeted 35 passed, frontend 39 passed +
-  typecheck, fresh Docker frontend build, Docker smoke, browser check,
-  independent validation and benchmarks.
+- Documentation commit: `6929e93cbbf827e501603e933549a735d0a6cd06`
+  ("Mission 023: add raster delivery ADR, report and verification records").
+  Its first CI run `50242638895` failed in the migrations job on the legacy
+  `test-map-raster` source contract; the fix below restored the unbound-raster
+  `cog`/`RASTER_SERVING_NOT_IMPLEMENTED` contract.
+- Fix commit: `115632fb64924c71beb8f026f476086984751772`
+  ("Mission 023: preserve legacy unbound raster source contract").
+- GitHub Actions CI run `50243415565` for `115632fb64924c71beb8f026f476086984751772`:
+  status `completed`, conclusion `success`; jobs `backend`, `frontend`,
+  `migrations`, `rust`, `writer-interop` all `success` (checked 2026-12-18 via
+  the GitHub API; recorded in `docs/quality/mission-023-ci.json`;
+  https://github.com/razibulbari/TERRAMAP/actions/runs/50243415565).
+- A documentation follow-up commit records the final CI evidence and this
+  section; its hash and CI result are in the final response.
+- Local checks: targeted backend 35 passed; full backend integration 236 passed;
+  frontend 39 passed + typecheck; fresh Docker frontend build; final backend/
+  worker/migrate rebuild; Docker smoke passed; browser check passed; independent
+  validation and benchmarks passed.
 
 ## 18. Acceptance matrix (A–Q)
 
@@ -350,7 +366,7 @@ GDAL 3.12.2, NumPy 2.5.5, Pillow 13.0.0, pyproj (`docs/quality/mission-023-valid
 | K | Independent validation completed | **PASS** | rasterio 1.5.2/GDAL 3.12.2/analytic references; categorical 4326/32634, ramp bilinear, RGB all passed; tools test-only |
 | L | Fresh frontend Docker image built successfully | **PASS** | `.dockerignore`/Dockerfile fix; fresh build exit 0; image id 294ea4f5...; documented in docker-build.json |
 | M | Complete Docker smoke passed | **PASS** (synthetic) | Disposable DB smoke passed: lifecycle, manifest validation, tiles, permissions, cache invalidation, synthetic guard, 0 real assets; browser check passed on Compose stack |
-| N | Automated tests and CI passed | **PASS** (local tests; CI in final record) | Local targeted backend 35, frontend 39 + typecheck, fresh image build passed; CI run result recorded in `mission-023-ci.json` / final response |
+| N | Automated tests and CI passed | **PASS** | Local targeted backend 35, full integration 236, frontend 39 + typecheck, fresh image build, Docker smoke and browser passed; GitHub Actions CI run `50243415565` on `115632fb...` completed `success` with all 5 jobs passing (`mission-023-ci.json`) |
 | O | Documentation and verification records updated | **PASS** | ADR-023, 20-section report, data readiness, capability matrix, verification register, docs/API/deployment/raster docs, evidence JSONs |
 | P | Synthetic-only restriction preserved | **PASS** | `INGEST_SYNTHETIC_ONLY` blocked non-synthetic descriptor; all demo assets `SYNTH-`; 0 real licences/assets |
 | Q | No unauthorized real data introduced | **PASS** | No WorldCover/Copernicus/real download or bronze asset; smoke checks 0 non-synthetic bronze, 0 WorldCover/Copernicus; Khulna boundary untouched/unqualified |
@@ -374,11 +390,12 @@ V-02 vertical transforms, Khulna boundary).
   synthetic host measurements only.
 - Classic TIFF reader limits from Mission 011/022 remain (no BigTIFF, exotic
   compression, or streaming COG; masks/extra options deferred).
-- Worker/migrate Docker images were built earlier in this mission and not
-  rebuilt after the final rendering/auth edits; their code paths and migration
-  head `0019` are unchanged. Backend and frontend were rebuilt fresh.
-- Full backend suite was not re-run locally after the final edits; targeted
-  raster/auth-affected tests and CI cover them. CI result is in the final record.
+- Backend, worker, migrate and frontend images were rebuilt fresh before the
+  final smoke; migration head remains `0019`. Docker smoke uses a disposable
+  database; the main Compose database is the synthetic demo only.
+- Full backend integration suite (236 passed) and targeted unit tests (35 passed)
+  were run locally; CI covers the project test matrix. The documentation
+  follow-up commit's CI is recorded in the final response.
 - The browser check records expected generic 404 console messages for raster/
   vector tiles outside layer coverage and the initial anonymous `/auth/me` 401
   probe; these are expected API boundary/auth behaviour, not failures.
