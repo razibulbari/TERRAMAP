@@ -26,7 +26,7 @@ export type LayerSpec = {
   layer: LayerSpecification;
 };
 
-export const SUPPORTED_SOURCE_TYPES = ["geojson", "mvt"] as const;
+export const SUPPORTED_SOURCE_TYPES = ["geojson", "mvt", "xyz"] as const;
 
 export const UNAVAILABLE_REASONS: Record<string, string> = {
   SERVING_NOT_IMPLEMENTED: "No serving pathway is implemented for this source type.",
@@ -36,6 +36,23 @@ export const UNAVAILABLE_REASONS: Record<string, string> = {
   PMTILES_DELIVERY_DEFERRED: "PMTiles archive delivery is deferred (ADR-018).",
   SYNTHETIC_LOCAL_ONLY: "A synthetic development layer is served only in the local environment.",
   CRS_NOT_SUPPORTED: "The source CRS cannot be drawn without a verified reprojection.",
+  RASTER_ASSET_NOT_BOUND: "The raster layer is not bound to one immutable asset.",
+  RASTER_TILE_MODE_UNSUPPORTED: "The raster layer is not configured for on-demand PNG tiles.",
+  RASTER_PROFILE_MISSING: "The raster asset has no stored raster profile.",
+  RASTER_PROFILE_INCOMPLETE: "The raster profile is missing dimensions or band count.",
+  RASTER_RENDER_CONFIG_MISSING: "The raster layer has no display configuration.",
+  RASTER_RENDER_CONFIG_INVALID: "The stored display configuration is invalid.",
+  RENDER_CONFIG_INVALID: "The display configuration is invalid for this raster.",
+  RENDER_CONFIG_BAND_NOT_FOUND: "The display configuration names a band the raster does not have.",
+  RASTER_DTYPE_UNSUPPORTED: "Raster delivery does not support this sample type.",
+  RASTER_FORMAT_UNSUPPORTED: "Raster delivery does not read this asset format.",
+  RASTER_VERSION_MISMATCH: "The layer asset does not belong to its resolved dataset version.",
+  RASTER_ASSET_ROLE_UNSUPPORTED: "This asset role is not a raster source for map delivery.",
+  RASTER_ORIENTATION_UNSUPPORTED: "The raster is not north-up with a positive/negative pixel size.",
+  CRS_UNKNOWN: "The raster asset has no declared CRS.",
+  CRS_TRANSFORM_REFUSED: "The transformation to Web Mercator is refused.",
+  REPROJECTION_VERTICAL_NOT_SUPPORTED:
+    "Vertical or compound CRS conversion is blocked by V-02.",
 };
 
 export function reasonText(reason: string | null): string {
@@ -120,6 +137,45 @@ export function buildLayerSpecs(
     if (!state.visible || !isDrawable(layer)) continue;
     if (!layer.source.url) continue;
 
+    const sourceId = `tm-src-${layer.slug}`;
+    const layerId = `tm-lyr-${layer.slug}`;
+    const opacity = Math.min(100, Math.max(0, state.opacity)) / 100;
+
+    if (layer.source.type === "xyz" && layer.kind === "raster") {
+      const render = layer.render;
+      const resampling =
+        render?.config.mode === "categorical"
+          ? "nearest"
+          : render?.config.resampling === "bilinear"
+            ? "linear"
+            : "nearest";
+      specs.push({
+        slug: layer.slug,
+        sourceId,
+        layerId,
+        source: {
+          type: "raster",
+          tiles: [absoluteUrl(layer.source.url)],
+          tileSize: 256,
+          minzoom: layer.tile.min_zoom,
+          maxzoom: layer.tile.max_zoom,
+          ...(layer.attribution ? { attribution: layer.attribution } : {}),
+        },
+        layer: {
+          id: layerId,
+          type: "raster",
+          source: sourceId,
+          metadata: { title: layer.title, kind: "raster" },
+          paint: {
+            "raster-opacity": opacity,
+            "raster-fade-duration": 0,
+            "raster-resampling": resampling,
+          },
+        },
+      });
+      continue;
+    }
+
     // A GeoJSON layer needs its document; a tiled layer is fetched tile by tile
     // by the map engine, so the whole dataset is never downloaded.
     const tiled = layer.source.type === "mvt" && layer.tile.mode === "on_demand";
@@ -127,9 +183,6 @@ export function buildLayerSpecs(
     if (!tiled && !payload) continue;
     if (tiled && !layer.source.layer) continue;
 
-    const sourceId = `tm-src-${layer.slug}`;
-    const layerId = `tm-lyr-${layer.slug}`;
-    const opacity = Math.min(100, Math.max(0, state.opacity)) / 100;
     const color = layerColor(layer, theme);
     const family = geometryFamily(layer);
     const source: SourceSpecification = tiled

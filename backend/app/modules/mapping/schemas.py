@@ -11,11 +11,12 @@ CRS or legend with a guess.
 
 from __future__ import annotations
 
+from datetime import date
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-SourceType = Literal["geojson", "pmtiles", "mvt", "cog"]
+SourceType = Literal["geojson", "pmtiles", "mvt", "cog", "xyz"]
 
 
 class LayerLicenceOut(BaseModel):
@@ -34,6 +35,38 @@ class LayerVersionOut(BaseModel):
     label: str
     status: str
     crs: str | None
+    observation_start: date | None = None
+    observation_end: date | None = None
+    publication_date: date | None = None
+    resolution_text: str | None = None
+
+
+class RasterInfoOut(BaseModel):
+    width: int
+    height: int
+    bands: int
+    dtype: str
+    nodata: float | None = None
+    crs: str
+    origin: list[float]
+    pixel_size: list[float]
+    resolution_x: float
+    resolution_y: float
+    source_role: str
+    derived: dict[str, Any] | None = None
+
+
+class RasterRenderOut(BaseModel):
+    config: dict[str, Any]
+    config_version: int
+    key: str
+    modes: list[str]
+    ramps: list[str]
+    resampling: list[str]
+
+
+class RasterRenderIn(BaseModel):
+    config: dict[str, Any]
 
 
 class LayerTileOut(BaseModel):
@@ -87,6 +120,8 @@ class MapLayerOut(BaseModel):
     validation_status: str | None = None
     asset_format: str | None = None
     asset_sha256: str | None = None
+    raster: RasterInfoOut | None = None
+    render: RasterRenderOut | None = None
 
 
 class LayerFeatureItem(BaseModel):

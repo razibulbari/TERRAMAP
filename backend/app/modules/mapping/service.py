@@ -40,7 +40,9 @@ from app.modules.catalog.service import (
     read_action,
     visible_dataset_clause,
 )
-from app.modules.iam.policy import effective_permissions
+from app.modules.iam.policy import ApiAction, effective_permissions, require
+from app.modules.audit.service import record_audit
+from app.modules.catalog.models import RasterProfile
 from app.modules.mapping.schemas import (
     LayerDataOut,
     LayerDatasetOut,
@@ -49,6 +51,22 @@ from app.modules.mapping.schemas import (
     LayerTileOut,
     LayerVersionOut,
     MapLayerOut,
+    RasterInfoOut,
+    RasterRenderOut,
+)
+from app.modules.rendering.binding import RasterBinding, load_binding
+from app.modules.rendering.config import (
+    RAMPS,
+    RenderConfigError,
+    RasterRenderConfig,
+    style_render_payload,
+)
+from app.modules.rendering.tiles import (
+    MAX_TILE_ZOOM,
+    RasterTileResult,
+    render_raster_tile,
+    source_transform_problem,
+    validate_coordinates,
 )
 from app.modules.catalog.derived_validation import product_for_asset
 from app.modules.publication.models import Layer, LayerTileset, Style
@@ -131,11 +149,13 @@ def _attribution(session: Session, dataset: Dataset, licence: License | None) ->
 
 
 def _resolve_source(
+    session: Session,
     layer: Layer,
+    version: DatasetVersion,
     tileset: LayerTileset | None,
     synthetic: bool,
     has_staged: bool,
-) -> tuple[LayerSourceOut, bool, str | None]:
+) -> tuple[LayerSourceOut, bool, str | None, RasterBinding | None]:
     """Decide the source type, whether it can be drawn, and why not.
 
     The delivery mode is a backend decision. A client reads `source.type` and
@@ -145,29 +165,52 @@ def _resolve_source(
     prefix = settings.api_v1_prefix.rstrip("/")
 
     if layer.kind == "raster":
+        if layer.tile_mode != "on_demand" or layer.tile_format != "png":
+            return (
+                LayerSourceOut(type="xyz"),
+                False,
+                "RASTER_TILE_MODE_UNSUPPORTED",
+                None,
+            )
+        try:
+            binding = load_binding(session, layer, version)
+        except RenderConfigError as error:
+            return LayerSourceOut(type="xyz"), False, error.code, None
+        problem = source_transform_problem(binding)
+        if problem is not None:
+            return LayerSourceOut(type="xyz"), False, problem, binding
+        render_key = binding.render_key(tile_size=int(settings.raster_tile_size))
         return (
-            LayerSourceOut(type="cog"),
-            False,
-            "RASTER_SERVING_NOT_IMPLEMENTED",
+            LayerSourceOut(
+                type="xyz",
+                url=(
+                    f"{prefix}/layers/{layer.slug}/tiles/{{z}}/{{x}}/{{y}}.png"
+                    f"?v={render_key}"
+                ),
+            ),
+            True,
+            None,
+            binding,
         )
 
     if layer.tile_mode == "dynamic":
         if not synthetic:
-            return LayerSourceOut(type="geojson"), False, "SERVING_NOT_IMPLEMENTED"
+            return LayerSourceOut(type="geojson"), False, "SERVING_NOT_IMPLEMENTED", None
         if settings.environment != "local":
-            return LayerSourceOut(type="geojson"), False, "SYNTHETIC_LOCAL_ONLY"
+            return LayerSourceOut(type="geojson"), False, "SYNTHETIC_LOCAL_ONLY", None
         return (
             LayerSourceOut(type="geojson", url=f"{prefix}/layers/{layer.slug}/data"),
             True,
+            None,
             None,
         )
 
     if layer.tile_mode == "pmtiles":
         if tileset is None:
-            return LayerSourceOut(type="pmtiles"), False, "NO_TILESET"
+            return LayerSourceOut(type="pmtiles"), False, "NO_TILESET", None
         # ADR-018 defers archive delivery: no byte-range route exists yet, and an
         # archive must not be advertised as drawable before it can be served.
-        return LayerSourceOut(type="pmtiles"), False, "PMTILES_DELIVERY_DEFERRED"
+        return LayerSourceOut(type="pmtiles"), False, "PMTILES_DELIVERY_DEFERRED", None
 
     # on_demand: request-time vector tiles from the staged PostGIS source.
     if has_staged:
@@ -179,8 +222,9 @@ def _resolve_source(
             ),
             True,
             None,
+            None,
         )
-    return LayerSourceOut(type="mvt"), False, "NO_STAGED_SOURCE"
+    return LayerSourceOut(type="mvt"), False, "NO_STAGED_SOURCE", None
 
 
 def _asset_facts(session: Session, layer: Layer) -> dict[str, Any]:
@@ -296,12 +340,31 @@ def _describe(
     ).first()
 
     has_staged = _staged_source(session, layer.asset_id) is not None
-    source, renderable, reason = _resolve_source(layer, tileset, synthetic, has_staged)
+    source, renderable, reason, binding = _resolve_source(
+        session, layer, version, tileset, synthetic, has_staged
+    )
 
-    if renderable and version.crs_srid not in RENDERABLE_SRIDS:
+    if renderable and layer.kind != "raster" and version.crs_srid not in RENDERABLE_SRIDS:
         renderable = False
         reason = "CRS_NOT_SUPPORTED"
         source = LayerSourceOut(type=source.type)
+
+    raster_out: RasterInfoOut | None = None
+    render_out: RasterRenderOut | None = None
+    if binding is not None:
+        raster_out = RasterInfoOut(**binding.describe_raster())
+        settings = get_settings()
+        modes = ["grayscale", "ramp", "categorical"]
+        if binding.bands >= 3:
+            modes.append("rgb")
+        render_out = RasterRenderOut(
+            config=binding.config.model_dump(mode="json", exclude_none=True),
+            config_version=binding.style_version,
+            key=binding.render_key(tile_size=int(settings.raster_tile_size)),
+            modes=modes,
+            ramps=sorted(RAMPS),
+            resampling=["nearest", "bilinear"],
+        )
 
     extent: list[float] | None = None
     extent_source: str | None = None
@@ -344,6 +407,10 @@ def _describe(
             label=version.version_label,
             status=version.status,
             crs=f"EPSG:{version.crs_srid}" if version.crs_srid else None,
+            observation_start=version.observation_start,
+            observation_end=version.observation_end,
+            publication_date=version.publication_date,
+            resolution_text=version.resolution_text,
         ),
         tile=LayerTileOut(
             mode=layer.tile_mode,
@@ -360,6 +427,8 @@ def _describe(
         legend=legend,
         attribution=_attribution(session, dataset, licence),
         **facts,
+        raster=raster_out,
+        render=render_out,
     )
 
 
@@ -871,3 +940,253 @@ def get_layer_feature(
                 ),
             }
     raise NotFoundError("feature not found in this layer")
+
+
+# ---------------------------------------------------------------------------
+# Raster tile delivery and rendering configuration (Mission 023)
+# ---------------------------------------------------------------------------
+
+
+def _binding_error(error: RenderConfigError) -> AppError:
+    status = 422 if error.code in (
+        "RENDER_CONFIG_INVALID",
+        "RENDER_CONFIG_BAND_NOT_FOUND",
+    ) else 409
+    errors = [{"field": "render_config", "message": error.message}] if error.details else []
+    return AppError(code=error.code, message=error.message, status=status, errors=errors)
+
+
+def _raster_cache_control(row: Layer, actor: Actor | None) -> str:
+    if actor is None and row.is_public and row.cache_policy == "public_immutable":
+        return "public, max-age=0, must-revalidate"
+    return "private, no-store"
+
+
+@dataclass(slots=True)
+class RasterTileResponse:
+    status: int
+    body: bytes
+    etag: str | None
+    cache_control: str
+    vary: str | None
+    render_key: str
+    config_version: int
+    cache_hit: bool | None
+    duration_ms: float | None
+    source_level: int | None
+    valid_pixels: int | None
+    unmapped_pixels: int | None
+    result: RasterTileResult | None = None
+
+
+def get_layer_raster_tile(
+    session: Session,
+    slug: str,
+    *,
+    z: int,
+    x: int,
+    y: int,
+    actor: Actor | None,
+    if_none_match: str | None = None,
+    version_param: str | None = None,
+) -> RasterTileResponse:
+    """Render or return one authorized XYZ raster tile."""
+    layer = _single_layer(session, slug, actor)
+    if layer.kind != "raster" or not layer.renderable or layer.source.type != "xyz":
+        raise AppError(
+            code=ErrorCode.LAYER_NOT_RENDERABLE,
+            message="this layer is not served as raster tiles",
+            status=409,
+        )
+    settings = get_settings()
+    max_zoom = min(MAX_TILE_ZOOM, int(settings.raster_tile_max_zoom))
+    validate_coordinates(z, x, y, max_zoom=max_zoom)
+    row = _layer_row(session, slug)
+    if not row.min_zoom <= z <= min(row.max_zoom, max_zoom):
+        raise AppError(
+            code="TILE_ZOOM_OUT_OF_RANGE",
+            message=(
+                f"z={z} is outside the supported zoom range "
+                f"{row.min_zoom}..{min(row.max_zoom, max_zoom)} recorded for this layer"
+            ),
+            status=422,
+        )
+    dataset = session.get(Dataset, row.dataset_id)
+    if dataset is None:
+        raise NotFoundError("map layer not found")
+    version = _layer_version(session, row, dataset, read_action(actor))
+    if version is None:
+        raise NotFoundError("map layer not found")
+    try:
+        binding = load_binding(session, row, version)
+    except RenderConfigError as error:
+        raise _binding_error(error) from None
+    material = binding.key_material(tile_size=int(settings.raster_tile_size))
+    render_key = material.render_key()
+    if version_param is not None and version_param != render_key:
+        raise AppError(
+            code="RENDER_CONFIG_STALE",
+            message="the layer rendering configuration changed; reload the layer registry",
+            status=409,
+        )
+    cache_control = _raster_cache_control(row, actor)
+    is_public_cache = cache_control.startswith("public")
+    etag = material.etag(z, x, y) if is_public_cache else None
+    headers_vary = None if is_public_cache else "Cookie"
+    if (
+        is_public_cache
+        and etag is not None
+        and if_none_match is not None
+        and if_none_match.strip() == etag
+    ):
+        return RasterTileResponse(
+            status=304,
+            body=b"",
+            etag=etag,
+            cache_control=cache_control,
+            vary=headers_vary,
+            render_key=render_key,
+            config_version=binding.style_version,
+            cache_hit=None,
+            duration_ms=None,
+            source_level=None,
+            valid_pixels=None,
+            unmapped_pixels=None,
+        )
+
+    result = render_raster_tile(
+        get_storage(),
+        binding,
+        z=z,
+        x=x,
+        y=y,
+        settings=settings,
+    )
+    if result is None:
+        # Empty tile outside the raster extent, matching the MVT convention.
+        return RasterTileResponse(
+            status=404,
+            body=b"",
+            etag=None,
+            cache_control=cache_control,
+            vary=headers_vary,
+            render_key=render_key,
+            config_version=binding.style_version,
+            cache_hit=None,
+            duration_ms=None,
+            source_level=None,
+            valid_pixels=0,
+            unmapped_pixels=0,
+        )
+    return RasterTileResponse(
+        status=200,
+        body=result.body,
+        etag=etag,
+        cache_control=cache_control,
+        vary=headers_vary,
+        render_key=render_key,
+        config_version=binding.style_version,
+        cache_hit=result.cache_hit,
+        duration_ms=result.duration_ms,
+        source_level=result.source_level,
+        valid_pixels=result.valid_pixels,
+        unmapped_pixels=result.unmapped_pixels,
+        result=result,
+    )
+
+
+def update_raster_render(
+    session: Session,
+    slug: str,
+    *,
+    actor: Actor,
+    raw_config: dict[str, Any],
+    ip: str | None = None,
+) -> MapLayerOut:
+    """Replace the display configuration with a new immutable style version."""
+    require(actor, ApiAction.VERSION_PUBLISH)
+    layer = _single_layer(session, slug, actor)
+    if layer.kind != "raster":
+        raise AppError(
+            code=ErrorCode.LAYER_NOT_RENDERABLE,
+            message="this layer is not a raster layer",
+            status=409,
+        )
+    row = _layer_row(session, slug)
+    dataset = session.get(Dataset, row.dataset_id)
+    if dataset is None:
+        raise NotFoundError("map layer not found")
+    version = _layer_version(session, row, dataset, read_action(actor))
+    if version is None:
+        raise NotFoundError("map layer not found")
+    if not isinstance(raw_config, dict):
+        raise AppError(
+            code="RENDER_CONFIG_INVALID",
+            message="the rendering configuration must be an object",
+            status=422,
+        )
+    try:
+        config = RasterRenderConfig.model_validate(raw_config)
+    except Exception as error:  # noqa: BLE001 - pydantic validation report
+        raise AppError(
+            code="RENDER_CONFIG_INVALID",
+            message=f"the rendering configuration is invalid: {error}",
+            status=422,
+        ) from None
+    if row.asset_id is None:
+        raise AppError(
+            code="RASTER_ASSET_NOT_BOUND",
+            message="the raster layer is not bound to an asset",
+            status=409,
+        )
+    asset = session.get(Asset, row.asset_id)
+    if asset is None or asset.dataset_version_id != version.id:
+        raise AppError(
+            code="RASTER_VERSION_MISMATCH",
+            message="the layer asset does not belong to its resolved dataset version",
+            status=409,
+        )
+    profile = session.get(RasterProfile, asset.id)
+    if profile is None:
+        raise AppError(
+            code="RASTER_PROFILE_MISSING",
+            message="the raster asset has no raster profile and cannot be rendered",
+            status=409,
+        )
+    bands = int(asset.band_count or 0)
+    dtype = str(profile.dtype or "").lower()
+    try:
+        config.validate_against(bands=bands, dtype=dtype)
+    except RenderConfigError as error:
+        raise _binding_error(error) from None
+    old_style = session.get(Style, row.default_style_id) if row.default_style_id else None
+    next_version = (int(old_style.version) + 1) if old_style is not None else 1
+    new_style = Style(
+        name=f"{row.title} — render v{next_version}"[:120],
+        maplibre_style=style_render_payload(config),
+        legend=config.legend(),
+        version=next_version,
+        parent_id=old_style.id if old_style is not None else None,
+    )
+    session.add(new_style)
+    session.flush()
+    row.default_style_id = new_style.id
+    session.flush()
+    record_audit(
+        session,
+        actor_id=actor.id,
+        action="layer.raster_render_updated",
+        entity_type="layer",
+        entity_id=str(row.id),
+        before={"style_id": str(old_style.id) if old_style is not None else None},
+        after={
+            "style_id": str(new_style.id),
+            "config_version": next_version,
+            "config": config.model_dump(mode="json", exclude_none=True),
+        },
+        ip=ip,
+    )
+    described = _describe(session, row, dataset, read_action(actor))
+    if described is None:
+        raise NotFoundError("map layer not found")
+    return described

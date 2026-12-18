@@ -82,6 +82,12 @@ class Settings(BaseSettings):
     vector_tile_max_features: int = Field(default=20_000, ge=1, le=200_000)
     vector_tile_public_max_age_seconds: int = Field(default=3600, ge=0, le=86_400)
 
+    # Raster tiles (Mission 023)
+    raster_tile_size: Literal[256, 512] = 256
+    raster_tile_cache_mb: int = Field(default=64, ge=0, le=4096)
+    raster_tile_memory_budget_mb: int = Field(default=64, ge=4, le=1024)
+    raster_tile_max_zoom: int = Field(default=22, ge=0, le=24)
+
     # Security (ADR-004)
     session_secret: str = PLACEHOLDER_SECRET
     session_ttl_minutes: int = Field(default=720, gt=0)
@@ -152,6 +158,10 @@ class Settings(BaseSettings):
             "vector_join_max_pairs": self.vector_join_max_pairs,
             "vector_join_max_candidates": self.vector_join_max_candidates,
             "vector_tile_max_features": self.vector_tile_max_features,
+            "raster_tile_size": self.raster_tile_size,
+            "raster_tile_cache_mb": self.raster_tile_cache_mb,
+            "raster_tile_memory_budget_mb": self.raster_tile_memory_budget_mb,
+            "raster_tile_max_zoom": self.raster_tile_max_zoom,
             "ingestion_upload_max_bytes": self.ingestion_upload_max_bytes,
             "bootstrap_enabled": self.bootstrap_enabled,
             "session_ttl_minutes": self.session_ttl_minutes,

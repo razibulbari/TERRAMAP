@@ -355,8 +355,16 @@ def reproject_window(
     row: int,
     width: int,
     height: int,
-) -> np.ndarray:
-    """Reproject one output window. Returns an array (height, width, bands)."""
+    return_mask: bool = False,
+) -> np.ndarray | tuple[np.ndarray, np.ndarray]:
+    """Reproject one output window. Returns an array (height, width, bands).
+
+    With ``return_mask=True`` also returns a boolean array of the same shape:
+    True where the output pixel was sampled from valid source pixels. The mask
+    is computed from source coordinates and NoData, never from comparing the
+    output value with NoData, so a valid interpolated value that happens to
+    equal the NoData number stays valid.
+    """
     if width <= 0 or height <= 0:
         raise _fail("REPROJECTION_WINDOW_INVALID", "a window must have positive size")
     if column < 0 or row < 0 or column + width > plan.width or row + height > plan.height:
@@ -390,6 +398,8 @@ def reproject_window(
             & (nearest_row < source.height)
         )
         if not inside.any():
+            if return_mask:
+                return out, np.zeros((height, width, int(source.bands)), dtype=bool)
             return out
         min_col = int(nearest_col[inside].min())
         max_col = int(nearest_col[inside].max())
@@ -399,6 +409,8 @@ def reproject_window(
             source, min_col, min_row, max_col - min_col + 1, max_row - min_row + 1
         )
         if block is None:
+            if return_mask:
+                return out, np.zeros((height, width, int(source.bands)), dtype=bool)
             return out
         local_col = nearest_col - min_col
         local_row = nearest_row - min_row
@@ -410,6 +422,8 @@ def reproject_window(
         src_nodata = source.nodata if block.nodata is None else block.nodata
         valid = inside[:, :, None] & _valid_values(sampled, src_nodata)
         out = np.where(valid, sampled, np.array(plan.nodata, dtype=out_dtype))
+        if return_mask:
+            return out, valid
         return out
 
     if plan.method == "bilinear":
@@ -452,11 +466,14 @@ def reproject_window(
         ok = weight_sum > 0
         result = np.full((height, width, int(source.bands)), plan.nodata, dtype=np.float64)
         result[ok] = total[ok] / weight_sum[ok]
+        if return_mask:
+            return result.astype(out_dtype), ok
         return result.astype(out_dtype)
 
     # average / mode: read the footprint of each output pixel.
     src_px_x, src_px_y = float(source.pixel_size[0]), float(source.pixel_size[1])
     out_px_x, out_px_y = plan.pixel_size[0], plan.pixel_size[1]
+    valid_out = np.zeros((height, width, int(source.bands)), dtype=bool)
     half = 0.5
     for out_row in range(height):
         for out_col in range(width):
@@ -498,6 +515,7 @@ def reproject_window(
                 valid = _valid_values(band_values, src_nodata)
                 if not valid.any():
                     continue
+                valid_out[out_row, out_col, band] = True
                 if plan.method == "average":
                     if np.issubdtype(out_dtype, np.integer):
                         raise _fail(
@@ -513,6 +531,8 @@ def reproject_window(
                     # np.unique sorts ascending; argmax returns the first
                     # maximum, so ties resolve to the smallest value.
                     out[out_row, out_col, band] = uniques[int(np.argmax(counts))]
+    if return_mask:
+        return out, valid_out
     return out
 
 

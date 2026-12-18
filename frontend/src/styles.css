@@ -1188,3 +1188,96 @@ input::placeholder {
   flex-direction: column;
   gap: 2px;
 }
+
+/* Raster rendering controls and workspace layer removal (Mission 023) */
+.removed-layers {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.removed-layers__list {
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.removed-layers__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  font-size: 0.85rem;
+}
+
+.raster-controls {
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border);
+}
+
+.raster-controls__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.raster-controls__head h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.raster-controls__form {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 0.5rem;
+}
+
+.raster-controls__bands,
+.raster-controls__range {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.raster-controls__range {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.raster-controls__categories {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.raster-controls__category {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr) 2.4rem auto;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.raster-controls__category input[type="number"],
+.raster-controls__category input[type="text"] {
+  min-width: 0;
+}
+
+.raster-controls__category input[type="color"] {
+  width: 2.4rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  background: transparent;
+}
+
+.raster-controls__actions {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.hash {
+  font-size: 0.7rem;
+  word-break: break-all;
+}

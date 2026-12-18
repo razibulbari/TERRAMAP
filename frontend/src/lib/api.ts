@@ -167,7 +167,24 @@ export type DatasetList = {
   total_estimate: number | null;
 };
 
-export type MapSourceType = "geojson" | "pmtiles" | "mvt" | "cog";
+export type MapSourceType = "geojson" | "pmtiles" | "mvt" | "cog" | "xyz";
+
+export type RasterCategory = {
+  value: number;
+  color: string;
+  label?: string | null;
+};
+
+export type RasterRenderConfig = {
+  mode: "grayscale" | "ramp" | "categorical" | "rgb";
+  band?: number;
+  bands?: number[] | null;
+  ramp?: string;
+  categories?: RasterCategory[] | null;
+  display_min?: number | null;
+  display_max?: number | null;
+  resampling?: "nearest" | "bilinear";
+};
 
 export type MapLayer = {
   slug: string;
@@ -182,7 +199,15 @@ export type MapLayer = {
     title: string;
     licence: { code: string; name: string; attribution_required: boolean } | null;
   };
-  version: { label: string; status: string; crs: string | null } | null;
+  version: {
+    label: string;
+    status: string;
+    crs: string | null;
+    observation_start?: string | null;
+    observation_end?: string | null;
+    publication_date?: string | null;
+    resolution_text?: string | null;
+  } | null;
   tile: {
     mode: string;
     format: string | null;
@@ -195,7 +220,10 @@ export type MapLayer = {
   unavailable_reason: string | null;
   extent: number[] | null;
   extent_source: string | null;
-  legend: { kind?: string; entries?: { label: string; color: string }[] } | null;
+  legend: {
+    kind?: string;
+    entries?: { label: string; color: string; value?: number }[];
+  } | null;
   attribution: string | null;
   origin?: "source" | "derived" | null;
   operation?: string | null;
@@ -203,6 +231,33 @@ export type MapLayer = {
   validation_status?: string | null;
   asset_format?: string | null;
   asset_sha256?: string | null;
+  raster?: {
+    width: number;
+    height: number;
+    bands: number;
+    dtype: string;
+    nodata: number | null;
+    crs: string;
+    origin: number[];
+    pixel_size: number[];
+    resolution_x: number;
+    resolution_y: number;
+    source_role: string;
+    derived: {
+      operation: string | null;
+      operation_version: string | null;
+      job_id: string | null;
+      validation_passed: boolean;
+    } | null;
+  } | null;
+  render?: {
+    config: RasterRenderConfig;
+    config_version: number;
+    key: string;
+    modes: string[];
+    ramps: string[];
+    resampling: string[];
+  } | null;
 };
 
 export type LayerFeatureItem = {
@@ -558,6 +613,11 @@ export const api = {
     ),
   layerFeature: (slug: string, featureRef: string) =>
     request<LayerFeature>(`/layers/${slug}/features/${encodeURIComponent(featureRef)}`),
+  updateRasterRender: (slug: string, config: RasterRenderConfig) =>
+    request<MapLayer>(`/layers/${slug}/render`, {
+      method: "PUT",
+      body: JSON.stringify({ config }),
+    }),
 
   processingOperations: () => request<ProcessingOperation[]>("/processing/operations"),
   processingJobs: (status?: string) =>

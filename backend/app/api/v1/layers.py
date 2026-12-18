@@ -14,7 +14,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, Query, Request, Response
 from sqlalchemy.orm import Session
 
-from app.api.v1.deps import get_optional_actor
+from app.api.v1.deps import get_actor, get_optional_actor, require_csrf
 from app.db.session import get_session
 from app.modules.iam.policy import Actor
 from app.modules.mapping import service
@@ -23,6 +23,7 @@ from app.modules.mapping.schemas import (
     LayerFeatureListOut,
     LayerFeatureOut,
     MapLayerOut,
+    RasterRenderIn,
 )
 
 router = APIRouter(prefix="/layers", tags=["map"])
@@ -161,3 +162,91 @@ def get_layer_feature(
     session: Session = Depends(get_session),
 ) -> dict:
     return service.get_layer_feature(session, slug, feature_ref, actor=actor)
+
+
+@router.get(
+    "/{slug}/tiles/{z}/{x}/{y}.png",
+    summary="On-demand XYZ raster tile rendered from the bound raster asset",
+    response_class=Response,
+    responses={
+        200: {"content": {"image/png": {}}},
+        304: {"description": "The cached raster tile is still current"},
+        404: {
+            "description": (
+                "Empty tile: the view holds no part of the raster extent, or the layer "
+                "is not visible to this caller."
+            )
+        },
+    },
+)
+def get_layer_raster_tile(
+    slug: str,
+    z: int,
+    x: int,
+    y: int,
+    request: Request,
+    v: str | None = Query(
+        default=None,
+        description="Render key from the layer registry; a stale key is refused",
+    ),
+    actor: Actor | None = Depends(get_optional_actor),
+    session: Session = Depends(get_session),
+) -> Response:
+    result = service.get_layer_raster_tile(
+        session,
+        slug,
+        z=z,
+        x=x,
+        y=y,
+        actor=actor,
+        if_none_match=request.headers.get("if-none-match"),
+        version_param=v,
+    )
+    headers: dict[str, str] = {
+        "Cache-Control": result.cache_control,
+        "X-Raster-Render-Key": result.render_key,
+        "X-Raster-Config-Version": str(result.config_version),
+    }
+    if result.vary:
+        headers["Vary"] = result.vary
+    if result.etag:
+        headers["ETag"] = result.etag
+    if result.duration_ms is not None:
+        headers["Server-Timing"] = f"tile;dur={result.duration_ms}"
+    if result.cache_hit is not None:
+        headers["X-Tile-Cache"] = "hit" if result.cache_hit else "miss"
+    if result.source_level is not None:
+        headers["X-Raster-Source-Level"] = str(result.source_level)
+    if result.valid_pixels is not None:
+        headers["X-Tile-Valid-Pixels"] = str(result.valid_pixels)
+    if result.unmapped_pixels is not None:
+        headers["X-Tile-Unmapped-Pixels"] = str(result.unmapped_pixels)
+    if result.status == 304:
+        return Response(status_code=304, headers=headers)
+    if result.status == 404:
+        return Response(status_code=404, headers=headers)
+    return Response(content=result.body, media_type="image/png", headers=headers)
+
+
+@router.put(
+    "/{slug}/render",
+    response_model=MapLayerOut,
+    summary="Update the display configuration of a published raster layer",
+    dependencies=[Depends(require_csrf)],
+)
+def update_raster_render(
+    slug: str,
+    payload: RasterRenderIn,
+    request: Request,
+    actor: Actor = Depends(get_actor),
+    session: Session = Depends(get_session),
+) -> MapLayerOut:
+    result = service.update_raster_render(
+        session,
+        slug,
+        actor=actor,
+        raw_config=payload.config,
+        ip=request.client.host if request.client else None,
+    )
+    session.commit()
+    return result

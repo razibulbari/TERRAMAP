@@ -52,6 +52,9 @@ def login(
         user_agent=request.headers.get("User-Agent"),
         ip_address=request.client.host if request.client else None,
     )
+    # Persist the session before the response leaves: the browser starts its
+    # authenticated reads as soon as the login response arrives.
+    session.commit()
     response.set_cookie(
         key=SESSION_COOKIE,
         value=grant.token,

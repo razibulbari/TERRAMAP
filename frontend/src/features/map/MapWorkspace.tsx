@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { Map as MapLibreMap, MapGeoJSONFeature } from "maplibre-gl";
 
+import { useAuth } from "../../app/AuthProvider";
 import { useTheme, type Theme } from "../../app/theme";
 import { Badge, Button, Panel } from "../../components/ui";
 import { api, ApiError, type LayerFeatureItem, type MapLayer } from "../../lib/api";
@@ -96,6 +97,10 @@ export function MapWorkspace({
   onStats,
 }: MapWorkspaceProps = {}) {
   const { theme } = useTheme();
+  const { state: authState } = useAuth();
+  const canEditRender =
+    authState.status === "authenticated" &&
+    (authState.actor.roles.includes("curator") || authState.actor.roles.includes("admin"));
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const appliedRef = useRef<{ layerId: string; sourceId: string }[]>([]);
@@ -121,6 +126,8 @@ export function MapWorkspace({
   const [runtime, setRuntime] = useState<Record<string, LayerRuntime>>(EMPTY_RUNTIME);
   const [data, setData] = useState<Record<string, unknown>>({});
   const [failures, setFailures] = useState<Record<string, string>>({});
+  const [tileStates, setTileStates] = useState<Record<string, "pending" | "ok" | "error">>({});
+  const [removed, setRemoved] = useState<Record<string, boolean>>({});
   const [selected, setSelected] = useState<string | null>(null);
 
   const [cursor, setCursor] = useState<{ lng: number; lat: number } | null>(null);
@@ -154,10 +161,10 @@ export function MapWorkspace({
     if (onStatsRef.current) onStatsRef.current({ ...statsRef.current });
   }
 
-  const recordTile = useCallback((slug: string, durationMs: number) => {
+  const recordTile = useCallback((slug: string, durationMs: number, sourceType = "mvt") => {
     const entry = statsRef.current.tiles[slug] ?? {
       slug,
-      sourceType: "mvt",
+      sourceType,
       requests: 0,
       lastMs: null,
       lastStatus: "ok" as const,
@@ -166,6 +173,7 @@ export function MapWorkspace({
     };
     statsRef.current.tiles[slug] = {
       ...entry,
+      sourceType,
       requests: entry.requests + 1,
       lastMs: Math.round(durationMs * 10) / 10,
       lastStatus: "ok",
@@ -173,26 +181,29 @@ export function MapWorkspace({
     publishStats();
   }, []);
 
-  const recordTileFailure = useCallback((slug: string, aborted: boolean) => {
-    const entry = statsRef.current.tiles[slug] ?? {
-      slug,
-      sourceType: "mvt",
-      requests: 0,
-      lastMs: null,
-      lastStatus: "pending" as const,
-      errors: 0,
-      aborted: 0,
-    };
-    statsRef.current.tiles[slug] = aborted
-      ? { ...entry, aborted: entry.aborted + 1 }
-      : {
-          ...entry,
-          requests: entry.requests + 1,
-          lastStatus: "error",
-          errors: entry.errors + 1,
-        };
-    publishStats();
-  }, []);
+  const recordTileFailure = useCallback(
+    (slug: string, aborted: boolean, sourceType = "mvt") => {
+      const entry = statsRef.current.tiles[slug] ?? {
+        slug,
+        sourceType,
+        requests: 0,
+        lastMs: null,
+        lastStatus: "pending" as const,
+        errors: 0,
+        aborted: 0,
+      };
+      statsRef.current.tiles[slug] = aborted
+        ? { ...entry, aborted: entry.aborted + 1 }
+        : {
+            ...entry,
+            requests: entry.requests + 1,
+            lastStatus: "error",
+            errors: entry.errors + 1,
+          };
+      publishStats();
+    },
+    [],
+  );
 
   // --- layer registry -----------------------------------------------------
 
@@ -212,12 +223,12 @@ export function MapWorkspace({
         });
         statsRef.current.tiles = Object.fromEntries(
           ordered
-            .filter((layer) => layer.source.type === "mvt")
+            .filter((layer) => layer.source.type === "mvt" || layer.source.type === "xyz")
             .map((layer) => [
               layer.slug,
               {
                 slug: layer.slug,
-                sourceType: "mvt",
+                sourceType: layer.source.type,
                 requests: 0,
                 lastMs: null,
                 lastStatus: "pending" as const,
@@ -386,7 +397,11 @@ export function MapWorkspace({
 
         map.on("sourcedataloading", (event) => {
           if (!event.sourceId?.startsWith("tm-src-")) return;
+          const slug = event.sourceId.slice("tm-src-".length);
+          const sourceType = layerFor(slug)?.source.type;
+          if (sourceType !== "mvt" && sourceType !== "xyz") return;
           tileStartRef.current[event.sourceId] = performance.now();
+          setTileStates((current) => ({ ...current, [slug]: "pending" }));
         });
 
         map.on("sourcedata", (event) => {
@@ -394,9 +409,17 @@ export function MapWorkspace({
           const started = tileStartRef.current[event.sourceId];
           if (started === undefined) return;
           const slug = event.sourceId.slice("tm-src-".length);
-          if (layerFor(slug)?.source.type !== "mvt") return;
+          const sourceType = layerFor(slug)?.source.type;
+          if (sourceType !== "mvt" && sourceType !== "xyz") return;
           delete tileStartRef.current[event.sourceId];
-          recordTile(slug, performance.now() - started);
+          recordTile(slug, performance.now() - started, sourceType);
+          setTileStates((current) => ({ ...current, [slug]: "ok" }));
+          setFailures((current) => {
+            if (!current[slug]?.startsWith("A tile request failed")) return current;
+            const next = { ...current };
+            delete next[slug];
+            return next;
+          });
         });
 
         map.on("mousemove", (event) => {
@@ -455,11 +478,20 @@ export function MapWorkspace({
             const aborted =
               detail.error?.name === "AbortError" || /abort/i.test(message);
             if (!aborted) {
-              // A real tile failure is visible in the browser console; the panel
-              // only counts it.
+              // A real tile failure is visible in the browser console and in the
+              // layer panel; the map stays usable.
               console.warn("TERRAMAP tile error:", message);
             }
-            recordTileFailure(detail.sourceId.slice("tm-src-".length), aborted);
+            const slug = detail.sourceId.slice("tm-src-".length);
+            const sourceType = layerFor(slug)?.source.type;
+            recordTileFailure(slug, aborted, sourceType);
+            if (!aborted) {
+              setTileStates((current) => ({ ...current, [slug]: "error" }));
+              setFailures((current) => ({
+                ...current,
+                [slug]: `A tile request failed: ${message}`,
+              }));
+            }
           }
           if (engineRef.current !== "ready") {
             updateEngine("failed");
@@ -498,9 +530,17 @@ export function MapWorkspace({
     map.setStyle(emptyStyle(theme));
   }, [theme, engine]);
 
+  const activeLayers = useMemo(
+    () => (layers ?? []).filter((layer) => !removed[layer.slug]),
+    [layers, removed],
+  );
+  const removedLayers = useMemo(
+    () => (layers ?? []).filter((layer) => removed[layer.slug]),
+    [layers, removed],
+  );
   const specs = useMemo(
-    () => buildLayerSpecs(layers ?? [], runtime, theme, data),
-    [layers, runtime, theme, data],
+    () => buildLayerSpecs(activeLayers, runtime, theme, data),
+    [activeLayers, runtime, theme, data],
   );
 
   useEffect(() => {
@@ -550,21 +590,22 @@ export function MapWorkspace({
 
   // --- feature list -------------------------------------------------------
 
-  const selectedLayer = useMemo(
-    () => layers?.find((layer) => layer.slug === selected) ?? null,
-    [layers, selected],
-  );
+  const selectedLayer = activeLayers.find((layer) => layer.slug === selected) ?? null;
+  const vectorSelectedLayer = selectedLayer && selectedLayer.kind !== "raster" ? selectedLayer : null;
 
   useEffect(() => {
-    if (!selectedLayer) {
+    if (!vectorSelectedLayer) {
       setExplorerItems([]);
+      setExplorerLoading(false);
+      setExplorerError(null);
+      setExplorerTruncated(false);
       return;
     }
     let cancelled = false;
     setExplorerLoading(true);
     setExplorerError(null);
     api
-      .layerFeatures(selectedLayer.slug, boundsRef.current, 50)
+      .layerFeatures(vectorSelectedLayer.slug, boundsRef.current, 50)
       .then((payload) => {
         if (cancelled) return;
         setExplorerItems(payload.items);
@@ -585,7 +626,7 @@ export function MapWorkspace({
     return () => {
       cancelled = true;
     };
-  }, [selectedLayer, moveEpoch]);
+  }, [vectorSelectedLayer, moveEpoch]);
 
   // --- controls -----------------------------------------------------------
 
@@ -611,17 +652,74 @@ export function MapWorkspace({
 
   const reorder = useCallback(
     (slug: string, direction: "up" | "down") => {
-      setLayers((current) => (current ? moveLayer(current, slug, direction) : current));
+      setLayers((current) => {
+        if (!current) return current;
+        const active = current.filter((layer) => !removed[layer.slug]);
+        const rest = current.filter((layer) => removed[layer.slug]);
+        return [...moveLayer(active, slug, direction), ...rest];
+      });
     },
-    [],
+    [removed],
   );
+
+  const removeFromWorkspace = useCallback(
+    (slug: string) => {
+      setRemoved((current) => ({ ...current, [slug]: true }));
+      setSelected((current) => {
+        if (current !== slug) return current;
+        const next = (layersRef.current ?? []).find(
+          (layer) => layer.slug !== slug && !removed[layer.slug] && isDrawable(layer),
+        );
+        return next?.slug ?? null;
+      });
+    },
+    [removed],
+  );
+
+  const restoreToWorkspace = useCallback((slug: string) => {
+    setRemoved((current) => {
+      const next = { ...current };
+      delete next[slug];
+      return next;
+    });
+  }, []);
+
+  const resetWorkspace = useCallback(() => {
+    setRemoved({});
+    setRuntime((current) => {
+      const currentLayers = layersRef.current;
+      return currentLayers ? defaultRuntime(currentLayers) : current;
+    });
+    setFailures({});
+    setTileStates({});
+    setLayers((current) => {
+      const currentLayers = layersRef.current;
+      return currentLayers && current ? sortLayers(currentLayers) : current;
+    });
+  }, []);
+
+  const layerUpdated = useCallback((updated: MapLayer) => {
+    setLayers((current) =>
+      current ? current.map((layer) => (layer.slug === updated.slug ? updated : layer)) : current,
+    );
+    setFailures((current) => {
+      const next = { ...current };
+      delete next[updated.slug];
+      return next;
+    });
+    setTileStates((current) => {
+      const next = { ...current };
+      delete next[updated.slug];
+      return next;
+    });
+  }, []);
 
   const pickFromList = useCallback(
     (item: LayerFeatureItem) => {
-      if (!selectedLayer) return;
-      void showFeature(selectedLayer.slug, item.feature_ref, selectedLayer.title);
+      if (!vectorSelectedLayer) return;
+      void showFeature(vectorSelectedLayer.slug, item.feature_ref, vectorSelectedLayer.title);
     },
-    [selectedLayer, showFeature],
+    [vectorSelectedLayer, showFeature],
   );
 
   const loading = layers === null && loadError === null;
@@ -743,19 +841,28 @@ export function MapWorkspace({
 
         <aside className="map-side" aria-label="Layer controls">
           <LayerPanel
-            layers={layers ?? []}
+            layers={activeLayers}
+            removedLayers={removedLayers}
             runtime={runtime}
             selected={selected}
             failures={failures}
+            tileStates={tileStates}
+            canEditRender={canEditRender}
             onSelect={setSelected}
             onToggle={toggle}
             onOpacity={changeOpacity}
             onMove={reorder}
+            onRemove={removeFromWorkspace}
+            onRestore={restoreToWorkspace}
+            onReset={resetWorkspace}
+            onLayerUpdated={layerUpdated}
           />
 
           <FeatureExplorer
-            layers={(layers ?? []).filter((layer) => layer.renderable)}
-            layer={selectedLayer}
+            layers={(layers ?? []).filter(
+              (layer) => layer.renderable && layer.kind !== "raster",
+            )}
+            layer={vectorSelectedLayer}
             items={explorerItems}
             loading={explorerLoading}
             error={explorerError}
