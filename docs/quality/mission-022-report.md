@@ -327,9 +327,12 @@ promotion check if a future mission changes schema or storage structure.
   `49981244039` confirmed successful.
 - Implementation and evidence commit:
   `ce30f91c89fe0f3b11d7bd8cb9ef899f04066899`.
-- Report/documentation commit follows this commit; final hashes and the CI
-  result of the pushed commits are recorded in the final response and in
-  `docs/quality/mission-022-ci.json` (follow-up record commit).
+- Report/documentation commit: `8577410f6d64d7f30f13aa196cdbb6387d9a3664`.
+- GitHub Actions CI run `50220978111` for `8577410f6d64d7f30f13aa196cdbb6387d9a3664`:
+  status `completed`, conclusion `success` (checked 2026-12-18 via the GitHub
+  API; job results are in `docs/quality/mission-022-ci.json`). A follow-up
+  record commit adds `mission-022-ci.json`; the final commit hash and its CI
+  result are in the final response.
 - Local checks passed before commit: backend unit 351/13 skipped, integration
   222, frontend typecheck/tests(29)/build, independent validation, benchmark,
   Docker smoke.
