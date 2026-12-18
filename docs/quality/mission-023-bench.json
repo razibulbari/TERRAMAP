@@ -1,0 +1,662 @@
+{
+  "cases": [
+    {
+      "cache": {
+        "bytes": 14788,
+        "entries": 1,
+        "evictions": 0,
+        "hit_rate": 0.997512,
+        "hits": 401,
+        "max_bytes": 8388608,
+        "misses": 1,
+        "puts": 1,
+        "rejected": 0
+      },
+      "case": "u8_512_30m_ramp",
+      "cold": {
+        "bytes_read": 524632,
+        "cache_hit": false,
+        "duration_ms": 37.457,
+        "overview_count": 0,
+        "peak_python_memory_mb": 11.481,
+        "png_bytes": 14788,
+        "source_level": 0,
+        "wall_ms": 38.438
+      },
+      "fixture_bytes": 262488,
+      "mode": "ramp",
+      "resampling": "bilinear",
+      "source_pixel_degree": 0.0004,
+      "source_pixel_metres_approx_lat": 44.53,
+      "source_shape": [
+        512,
+        512,
+        1
+      ],
+      "tile": {
+        "size": 256,
+        "x": 2276,
+        "y": 1178,
+        "z": 12
+      },
+      "warm": {
+        "bytes_read": 0,
+        "cache_hit": true,
+        "duration_ms": 0.005,
+        "peak_python_memory_mb": 0.002,
+        "png_bytes": 14788,
+        "wall_ms": 0.2
+      },
+      "warm_repeat_throughput": {
+        "requests": 400,
+        "requests_per_second": 21890.9,
+        "total_ms": 18.272
+      }
+    },
+    {
+      "cache": {
+        "bytes": 4491,
+        "entries": 1,
+        "evictions": 0,
+        "hit_rate": 0.997512,
+        "hits": 401,
+        "max_bytes": 8388608,
+        "misses": 1,
+        "puts": 1,
+        "rejected": 0
+      },
+      "case": "u16_2048_30m_grayscale",
+      "cold": {
+        "bytes_read": 2097594,
+        "cache_hit": false,
+        "duration_ms": 17.15,
+        "overview_count": 0,
+        "peak_python_memory_mb": 6.367,
+        "png_bytes": 4491,
+        "source_level": 0,
+        "wall_ms": 17.824
+      },
+      "fixture_bytes": 8389050,
+      "mode": "grayscale",
+      "resampling": "nearest",
+      "source_pixel_degree": 0.0004,
+      "source_pixel_metres_approx_lat": 44.53,
+      "source_shape": [
+        2048,
+        2048,
+        1
+      ],
+      "tile": {
+        "size": 256,
+        "x": 570,
+        "y": 296,
+        "z": 10
+      },
+      "warm": {
+        "bytes_read": 0,
+        "cache_hit": true,
+        "duration_ms": 0.003,
+        "peak_python_memory_mb": 0.002,
+        "png_bytes": 4491,
+        "wall_ms": 0.186
+      },
+      "warm_repeat_throughput": {
+        "requests": 400,
+        "requests_per_second": 27115.7,
+        "total_ms": 14.752
+      }
+    },
+    {
+      "cache": {
+        "bytes": 1958,
+        "entries": 1,
+        "evictions": 0,
+        "hit_rate": 0.997512,
+        "hits": 401,
+        "max_bytes": 8388608,
+        "misses": 1,
+        "puts": 1,
+        "rejected": 0
+      },
+      "case": "f32_2048_30m_bilinear",
+      "cold": {
+        "bytes_read": 16777658,
+        "cache_hit": false,
+        "duration_ms": 48.414,
+        "overview_count": 0,
+        "peak_python_memory_mb": 16.25,
+        "png_bytes": 1958,
+        "source_level": 0,
+        "wall_ms": 49.187
+      },
+      "fixture_bytes": 16777658,
+      "mode": "grayscale",
+      "resampling": "bilinear",
+      "source_pixel_degree": 0.0004,
+      "source_pixel_metres_approx_lat": 44.53,
+      "source_shape": [
+        2048,
+        2048,
+        1
+      ],
+      "tile": {
+        "size": 256,
+        "x": 570,
+        "y": 296,
+        "z": 10
+      },
+      "warm": {
+        "bytes_read": 0,
+        "cache_hit": true,
+        "duration_ms": 0.003,
+        "peak_python_memory_mb": 0.002,
+        "png_bytes": 1958,
+        "wall_ms": 0.194
+      },
+      "warm_repeat_throughput": {
+        "requests": 400,
+        "requests_per_second": 26711.0,
+        "total_ms": 14.975
+      }
+    },
+    {
+      "cache": {
+        "bytes": 22969,
+        "entries": 1,
+        "evictions": 0,
+        "hit_rate": 0.997512,
+        "hits": 401,
+        "max_bytes": 8388608,
+        "misses": 1,
+        "puts": 1,
+        "rejected": 0
+      },
+      "case": "rgb_4096_10m_composite",
+      "cold": {
+        "bytes_read": 12583492,
+        "cache_hit": false,
+        "duration_ms": 43.167,
+        "overview_count": 0,
+        "peak_python_memory_mb": 12.229,
+        "png_bytes": 22969,
+        "source_level": 0,
+        "wall_ms": 43.625
+      },
+      "fixture_bytes": 50332228,
+      "mode": "rgb",
+      "resampling": "nearest",
+      "source_pixel_degree": 0.0001,
+      "source_pixel_metres_approx_lat": 11.13,
+      "source_shape": [
+        4096,
+        4096,
+        3
+      ],
+      "tile": {
+        "size": 256,
+        "x": 1138,
+        "y": 590,
+        "z": 11
+      },
+      "warm": {
+        "bytes_read": 0,
+        "cache_hit": true,
+        "duration_ms": 0.003,
+        "peak_python_memory_mb": 0.002,
+        "png_bytes": 22969,
+        "wall_ms": 0.183
+      },
+      "warm_repeat_throughput": {
+        "requests": 400,
+        "requests_per_second": 27082.3,
+        "total_ms": 14.77
+      }
+    },
+    {
+      "cache": {
+        "bytes": 857,
+        "entries": 1,
+        "evictions": 0,
+        "hit_rate": 0.997512,
+        "hits": 401,
+        "max_bytes": 8388608,
+        "misses": 1,
+        "puts": 1,
+        "rejected": 0
+      },
+      "case": "cat_1024_30m_nearest",
+      "cold": {
+        "bytes_read": 786802,
+        "cache_hit": false,
+        "duration_ms": 18.252,
+        "overview_count": 0,
+        "peak_python_memory_mb": 5.817,
+        "png_bytes": 857,
+        "source_level": 0,
+        "wall_ms": 18.723
+      },
+      "fixture_bytes": 2097522,
+      "mode": "categorical",
+      "resampling": "nearest",
+      "source_pixel_degree": 0.0004,
+      "source_pixel_metres_approx_lat": 44.53,
+      "source_shape": [
+        1024,
+        1024,
+        1
+      ],
+      "tile": {
+        "size": 256,
+        "x": 1138,
+        "y": 590,
+        "z": 11
+      },
+      "warm": {
+        "bytes_read": 0,
+        "cache_hit": true,
+        "duration_ms": 0.003,
+        "peak_python_memory_mb": 0.002,
+        "png_bytes": 857,
+        "wall_ms": 0.24
+      },
+      "warm_repeat_throughput": {
+        "requests": 400,
+        "requests_per_second": 19731.4,
+        "total_ms": 20.272
+      }
+    }
+  ],
+  "concurrency": {
+    "cache": {
+      "bytes": 33472,
+      "entries": 9,
+      "evictions": 0,
+      "hit_rate": 0.5,
+      "hits": 9,
+      "max_bytes": 8388608,
+      "misses": 9,
+      "puts": 9,
+      "rejected": 0
+    },
+    "cold": {
+      "cache_hits": 0,
+      "outcomes": [
+        {
+          "cache_hit": false,
+          "duration_ms": 50.571,
+          "ok": true,
+          "png_bytes": 4510,
+          "source_level": 0,
+          "tile": [
+            10,
+            569,
+            295
+          ]
+        },
+        {
+          "cache_hit": false,
+          "duration_ms": 34.702,
+          "ok": true,
+          "png_bytes": 4495,
+          "source_level": 0,
+          "tile": [
+            10,
+            569,
+            296
+          ]
+        },
+        {
+          "cache_hit": false,
+          "duration_ms": 46.97,
+          "ok": true,
+          "png_bytes": 4500,
+          "source_level": 0,
+          "tile": [
+            10,
+            569,
+            297
+          ]
+        },
+        {
+          "cache_hit": false,
+          "duration_ms": 42.911,
+          "ok": true,
+          "png_bytes": 4535,
+          "source_level": 0,
+          "tile": [
+            10,
+            570,
+            295
+          ]
+        },
+        {
+          "cache_hit": false,
+          "duration_ms": 29.66,
+          "ok": true,
+          "png_bytes": 4491,
+          "source_level": 0,
+          "tile": [
+            10,
+            570,
+            296
+          ]
+        },
+        {
+          "cache_hit": false,
+          "duration_ms": 30.2,
+          "ok": true,
+          "png_bytes": 4470,
+          "source_level": 0,
+          "tile": [
+            10,
+            570,
+            297
+          ]
+        },
+        {
+          "cache_hit": false,
+          "duration_ms": 30.782,
+          "ok": true,
+          "png_bytes": 2155,
+          "source_level": 0,
+          "tile": [
+            10,
+            571,
+            295
+          ]
+        },
+        {
+          "cache_hit": false,
+          "duration_ms": 30.495,
+          "ok": true,
+          "png_bytes": 2165,
+          "source_level": 0,
+          "tile": [
+            10,
+            571,
+            296
+          ]
+        },
+        {
+          "cache_hit": false,
+          "duration_ms": 22.118,
+          "ok": true,
+          "png_bytes": 2151,
+          "source_level": 0,
+          "tile": [
+            10,
+            571,
+            297
+          ]
+        }
+      ],
+      "successful": 9,
+      "tiles_per_second": 101.59,
+      "wall_ms": 88.592
+    },
+    "tiles_requested": 9,
+    "warm": {
+      "cache_hits": 9,
+      "outcomes": [
+        {
+          "cache_hit": true,
+          "duration_ms": 0.091,
+          "ok": true,
+          "png_bytes": 4510,
+          "source_level": -1,
+          "tile": [
+            10,
+            569,
+            295
+          ]
+        },
+        {
+          "cache_hit": true,
+          "duration_ms": 0.061,
+          "ok": true,
+          "png_bytes": 4495,
+          "source_level": -1,
+          "tile": [
+            10,
+            569,
+            296
+          ]
+        },
+        {
+          "cache_hit": true,
+          "duration_ms": 0.045,
+          "ok": true,
+          "png_bytes": 4500,
+          "source_level": -1,
+          "tile": [
+            10,
+            569,
+            297
+          ]
+        },
+        {
+          "cache_hit": true,
+          "duration_ms": 0.047,
+          "ok": true,
+          "png_bytes": 4535,
+          "source_level": -1,
+          "tile": [
+            10,
+            570,
+            295
+          ]
+        },
+        {
+          "cache_hit": true,
+          "duration_ms": 0.083,
+          "ok": true,
+          "png_bytes": 4491,
+          "source_level": -1,
+          "tile": [
+            10,
+            570,
+            296
+          ]
+        },
+        {
+          "cache_hit": true,
+          "duration_ms": 0.045,
+          "ok": true,
+          "png_bytes": 4470,
+          "source_level": -1,
+          "tile": [
+            10,
+            570,
+            297
+          ]
+        },
+        {
+          "cache_hit": true,
+          "duration_ms": 0.044,
+          "ok": true,
+          "png_bytes": 2155,
+          "source_level": -1,
+          "tile": [
+            10,
+            571,
+            295
+          ]
+        },
+        {
+          "cache_hit": true,
+          "duration_ms": 0.052,
+          "ok": true,
+          "png_bytes": 2165,
+          "source_level": -1,
+          "tile": [
+            10,
+            571,
+            296
+          ]
+        },
+        {
+          "cache_hit": true,
+          "duration_ms": 0.052,
+          "ok": true,
+          "png_bytes": 2151,
+          "source_level": -1,
+          "tile": [
+            10,
+            571,
+            297
+          ]
+        }
+      ],
+      "successful": 9,
+      "tiles_per_second": 6577.024,
+      "wall_ms": 1.368
+    },
+    "workers": 4
+  },
+  "date": "2026-12-18",
+  "environment": {
+    "numpy": "2.5.5",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 165 Stepping 3, GenuineIntel",
+    "python": "3.14.5"
+  },
+  "mission": "023",
+  "note": "Synthetic deterministic rasters near 20 E, 60 N (not real geography). Peak memory is tracemalloc Python allocation peak, not process RSS. Times are single-host wall-clock measurements on this environment.",
+  "operational_notes": {
+    "cache_bounded_by": "TERRAMAP_RASTER_TILE_CACHE_MB (LRU, process-local)",
+    "deferred": [
+      "no distributed cache (Redis) introduced; single-process cache only",
+      "no pre-generation or CDN; on-demand synchronous rendering",
+      "large rasters without internal overviews above the source budget are refused"
+    ],
+    "max_zoom": 22,
+    "source_read_budget": "TERRAMAP_RASTER_TILE_MEMORY_BUDGET_MB (overview preferred; refusal otherwise)",
+    "tile_size_pixels": 256
+  },
+  "overview_with_low_budget": {
+    "budget_mb": 4,
+    "bytes_read": 9853092,
+    "dtype": "float32",
+    "duration_ms": 77.072,
+    "full_window_estimate_mb": 16.0,
+    "overview_count": 11,
+    "peak_python_memory_mb": 14.667,
+    "png_bytes": 1043,
+    "source_level": 1,
+    "source_shape": [
+      2048,
+      2048,
+      1
+    ],
+    "succeeded": true,
+    "tile": {
+      "x": 71,
+      "y": 37,
+      "z": 7
+    },
+    "wall_ms": 78.019
+  },
+  "render_encode_microbench": {
+    "cases": {
+      "categorical": {
+        "iterations": 120,
+        "max_ms": 6.675,
+        "mean_ms": 5.382,
+        "p95_ms": 6.184,
+        "png_bytes": 857,
+        "valid_pixels": 65536
+      },
+      "grayscale": {
+        "iterations": 120,
+        "max_ms": 12.487,
+        "mean_ms": 9.68,
+        "p95_ms": 10.578,
+        "png_bytes": 99580,
+        "valid_pixels": 65536
+      },
+      "ramp_bilinear": {
+        "iterations": 120,
+        "max_ms": 16.582,
+        "mean_ms": 11.698,
+        "p95_ms": 13.277,
+        "png_bytes": 122139,
+        "valid_pixels": 65536
+      },
+      "rgb": {
+        "iterations": 120,
+        "max_ms": 12.86,
+        "mean_ms": 8.911,
+        "p95_ms": 10.25,
+        "png_bytes": 224478,
+        "valid_pixels": 65536
+      }
+    },
+    "tile_size": 256
+  },
+  "request_limits": {
+    "coordinate_checks": [
+      {
+        "args": [
+          23,
+          0,
+          0
+        ],
+        "case": "zoom_above_max",
+        "code": "TILE_COORDINATES_INVALID",
+        "message": "the tile coordinate is not a valid XYZ address",
+        "refused": true,
+        "status": 422
+      },
+      {
+        "args": [
+          2,
+          4,
+          0
+        ],
+        "case": "x_out_of_range",
+        "code": "TILE_COORDINATES_INVALID",
+        "message": "the tile coordinate is not a valid XYZ address",
+        "refused": true,
+        "status": 422
+      },
+      {
+        "args": [
+          2,
+          0,
+          4
+        ],
+        "case": "y_out_of_range",
+        "code": "TILE_COORDINATES_INVALID",
+        "message": "the tile coordinate is not a valid XYZ address",
+        "refused": true,
+        "status": 422
+      },
+      {
+        "args": [
+          2,
+          -1,
+          0
+        ],
+        "case": "negative",
+        "code": "TILE_COORDINATES_INVALID",
+        "message": "the tile coordinate is not a valid XYZ address",
+        "refused": true,
+        "status": 422
+      }
+    ],
+    "outside_extent_returns_none": true
+  },
+  "source_memory_limit": {
+    "budget_mb": 4,
+    "code": "RASTER_TILE_SOURCE_LIMIT",
+    "leaks_storage_key": false,
+    "message": "the tile needs about 2352185 source pixels, above the 1048576-pixel configured memory budget, and no smaller overview exists",
+    "refused": true,
+    "status": 422,
+    "tile": {
+      "x": 71,
+      "y": 37,
+      "z": 7
+    }
+  }
+}

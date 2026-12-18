@@ -1,0 +1,291 @@
+{
+  "all_both_valid": {
+    "ours_vs_analytic_plane": {
+      "count": 1472,
+      "max": 1.5252156288170227e-05,
+      "mean": 7.618185054965611e-06,
+      "p95": 1.439027597882614e-05
+    },
+    "ours_vs_gdal": {
+      "count": 1472,
+      "max": 0.36102294921875,
+      "mean": 0.030364129854285198,
+      "p95": 0.07558898925781275
+    },
+    "pixels": 1472
+  },
+  "class_comparison": [
+    {
+      "class": "interior_all_four_valid",
+      "gdal_default_vs_analytic_plane": {
+        "count": 1470,
+        "max": 0.3610155051850654,
+        "mean": 0.030263170300142465,
+        "p95": 0.07303583550389589
+      },
+      "gdal_exact_vs_analytic_plane": {
+        "count": 1470,
+        "max": 0.3610155051850654,
+        "mean": 0.0302570181171989,
+        "p95": 0.07292232622743881
+      },
+      "ours_vs_analytic_plane": {
+        "count": 1470,
+        "max": 1.5252156288170227e-05,
+        "mean": 7.6249064109709494e-06,
+        "p95": 1.4390360817628789e-05
+      },
+      "ours_vs_gdal_default": {
+        "count": 1470,
+        "max": 0.36102294921875,
+        "mean": 0.030262714827141796,
+        "p95": 0.07303466796875
+      },
+      "ours_vs_gdal_exact_tolerance_0": {
+        "count": 1470,
+        "max": 0.36102294921875,
+        "mean": 0.03025665283203125,
+        "p95": 0.07292327880859376
+      },
+      "ours_vs_gdal_point_kernel_fixed_scale": {
+        "count": 1470,
+        "max": 0.0,
+        "mean": 0.0,
+        "p95": 0.0
+      },
+      "pixels_both_valid": 1470
+    },
+    {
+      "class": "edge_or_nodata_adjacent",
+      "gdal_default_vs_analytic_plane": {
+        "count": 2,
+        "max": 0.17422952423851257,
+        "mean": 0.10490616753918403,
+        "p95": 0.1672971885685797
+      },
+      "gdal_exact_vs_analytic_plane": {
+        "count": 2,
+        "max": 0.17334451447288757,
+        "mean": 0.10363968804699653,
+        "p95": 0.16637403183029845
+      },
+      "ours_vs_analytic_plane": {
+        "count": 2,
+        "max": 4.6707228875675355e-06,
+        "mean": 2.677988391042163e-06,
+        "p95": 4.471449437914998e-06
+      },
+      "ours_vs_gdal_default": {
+        "count": 2,
+        "max": 0.174224853515625,
+        "mean": 0.1049041748046875,
+        "p95": 0.16729278564453123
+      },
+      "ours_vs_gdal_exact_tolerance_0": {
+        "count": 2,
+        "max": 0.17333984375,
+        "mean": 0.1036376953125,
+        "p95": 0.16636962890624998
+      },
+      "ours_vs_gdal_point_kernel_fixed_scale": {
+        "count": 2,
+        "max": 0.0,
+        "mean": 0.0,
+        "p95": 0.0
+      },
+      "pixels_both_valid": 2
+    },
+    {
+      "class": "outside_footprint_but_both_valid",
+      "gdal_default_vs_analytic_plane": {
+        "count": 0,
+        "max": null,
+        "mean": null,
+        "p95": null
+      },
+      "gdal_exact_vs_analytic_plane": {
+        "count": 0,
+        "max": null,
+        "mean": null,
+        "p95": null
+      },
+      "ours_vs_analytic_plane": {
+        "count": 0,
+        "max": null,
+        "mean": null,
+        "p95": null
+      },
+      "ours_vs_gdal_default": {
+        "count": 0,
+        "max": null,
+        "mean": null,
+        "p95": null
+      },
+      "ours_vs_gdal_exact_tolerance_0": {
+        "count": 0,
+        "max": null,
+        "mean": null,
+        "p95": null
+      },
+      "ours_vs_gdal_point_kernel_fixed_scale": {
+        "count": 0,
+        "max": null,
+        "mean": null,
+        "p95": null
+      },
+      "pixels_both_valid": 0
+    }
+  ],
+  "conclusion": "The Mission 022 discrepancy is a resampling-kernel convention difference, not a TERRAMAP bilinear defect. TERRAMAP samples a fixed 2x2 point bilinear kernel at the exact pyproj source coordinate of each destination pixel centre and agrees with an independent analytic plane to float32 precision (max ~1.5e-5). GDAL's warp kernel widens the bilinear kernel when downsampling (here the target latitude pixel, 0.0004 deg, is coarser than the 30 m source pixel at ~60 N, ~0.00027 deg) to antialias; rasterio's default tolerance=0.125 is a separate small effect and the approximate transformer alone does not explain the result. With GDAL's downsampling kernel widening disabled (warp options XSCALE=1, YSCALE=1, tolerance=0), GDAL agrees with TERRAMAP on interior pixels to float32 precision. The two pixels adjacent to a source NoData cell are included separately: TERRAMAP renormalises over the remaining valid neighbours and matches the analytic renormalised value.",
+  "date": "2026-12-18",
+  "edge_outliers": [
+    {
+      "analytic_renormalised": 308.326695344551,
+      "col": 23,
+      "frac_col": 0.7046101892464023,
+      "frac_row": 0.15028609650520153,
+      "gdal": 308.1524658203125,
+      "gdal_minus_analytic": -0.17422952423851257,
+      "neighbours": {
+        "r0c0": {
+          "col": 31,
+          "row": 23,
+          "state": "inside"
+        },
+        "r0c1": {
+          "col": 32,
+          "row": 23,
+          "state": "inside"
+        },
+        "r1c0": {
+          "col": 31,
+          "row": 24,
+          "state": "inside"
+        },
+        "r1c1": {
+          "col": 32,
+          "row": 24,
+          "state": "source_nodata"
+        }
+      },
+      "ours": 308.3266906738281,
+      "ours_minus_analytic": -4.6707228875675355e-06,
+      "ours_minus_gdal": 0.174224853515625,
+      "row": 15,
+      "source_col": 31.704610189246402,
+      "source_row": 23.1502860965052
+    },
+    {
+      "analytic_renormalised": 310.97454765458986,
+      "col": 23,
+      "frac_col": 0.7047032439421557,
+      "frac_row": 0.6262083085874721,
+      "gdal": 310.93896484375,
+      "gdal_minus_analytic": -0.03558281083985548,
+      "neighbours": {
+        "r0c0": {
+          "col": 31,
+          "row": 24,
+          "state": "inside"
+        },
+        "r0c1": {
+          "col": 32,
+          "row": 24,
+          "state": "source_nodata"
+        },
+        "r1c0": {
+          "col": 31,
+          "row": 25,
+          "state": "inside"
+        },
+        "r1c1": {
+          "col": 32,
+          "row": 25,
+          "state": "inside"
+        }
+      },
+      "ours": 310.97454833984375,
+      "ours_minus_analytic": 6.852538945167908e-07,
+      "ours_minus_gdal": 0.03558349609375,
+      "row": 16,
+      "source_col": 31.704703243942156,
+      "source_row": 24.626208308587472
+    }
+  ],
+  "environment": {
+    "gdal": "3.12.2",
+    "numpy": "2.5.5",
+    "rasterio": "1.5.2"
+  },
+  "fixture": {
+    "nodata_cells_row_col": [
+      [
+        0,
+        0
+      ],
+      [
+        24,
+        32
+      ],
+      [
+        47,
+        63
+      ]
+    ],
+    "source_crs": "EPSG:32646",
+    "source_nodata": -9999.0,
+    "source_origin": [
+      500000.0,
+      2500000.0
+    ],
+    "source_pixel_size_m": 30.0,
+    "source_shape": [
+      48,
+      64
+    ],
+    "synthetic_plane": "f(row, col) = 250 + 0.75 * col + 1.5 * row, float32",
+    "target_crs": "EPSG:4326",
+    "target_resolution": [
+      0.0004,
+      -0.0004
+    ],
+    "target_shape": [
+      32,
+      46
+    ]
+  },
+  "grid_comparison": {
+    "destination_transform_identical": true,
+    "gdal_source_crs_srid": 32646,
+    "gdal_source_nodata": -9999.0,
+    "gdal_source_transform": [
+      30.0,
+      0.0,
+      500000.0,
+      0.0,
+      -30.0,
+      2500000.0
+    ],
+    "ours_height": 32,
+    "ours_origin": [
+      93.00000000000001,
+      22.60664690157294
+    ],
+    "ours_pixel_size": [
+      0.0004,
+      -0.0004
+    ],
+    "ours_width": 46
+  },
+  "mask_agreement": {
+    "analytic_nodata_pixels": 0,
+    "examples": [],
+    "gdal_mask_disagreement_pixels": 0,
+    "gdal_nodata_pixels": 0,
+    "ours_equals_analytic_mask": true,
+    "ours_nodata_pixels": 0
+  },
+  "mission": "023",
+  "purpose": "Investigate the Mission 022 bilinear reprojection discrepancy",
+  "recommended_action": "Change no product code. Do not call TERRAMAP's rendering equivalent to GDAL's default downsampling bilinear warp: state clearly that TERRAMAP uses fixed 2x2 point bilinear overview/window resampling, whereas GDAL widens the bilinear kernel for downsampling. For independent comparisons use an upsampling target grid, an analytic reference, or GDAL with XSCALE=1 and YSCALE=1. Use tolerance=0 when exact nearest/bilinear coordinates are required (rasterio's 0.125 px default approximate transformer caused two boundary-tie mismatches in the projected nearest-neighbour validation before it was set to 0). Keep the validation tolerance unchanged and record the comparison mode in the validation evidence."
+}

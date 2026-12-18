@@ -239,3 +239,40 @@ def test_no_source_nodata_requires_explicit_output_nodata():
     )
     out = reproject_window(plan, source, column=0, row=0, width=2, height=2)
     assert np.array_equal(out, np.zeros((2, 2, 1), dtype="uint8"))
+
+
+def test_return_mask_is_independent_of_value_equality_with_nodata():
+    # Valid interpolated values that happen to equal the nodata number stay
+    # valid; the mask comes from coordinates and source NoData, not value checks.
+    data = np.array([[-1.0, 1.0], [-1.0, 1.0]], dtype="float32")[:, :, np.newaxis]
+    source = FakeInput(
+        data, origin=(0.0, 2.0), pixel_size=(1.0, -1.0), srid=4326, nodata=0.0
+    )
+    # One output pixel covers the 2x2 source; its centre lands on the midpoint
+    # between the columns, so bilinear interpolation gives exactly 0.0, which
+    # equals the nodata value but is still a valid pixel.
+    plan = plan_reprojection(
+        source, target_srid=4326, resolution=(2.0, 2.0), method="bilinear",
+        categorical=False, extent=(0.0, 0.0, 2.0, 2.0),
+    )
+    values, mask = reproject_window(
+        plan, source, column=0, row=0, width=1, height=1, return_mask=True
+    )
+    assert values.shape == mask.shape == (1, 1, 1)
+    assert float(values[0, 0, 0]) == 0.0
+    assert bool(mask[0, 0, 0])
+    # A source pixel equal to nodata is invalid even if it is sampled.
+    data[1, 1, 0] = 99.0
+    source_with_hole = FakeInput(
+        data, origin=(0.0, 2.0), pixel_size=(1.0, -1.0), srid=4326, nodata=99.0
+    )
+    nearest = plan_reprojection(
+        source_with_hole, target_srid=4326, resolution=(1.0, 1.0), method="nearest",
+        categorical=True, extent=(0.0, 0.0, 2.0, 2.0),
+    )
+    _values3, mask3 = reproject_window(
+        nearest, source_with_hole, column=0, row=0, width=2, height=2, return_mask=True
+    )
+    assert not bool(mask3[1, 1, 0])
+    assert bool(mask3[0, 0, 0])
+    assert np.array_equal(nearest.nodata, source_with_hole.nodata)

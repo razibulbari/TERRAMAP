@@ -1,0 +1,354 @@
+{
+  "database": {
+    "alembic_version": "0019",
+    "name": "terramap_m023_smoke",
+    "server_version": "16.4 (Debian 16.4-1.pgdg110+2)"
+  },
+  "date": "2026-12-18",
+  "demo_lifecycle": {
+    "dataset_states": {
+      "categorical": {
+        "slug": "syn-04-raster-categorical",
+        "status": "published",
+        "version": "demo-0001"
+      },
+      "continuous": {
+        "slug": "syn-04-raster-continuous",
+        "status": "published",
+        "version": "demo-0001"
+      },
+      "projected": {
+        "slug": "syn-04-raster-projected",
+        "status": "published",
+        "version": "demo-0001"
+      },
+      "rgb": {
+        "slug": "syn-04-raster-rgb",
+        "status": "published",
+        "version": "demo-0001"
+      }
+    },
+    "derived": {
+      "categorical_range_mask": {
+        "asset_id": "dd160f95-1985-4afd-88da-5d208f44b4a9",
+        "operation": "range_mask",
+        "product_id": "d2ad30fb-479f-4c48-8d6d-1af64e11f72d",
+        "sha256": "c87f747295e439b03fe22244d06c4c86f0fddb9cdff6f13d641a872c3d500b0b",
+        "validation_passed": true
+      }
+    },
+    "jobs": {
+      "categorical_range_mask": {
+        "id": "33e831a8-fdb3-4cdc-84ab-1bbede4550f3",
+        "operation": "range_mask",
+        "status": "succeeded"
+      }
+    },
+    "layers": [
+      {
+        "asset_id": "dd160f95-1985-4afd-88da-5d208f44b4a9",
+        "display_order": 15,
+        "slug": "syn-m023-categorical-range-mask",
+        "status": "published",
+        "title": "Derived: synthetic categorical range mask (not real geography)"
+      },
+      {
+        "asset_id": "4a11670f-08fa-4796-b38f-4e47eb614981",
+        "display_order": 25,
+        "slug": "syn-m023-continuous-ramp",
+        "status": "published",
+        "title": "SYNTHETIC continuous terrain ramp (not real elevation)"
+      },
+      {
+        "asset_id": "09736a89-7065-41cc-96f7-cf5b5257821c",
+        "display_order": 35,
+        "slug": "syn-m023-rgb-composite",
+        "status": "published",
+        "title": "SYNTHETIC RGB gradient composite (not imagery)"
+      },
+      {
+        "asset_id": "85252cc9-8a0a-49d2-ba64-332d287f6b24",
+        "display_order": 45,
+        "slug": "syn-m023-projected-categorical",
+        "status": "published",
+        "title": "SYNTHETIC projected categorical grid, EPSG:32634 (not real geography)"
+      }
+    ],
+    "removed_objects": 0
+  },
+  "layer_delivery": {
+    "syn-m023-categorical-range-mask": {
+      "kind": "raster",
+      "observation_start": "2026-01-01",
+      "provenance": {
+        "job_id": "33e831a8-fdb3-4cdc-84ab-1bbede4550f3",
+        "operation": "range_mask",
+        "operation_version": "1.0.0",
+        "validation_passed": true
+      },
+      "publication_date": "2026-12-18",
+      "raster_bands": 1,
+      "raster_crs": "EPSG:4326",
+      "raster_dtype": "uint8",
+      "raster_nodata": 255.0,
+      "registry_status": 200,
+      "render_key": "2510b8afa113efb9",
+      "render_modes": [
+        "grayscale",
+        "ramp",
+        "categorical"
+      ],
+      "renderable": true,
+      "source_type": "xyz",
+      "synthetic_flag": true,
+      "tile_cache_control": "private, no-store",
+      "tile_has_etag": false,
+      "tile_opaque_pixels": 59477,
+      "tile_png_bytes": 1706,
+      "tile_png_decoded": true,
+      "tile_status": 200,
+      "tile_url_has_render_key": true,
+      "tile_vary": "Cookie, Origin",
+      "unavailable_reason": null
+    },
+    "syn-m023-continuous-ramp": {
+      "kind": "raster",
+      "observation_start": "2026-01-01",
+      "provenance": null,
+      "publication_date": "2026-12-18",
+      "raster_bands": 1,
+      "raster_crs": "EPSG:4326",
+      "raster_dtype": "float32",
+      "raster_nodata": -9999.0,
+      "registry_status": 200,
+      "render_key": "65521cf50a4b2dce",
+      "render_modes": [
+        "grayscale",
+        "ramp",
+        "categorical"
+      ],
+      "renderable": true,
+      "source_type": "xyz",
+      "synthetic_flag": true,
+      "tile_cache_control": "private, no-store",
+      "tile_has_etag": false,
+      "tile_opaque_pixels": 65536,
+      "tile_png_bytes": 2995,
+      "tile_png_decoded": true,
+      "tile_status": 200,
+      "tile_url_has_render_key": true,
+      "tile_vary": "Cookie, Origin",
+      "unavailable_reason": null
+    },
+    "syn-m023-projected-categorical": {
+      "kind": "raster",
+      "observation_start": "2026-01-01",
+      "provenance": null,
+      "publication_date": "2026-12-18",
+      "raster_bands": 1,
+      "raster_crs": "EPSG:32634",
+      "raster_dtype": "uint8",
+      "raster_nodata": 255.0,
+      "registry_status": 200,
+      "render_key": "fd5488c8a4d361cf",
+      "render_modes": [
+        "grayscale",
+        "ramp",
+        "categorical"
+      ],
+      "renderable": true,
+      "source_type": "xyz",
+      "synthetic_flag": true,
+      "tile_cache_control": "private, no-store",
+      "tile_has_etag": false,
+      "tile_opaque_pixels": 50104,
+      "tile_png_bytes": 2081,
+      "tile_png_decoded": true,
+      "tile_status": 200,
+      "tile_url_has_render_key": true,
+      "tile_vary": "Cookie, Origin",
+      "unavailable_reason": null
+    },
+    "syn-m023-rgb-composite": {
+      "kind": "raster",
+      "observation_start": "2026-01-01",
+      "provenance": null,
+      "publication_date": "2026-12-18",
+      "raster_bands": 3,
+      "raster_crs": "EPSG:4326",
+      "raster_dtype": "uint8",
+      "raster_nodata": 255.0,
+      "registry_status": 200,
+      "render_key": "fd3a286beb7f2b48",
+      "render_modes": [
+        "grayscale",
+        "ramp",
+        "categorical",
+        "rgb"
+      ],
+      "renderable": true,
+      "source_type": "xyz",
+      "synthetic_flag": true,
+      "tile_cache_control": "private, no-store",
+      "tile_has_etag": false,
+      "tile_opaque_pixels": 65536,
+      "tile_png_bytes": 3015,
+      "tile_png_decoded": true,
+      "tile_status": 200,
+      "tile_url_has_render_key": true,
+      "tile_vary": "Cookie, Origin",
+      "unavailable_reason": null
+    }
+  },
+  "manifest_consistency": {
+    "asset_qualification": "technically_qualified",
+    "ingestion_status": "passed",
+    "manifest_finding": {
+      "message": "expected assets: 1/1 required present; state complete",
+      "passed": true,
+      "rule_code": "VERSION_ASSETS_COMPLETE"
+    },
+    "manifest_findings": [
+      {
+        "message": "expected asset manifest is valid",
+        "passed": true,
+        "rule_code": "VERSION_ASSET_MANIFEST"
+      },
+      {
+        "message": "expected assets: 1/1 required present; state complete",
+        "passed": true,
+        "rule_code": "VERSION_ASSETS_COMPLETE"
+      },
+      {
+        "message": "all required assets are technically qualified",
+        "passed": true,
+        "rule_code": "VERSION_ASSET_QUALIFICATION"
+      },
+      {
+        "message": "asset checksums and sizes match the manifest",
+        "passed": true,
+        "rule_code": "VERSION_ASSET_CHECKSUMS"
+      },
+      {
+        "message": "asset CRS values are consistent",
+        "passed": true,
+        "rule_code": "VERSION_ASSET_CRS_CONSISTENT"
+      },
+      {
+        "message": "asset product version, date and resolution are consistent",
+        "passed": true,
+        "rule_code": "VERSION_ASSET_PRODUCT_CONSISTENT"
+      }
+    ],
+    "matching_manifest": {
+      "bands_conflicts": 0,
+      "complete": true,
+      "crs_conflicts": 0,
+      "grid_misalignments": 0,
+      "manifest_valid": true,
+      "profile_mismatches": 0,
+      "state": "complete"
+    },
+    "mismatch_manifest": {
+      "checksum_mismatches": 1,
+      "complete": false,
+      "manifest_valid": true,
+      "state": "incomplete"
+    },
+    "passed": true,
+    "validation_passed": true
+  },
+  "migrations": {
+    "heads": {
+      "command": "-m alembic heads",
+      "returncode": 0,
+      "stderr_tail": "",
+      "stdout_tail": "0019 (head)\n"
+    },
+    "seed": {
+      "command": "-m app.seed",
+      "returncode": 0,
+      "stderr_tail": "",
+      "stdout_tail": "seed complete: crs=4, license=9, publisher=4, region=17, dataset=4, dataset_version=4, settings=4\n"
+    },
+    "upgrade": {
+      "command": "-m alembic upgrade head",
+      "returncode": 0,
+      "stderr_tail": "e.migration] Running upgrade 0014 -> 0015, Processing pipeline: job lifecycle, derived products, provenance.\nINFO  [alembic.runtime.migration] Running upgrade 0015 -> 0016, Derived-product adoption and version integrity.\nINFO  [alembic.runtime.migration] Running upgrade 0016 -> 0017, Vector processing, staging and derived vector products.\nINFO  [alembic.runtime.migration] Running upgrade 0017 -> 0018, Vector provenance backend and the asset a map layer renders.\nINFO  [alembic.runtime.migration] Running upgrade 0018 -> 0019, Multi-asset dataset versions, asset provenance and approval evidence.\n",
+      "stdout_tail": ""
+    }
+  },
+  "mission": "023",
+  "passed": true,
+  "permissions": {
+    "analyst_registry_status": 200,
+    "analyst_render_update_status": 403,
+    "anonymous_layers_status": 200,
+    "anonymous_private_tile_status": 404,
+    "curator_layers_visible": 4,
+    "viewer_cookie_names": [
+      "terramap_session",
+      "terramap_csrf"
+    ],
+    "viewer_registry_status": 200,
+    "viewer_render_update_status": 403,
+    "viewer_tile": {
+      "cache_control": "private, no-store",
+      "consistent_bytes": true,
+      "first_cache": "hit",
+      "has_etag": false,
+      "second_cache": "hit",
+      "status": 200,
+      "vary": "Cookie, Origin"
+    }
+  },
+  "real_data_check": {
+    "all_licences_synthetic": true,
+    "assets_by_licence": {
+      "SYNTH-M023-DEMO": 6
+    },
+    "non_synthetic_bronze_assets": [],
+    "worldcover_or_copernicus_assets": 0
+  },
+  "render_config_update": {
+    "config_version_after": 2,
+    "config_version_before": 1,
+    "fresh_new_url_status": 200,
+    "fresh_png_bytes": 2585,
+    "fresh_png_decoded": true,
+    "old_tile_status": 200,
+    "render_key_changed": true,
+    "rendered_bytes_changed": true,
+    "source_profile_unchanged": true,
+    "stale_old_url_code": "RENDER_CONFIG_STALE",
+    "stale_old_url_status": 409,
+    "update_status": 200
+  },
+  "revocation_and_unpublish": {
+    "after_restore_status": 200,
+    "after_revoke_code": "NOT_FOUND",
+    "after_revoke_status": 404,
+    "after_unpublish_code": "NOT_FOUND",
+    "after_unpublish_status": 404,
+    "warm_cache": "hit",
+    "warm_status": 200
+  },
+  "synthetic_only": true,
+  "synthetic_only_guard": {
+    "blocked": true,
+    "ingest_synthetic_only_present": true,
+    "rule_codes": [
+      "INGEST_SYNTHETIC_ONLY"
+    ],
+    "status": "blocked"
+  },
+  "tile_request": {
+    "centre": [
+      20.05,
+      60.05
+    ],
+    "x": 4552,
+    "y": 2376,
+    "z": 13
+  }
+}

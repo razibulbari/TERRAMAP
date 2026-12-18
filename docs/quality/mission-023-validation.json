@@ -1,0 +1,160 @@
+{
+  "categorical_32634": {
+    "checks": {
+      "alpha_matches_gdal": true,
+      "analytic_pyproj_classes_exact": true,
+      "corner_transform_agrees": true,
+      "gdal_mismatches_only_at_pixel_boundary_ties": true,
+      "png_rgba": true,
+      "source_crs_reported": true
+    },
+    "comparison_vs_analytic_pyproj": {
+      "actual_opaque": 65536,
+      "alpha_mismatches": 0,
+      "color_mismatches_where_both_opaque": 0,
+      "expected_opaque": 65536,
+      "max_channel_difference": 0,
+      "mean_channel_difference": 0.0
+    },
+    "comparison_vs_gdal": {
+      "actual_opaque": 65536,
+      "alpha_mismatches": 0,
+      "color_mismatches_where_both_opaque": 0,
+      "expected_opaque": 65536,
+      "max_channel_difference": 0,
+      "mean_channel_difference": 0.0
+    },
+    "corner_transform_error_degrees": [
+      0.0,
+      0.0
+    ],
+    "fixture_sha256": "6f9befaa2e0082da8561ba31402f2c5009b34448bffca938e5cc7656b5dc6576",
+    "gdal_boundary_tie_max_distance_pixels": 0.0,
+    "gdal_boundary_tie_pixels": 0,
+    "note": "GDAL's approximate coordinate transformer can select the adjacent source cell when a destination pixel centre lies within ~2e-4 of a source pixel boundary; the analytic pyproj nearest reference matches the delivered tile exactly.",
+    "passed": true,
+    "reference": "analytic pyproj nearest grid + rasterio 1.5.2 / GDAL 3.12.2 warp 32634 -> 3857",
+    "tile": {
+      "x": 18208,
+      "y": 9506,
+      "z": 15
+    }
+  },
+  "categorical_4326": {
+    "checks": {
+      "edge_alpha_equals_gdal_nodata": true,
+      "edge_classes_match_gdal": true,
+      "hole_alpha_equals_gdal_nodata": true,
+      "hole_classes_match_gdal": true,
+      "hole_has_nodata_and_data": true,
+      "png_rgba_256": true
+    },
+    "edge_tile": {
+      "actual_opaque": 28672,
+      "alpha_mismatches": 0,
+      "color_mismatches_where_both_opaque": 0,
+      "expected_opaque": 28672,
+      "max_channel_difference": 0,
+      "mean_channel_difference": 0.0,
+      "tile": {
+        "x": 2275,
+        "y": 1188,
+        "z": 12
+      },
+      "transparent_pixels": 36864
+    },
+    "fixture_sha256": "db946cabcf21e5c13ffbd9fea1e41a45173f74d38e43778fbb28bc78825c0de4",
+    "hole_tile": {
+      "actual_opaque": 49476,
+      "alpha_mismatches": 0,
+      "alpha_zero_pixels": 16060,
+      "color_mismatches_where_both_opaque": 0,
+      "expected_opaque": 49476,
+      "max_channel_difference": 0,
+      "mean_channel_difference": 0.0,
+      "no_data_pixels_in_tile": 16060,
+      "png": {
+        "format": "PNG",
+        "mode": "RGBA",
+        "size": [
+          256,
+          256
+        ]
+      },
+      "tile": {
+        "x": 4552,
+        "y": 2376,
+        "z": 13
+      }
+    },
+    "passed": true,
+    "reference": "rasterio 1.5.2 / GDAL 3.12.2 nearest warp"
+  },
+  "continuous_ramp_bilinear": {
+    "checks": {
+      "analytic_alpha_matches_interior": true,
+      "analytic_ramp_colors_within_one_unit": true,
+      "png_rgba": true,
+      "tile_has_opaque_data": true
+    },
+    "color_mismatch_note": "A channel can differ by one 8-bit unit only when the continuous value lands within float32 rounding of a half-integer display colour; 2 pixels of 65 536 were observed here.",
+    "color_mismatches": 2,
+    "fixture_sha256": "578513cb6437251d6a26835dc05cc61b58c290e8ee13d7fa459af8cff69ea2e6",
+    "gdal_bilinear_report": {
+      "compared": 65536,
+      "edge_max_abs_difference": null,
+      "edge_pixels": 0,
+      "interior_max_abs_difference": 1.0755958044228464e-05,
+      "interior_mean_abs_difference": 3.928026315321714e-06,
+      "interior_pixels": 65536,
+      "max_abs_difference_vs_analytic": 1.0755958044228464e-05,
+      "mean_abs_difference_vs_analytic": 3.928026315321714e-06
+    },
+    "interior_pixels": 65536,
+    "max_analytic_channel_difference": 1,
+    "opaque_pixels": 65536,
+    "passed": true,
+    "reference": "analytic linear plane + pyproj inverse pixel centres + independent ramp stops",
+    "tile": {
+      "x": 291343,
+      "y": 152107,
+      "z": 19
+    },
+    "transparent_pixels": 0
+  },
+  "date": "2026-12-18",
+  "environment": {
+    "gdal": "3.12.2",
+    "numpy": "2.5.5",
+    "pillow": "13.0.0",
+    "python": "3.14.5",
+    "rasterio": "1.5.2"
+  },
+  "mission": "023",
+  "passed": true,
+  "production_dependency_note": "rasterio, GDAL, Pillow and pyproj are test-time reference tools only; the production application does not import rasterio, GDAL or Pillow.",
+  "purpose": "Independent validation of on-demand XYZ raster tile delivery",
+  "rgb_4326": {
+    "checks": {
+      "band_order_and_alpha_match_gdal": true,
+      "composite_has_data": true,
+      "png_rgba": true
+    },
+    "comparison": {
+      "actual_opaque": 65536,
+      "alpha_mismatches": 0,
+      "color_mismatches_where_both_opaque": 0,
+      "expected_opaque": 65536,
+      "max_channel_difference": 0,
+      "mean_channel_difference": 0.0
+    },
+    "fixture_sha256": "d60af93f4104cb4df87c304b03dc447eca861939548b2a089f1f0a0364e8bb73",
+    "passed": true,
+    "reference": "rasterio per-band nearest warp, independent RGBA composition",
+    "tile": {
+      "x": 145671,
+      "y": 76053,
+      "z": 18
+    }
+  }
+}

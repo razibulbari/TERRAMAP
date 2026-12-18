@@ -163,3 +163,87 @@ describe("layer registry", () => {
     expect(formatCoordinate(Number.NaN, 1)).toBe("—");
   });
 });
+
+describe("raster layer registry", () => {
+  const raster = layer({
+    slug: "raster",
+    title: "Raster",
+    kind: "raster",
+    geometry_type: null,
+    source: {
+      type: "xyz",
+      url: "/api/v1/layers/raster/tiles/{z}/{x}/{y}.png?v=abc",
+    },
+    tile: {
+      mode: "on_demand",
+      format: "png",
+      cache_policy: "private_no_store",
+      min_zoom: 0,
+      max_zoom: 18,
+    },
+    render: {
+      config: { mode: "categorical", band: 0, categories: [{ value: 1, color: "#4fb3a0" }] },
+      config_version: 1,
+      key: "abc",
+      modes: ["grayscale", "ramp", "categorical"],
+      ramps: ["greys"],
+      resampling: ["nearest", "bilinear"],
+    },
+  });
+
+  it("accepts a published XYZ raster source", () => {
+    expect(isDrawable(raster)).toBe(true);
+    expect(isDrawable({ ...raster, source: { type: "xyz", url: null } })).toBe(false);
+  });
+
+  it("builds a raster source and layer, forcing nearest for categorical data", () => {
+    const specs = buildLayerSpecs(
+      [raster],
+      { raster: { visible: true, opacity: 60 } },
+      "dark",
+      {},
+    );
+    expect(specs).toHaveLength(1);
+    const spec = specs[0];
+    if (!spec) throw new Error("expected one layer spec");
+    expect(spec.source.type).toBe("raster");
+    if (spec.source.type !== "raster") throw new Error("expected a raster source");
+    expect(spec.source.tileSize).toBe(256);
+    expect(spec.source.tiles?.[0]).toContain("/api/v1/layers/raster/tiles/{z}/{x}/{y}.png?v=abc");
+    expect(spec.layer.type).toBe("raster");
+    const paint = (spec.layer as { paint?: Record<string, unknown> }).paint ?? {};
+    expect(paint["raster-opacity"]).toBeCloseTo(0.6);
+    expect(paint["raster-resampling"]).toBe("nearest");
+  });
+
+  it("uses linear display resampling only for a continuous bilinear configuration", () => {
+    const continuous = {
+      ...raster,
+      render: {
+        ...raster.render!,
+        config: {
+          mode: "ramp" as const,
+          band: 0,
+          ramp: "terrain",
+          display_min: 0,
+          display_max: 10,
+          resampling: "bilinear" as const,
+        },
+      },
+    };
+    const specs = buildLayerSpecs(
+      [continuous],
+      { raster: { visible: true, opacity: 100 } },
+      "dark",
+      {},
+    );
+    const paint = (specs[0]?.layer as { paint?: Record<string, unknown> } | undefined)?.paint ?? {};
+    expect(paint["raster-resampling"]).toBe("linear");
+  });
+
+  it("explains new raster refusal reasons", () => {
+    expect(reasonText("RASTER_RENDER_CONFIG_MISSING")).toMatch(/display configuration/);
+    expect(reasonText("CRS_UNKNOWN")).toMatch(/no declared CRS/);
+    expect(reasonText("REPROJECTION_VERTICAL_NOT_SUPPORTED")).toMatch(/V-02/);
+  });
+});

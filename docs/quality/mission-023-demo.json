@@ -1,0 +1,98 @@
+{
+  "accounts": {
+    "analyst": "demo.analyst@terramap.local",
+    "curator": "demo.curator@terramap.local",
+    "viewer": "demo.viewer@terramap.local"
+  },
+  "dataset": {
+    "categorical": {
+      "slug": "syn-04-raster-categorical",
+      "status": "published",
+      "version": "demo-0001"
+    },
+    "continuous": {
+      "slug": "syn-04-raster-continuous",
+      "status": "published",
+      "version": "demo-0001"
+    },
+    "projected": {
+      "slug": "syn-04-raster-projected",
+      "status": "published",
+      "version": "demo-0001"
+    },
+    "rgb": {
+      "slug": "syn-04-raster-rgb",
+      "status": "published",
+      "version": "demo-0001"
+    }
+  },
+  "derived": {
+    "categorical_range_mask": {
+      "asset_id": "20824960-f292-490a-aece-5fb744e5bfc2",
+      "operation": "range_mask",
+      "product_id": "4e86350c-d07c-44bd-9ec8-6c62a2a92bea",
+      "sha256": "c87f747295e439b03fe22244d06c4c86f0fddb9cdff6f13d641a872c3d500b0b",
+      "validation_passed": true
+    }
+  },
+  "fixtures": {
+    "categorical": {
+      "sha256": "8ee985f9a2f0cfe999d595a5ce0dc9b7bb78c4da34fb8542a1b4ece7943e1497",
+      "size_bytes": 9576,
+      "srid": 4326
+    },
+    "continuous": {
+      "sha256": "87e6fe4dcccf8b13099e5ae7fc589b7472a775f5b855c842f5d27a3977c55e14",
+      "size_bytes": 37226,
+      "srid": 4326
+    },
+    "projected": {
+      "sha256": "bbb4ac32973542851e48c697fdcb9d51b078aeafabccf4e3589009f3cb84ca19",
+      "size_bytes": 9576,
+      "srid": 32634
+    },
+    "rgb": {
+      "sha256": "fa2399529e9b4a5f7da7f1ce3e9790b0132511dff7c2e50faca7c7c3dda3115a",
+      "size_bytes": 12644,
+      "srid": 4326
+    }
+  },
+  "jobs": {
+    "categorical_range_mask": {
+      "id": "bf3ed125-319d-44a6-b923-734421368d0b",
+      "operation": "range_mask",
+      "status": "succeeded"
+    }
+  },
+  "layers": [
+    {
+      "asset_id": "20824960-f292-490a-aece-5fb744e5bfc2",
+      "display_order": 15,
+      "slug": "syn-m023-categorical-range-mask",
+      "status": "published",
+      "title": "Derived: synthetic categorical range mask (not real geography)"
+    },
+    {
+      "asset_id": "00cb6d57-f4cb-4c10-b8d1-0fa88ac59256",
+      "display_order": 25,
+      "slug": "syn-m023-continuous-ramp",
+      "status": "published",
+      "title": "SYNTHETIC continuous terrain ramp (not real elevation)"
+    },
+    {
+      "asset_id": "480f96d2-c0d4-4eaa-9064-d956e4f20c29",
+      "display_order": 35,
+      "slug": "syn-m023-rgb-composite",
+      "status": "published",
+      "title": "SYNTHETIC RGB gradient composite (not imagery)"
+    },
+    {
+      "asset_id": "76b482fe-b3a3-4570-833d-9e435155d832",
+      "display_order": 45,
+      "slug": "syn-m023-projected-categorical",
+      "status": "published",
+      "title": "SYNTHETIC projected categorical grid, EPSG:32634 (not real geography)"
+    }
+  ],
+  "removed_objects": 0
+}

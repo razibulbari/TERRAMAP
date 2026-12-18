@@ -4,6 +4,24 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MapLayer } from "../../lib/api";
 import { MapWorkspace } from "./MapWorkspace";
 
+const auth = vi.hoisted(() => ({ roles: ["curator"] as string[] }));
+
+vi.mock("../../app/AuthProvider", () => ({
+  useAuth: () => ({
+    state: {
+      status: "authenticated",
+      actor: {
+        id: "00000000-0000-0000-0000-000000000001",
+        email: "curator@terramap.local",
+        roles: auth.roles,
+        is_service: false,
+      },
+    },
+    login: vi.fn(),
+    logout: vi.fn(),
+  }),
+}));
+
 type Handler = (event?: unknown) => void;
 
 class FakeMap {
@@ -139,6 +157,75 @@ const UNSUPPORTED: MapLayer = {
   unavailable_reason: "RASTER_SERVING_NOT_IMPLEMENTED",
 };
 
+const RASTER: MapLayer = {
+  ...DRAWABLE,
+  slug: "syn-m023-raster",
+  title: "SYNTHETIC raster surface",
+  kind: "raster",
+  geometry_type: null,
+  display_order: 5,
+  version: {
+    label: "v0.1",
+    status: "published",
+    crs: "EPSG:32634",
+    observation_start: "2024-01-01",
+    observation_end: "2024-12-31",
+    publication_date: "2025-02-03",
+    resolution_text: "30 m synthetic grid",
+  },
+  tile: {
+    mode: "on_demand",
+    format: "png",
+    cache_policy: "private_no_store",
+    min_zoom: 0,
+    max_zoom: 20,
+  },
+  source: {
+    type: "xyz",
+    url: "/api/v1/layers/syn-m023-raster/tiles/{z}/{x}/{y}.png?v=abc123",
+  },
+  legend: {
+    kind: "categories",
+    entries: [
+      { label: "Synthetic class 1", color: "#4fb3a0", value: 1 },
+      { label: "Synthetic class 2", color: "#6aa8d8", value: 2 },
+    ],
+  },
+  origin: "source",
+  asset_format: "GEOTIFF",
+  asset_sha256: "a".repeat(64),
+  raster: {
+    width: 128,
+    height: 128,
+    bands: 1,
+    dtype: "uint8",
+    nodata: 255,
+    crs: "EPSG:32634",
+    origin: [431000, 6653000],
+    pixel_size: [30, -30],
+    resolution_x: 30,
+    resolution_y: 30,
+    source_role: "source",
+    derived: null,
+  },
+  render: {
+    config: {
+      mode: "categorical",
+      band: 0,
+      categories: [
+        { value: 1, color: "#4fb3a0", label: "Class 1" },
+        { value: 2, color: "#6aa8d8", label: "Class 2" },
+      ],
+      resampling: "nearest",
+    },
+    config_version: 1,
+    key: "abc123",
+    modes: ["grayscale", "ramp", "categorical", "rgb"],
+    ramps: ["greys", "terrain"],
+    resampling: ["nearest", "bilinear"],
+  },
+};
+
 function geoJson() {
   return {
     layer: "syn-demo-grid",
@@ -149,13 +236,29 @@ function geoJson() {
   };
 }
 
-function mockFetch(options: { layers?: MapLayer[] | "fail"; dataFail?: boolean } = {}) {
+function mockFetch(
+  options: {
+    layers?: MapLayer[] | "fail";
+    dataFail?: boolean;
+    renderUpdate?: (url: string, init?: RequestInit) => MapLayer;
+  } = {},
+) {
   const calls: string[] = [];
+  const requestCalls: { url: string; init?: RequestInit }[] = [];
   vi.stubGlobal(
     "fetch",
-    vi.fn((input: RequestInfo | URL) => {
+    vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
       calls.push(url);
+      requestCalls.push({ url, init });
+      if (init?.method === "PUT" && url.endsWith("/render") && options.renderUpdate) {
+        return Promise.resolve(
+          new Response(JSON.stringify(options.renderUpdate(url, init)), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          }),
+        );
+      }
       if (options.layers === "fail" && url.endsWith("/layers")) {
         return Promise.resolve(
           new Response(JSON.stringify({ detail: "boom", code: "INTERNAL_ERROR" }), {
@@ -185,7 +288,7 @@ function mockFetch(options: { layers?: MapLayer[] | "fail"; dataFail?: boolean }
       return Promise.resolve(new Response("{}", { status: 404 }));
     }),
   );
-  return calls;
+  return Object.assign(calls, { requests: requestCalls });
 }
 
 async function ready(): Promise<FakeMap> {
@@ -317,5 +420,177 @@ describe("map workspace", () => {
     expect(map.zoomed).toBe("out");
     fireEvent.click(screen.getByRole("button", { name: "Reset view to the whole world" }));
     expect(map.zoomed).toBe("reset");
+  });
+});
+
+describe("raster layer workspace", () => {
+  it("draws a published raster layer as a MapLibre raster source and removes it on toggle", async () => {
+    mockFetch({ layers: [RASTER] });
+    render(<MapWorkspace />);
+    const map = await ready();
+
+    await waitFor(() => expect(map.getLayer("tm-lyr-syn-m023-raster")).toBeTruthy());
+    const source = map.getSource("tm-src-syn-m023-raster") as
+      | { type?: string; tiles?: string[]; tileSize?: number }
+      | undefined;
+    expect(source?.type).toBe("raster");
+    expect(source?.tileSize).toBe(256);
+    expect(source?.tiles?.[0]).toContain(
+      "/api/v1/layers/syn-m023-raster/tiles/{z}/{x}/{y}.png?v=abc123",
+    );
+    const layer = map.getLayer("tm-lyr-syn-m023-raster") as
+      | { type?: string; paint?: Record<string, unknown> }
+      | undefined;
+    expect(layer?.type).toBe("raster");
+    expect(layer?.paint?.["raster-opacity"]).toBe(1);
+    expect(layer?.paint?.["raster-resampling"]).toBe("nearest");
+
+    fireEvent.click(screen.getByRole("checkbox", { name: /SYNTHETIC raster surface/ }));
+    await waitFor(() => expect(map.getLayer("tm-lyr-syn-m023-raster")).toBeFalsy());
+  });
+
+  it("shows raster metadata, separates observation and publication dates, and changes opacity", async () => {
+    mockFetch({ layers: [RASTER] });
+    render(<MapWorkspace />);
+    const map = await ready();
+    await waitFor(() => expect(map.getLayer("tm-lyr-syn-m023-raster")).toBeTruthy());
+
+    fireEvent.click(screen.getByRole("button", { name: /Details for SYNTHETIC raster surface/ }));
+    expect(await screen.findByText("2024-01-01 to 2024-12-31")).toBeInTheDocument();
+    expect(screen.getByText("2025-02-03")).toBeInTheDocument();
+    expect(screen.getByText("Observation date")).toBeInTheDocument();
+    expect(screen.getByText("Publication date")).toBeInTheDocument();
+    expect(screen.getAllByText("EPSG:32634").length).toBeGreaterThan(0);
+    expect(screen.getByText("128 × 128 pixels")).toBeInTheDocument();
+    expect(screen.getByText("uint8")).toBeInTheDocument();
+    expect(screen.queryByText("Not declared")).not.toBeInTheDocument();
+    expect(screen.getByText(/source asset/)).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Opacity for SYNTHETIC raster surface"), {
+      target: { value: "35" },
+    });
+    await waitFor(() => {
+      const spec = map.getLayer("tm-lyr-syn-m023-raster") as
+        | { paint?: Record<string, number> }
+        | undefined;
+      expect(spec?.paint?.["raster-opacity"]).toBeCloseTo(0.35);
+    });
+  });
+
+  it("removes a layer from the workspace, restores it, and resets layer state", async () => {
+    mockFetch({ layers: [RASTER] });
+    render(<MapWorkspace />);
+    const map = await ready();
+    await waitFor(() => expect(map.getLayer("tm-lyr-syn-m023-raster")).toBeTruthy());
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /Remove SYNTHETIC raster surface from the workspace/ }),
+    );
+    await waitFor(() => expect(map.getLayer("tm-lyr-syn-m023-raster")).toBeFalsy());
+    expect(screen.getByText("Removed from this workspace")).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /Restore SYNTHETIC raster surface to the workspace/ }),
+    );
+    await waitFor(() => expect(map.getLayer("tm-lyr-syn-m023-raster")).toBeTruthy());
+
+    fireEvent.change(screen.getByLabelText("Opacity for SYNTHETIC raster surface"), {
+      target: { value: "25" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Reset layer/ }));
+    await waitFor(() => {
+      const spec = map.getLayer("tm-lyr-syn-m023-raster") as
+        | { paint?: Record<string, number> }
+        | undefined;
+      expect(spec?.paint?.["raster-opacity"]).toBeCloseTo(1);
+    });
+  });
+
+  it("updates the display configuration and reloads the raster source with the new render key", async () => {
+    const updated: MapLayer = {
+      ...RASTER,
+      source: {
+        type: "xyz",
+        url: "/api/v1/layers/syn-m023-raster/tiles/{z}/{x}/{y}.png?v=def456",
+      },
+      render: {
+        ...RASTER.render!,
+        config_version: 2,
+        key: "def456",
+        config: {
+          mode: "ramp",
+          band: 0,
+          ramp: "terrain",
+          display_min: 0,
+          display_max: 200,
+          resampling: "nearest",
+        },
+      },
+    };
+    const calls = mockFetch({
+      layers: [RASTER],
+      renderUpdate: () => updated,
+    });
+    render(<MapWorkspace />);
+    const map = await ready();
+    await waitFor(() => expect(map.getLayer("tm-lyr-syn-m023-raster")).toBeTruthy());
+
+    fireEvent.click(screen.getByRole("button", { name: /Details for SYNTHETIC raster surface/ }));
+    fireEvent.change(screen.getByLabelText("Rendering mode"), { target: { value: "ramp" } });
+    fireEvent.change(screen.getByLabelText("Color ramp"), { target: { value: "terrain" } });
+    fireEvent.change(screen.getByLabelText("Display minimum"), { target: { value: "0" } });
+    fireEvent.change(screen.getByLabelText("Display maximum"), { target: { value: "200" } });
+    fireEvent.click(screen.getByRole("button", { name: /Apply display configuration/ }));
+
+    await waitFor(() =>
+      expect(screen.getByText(/Display configuration version 2 applied/)).toBeInTheDocument(),
+    );
+    const put = calls.requests.find((call) => call.init?.method === "PUT");
+    expect(put?.url).toContain("/layers/syn-m023-raster/render");
+    expect(JSON.parse(String(put?.init?.body))).toMatchObject({
+      config: { mode: "ramp", ramp: "terrain", display_min: 0, display_max: 200 },
+    });
+    await waitFor(() => {
+      const source = map.getSource("tm-src-syn-m023-raster") as { tiles?: string[] } | undefined;
+      expect(source?.tiles?.[0]).toContain("?v=def456");
+    });
+    // The confirmation must survive the prop refresh that follows the update.
+    await waitFor(() =>
+      expect(screen.getByText(/Display configuration version 2 applied/)).toBeInTheDocument(),
+    );
+    expect(screen.getByText(/config v2/)).toBeInTheDocument();
+  });
+
+  it("shows a loading state and a tile error without failing the map engine", async () => {
+    mockFetch({ layers: [RASTER] });
+    render(<MapWorkspace />);
+    const map = await ready();
+    await waitFor(() => expect(map.getLayer("tm-lyr-syn-m023-raster")).toBeTruthy());
+
+    map.emit("sourcedataloading", { sourceId: "tm-src-syn-m023-raster" });
+    expect(await screen.findByText("loading tiles")).toBeInTheDocument();
+    map.emit("error", {
+      sourceId: "tm-src-syn-m023-raster",
+      error: { name: "Error", message: "tile endpoint refused" },
+    });
+    expect(await screen.findByText("tile error")).toBeInTheDocument();
+    expect(screen.getByText(/A tile request failed: tile endpoint refused/)).toBeInTheDocument();
+    expect(screen.getByText("map ready")).toBeInTheDocument();
+  });
+
+  it("shows read-only rendering controls for a viewer", async () => {
+    auth.roles = ["viewer"];
+    mockFetch({ layers: [RASTER] });
+    try {
+      render(<MapWorkspace />);
+      await ready();
+      fireEvent.click(screen.getByRole("button", { name: /Details for SYNTHETIC raster surface/ }));
+      expect(
+        await screen.findByText(/Changing the published display configuration needs a curator/),
+      ).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Apply display configuration/ })).toBeNull();
+    } finally {
+      auth.roles = ["curator"];
+    }
   });
 });
