@@ -15,7 +15,10 @@ from app.db.session import get_session
 from app.modules.catalog import curation
 from app.modules.catalog.schemas import (
     CurationDatasetOut,
+    LayerCreateIn,
+    LayerCreateOut,
     LicenceCurationOut,
+    LicenceEvidenceIn,
     LicencePermissionIn,
     LicenceReviewIn,
     PublishResultOut,
@@ -61,6 +64,24 @@ def review_licence(
         evidence_reference=payload.evidence_reference,
         actor=actor,
         ip=_ip(request),
+    )
+
+
+@router.post(
+    "/licences/{code}/evidence",
+    response_model=LicenceCurationOut,
+    summary="Record cited licence evidence without deciding the licence",
+    dependencies=[Depends(require_csrf)],
+)
+def record_licence_evidence(
+    code: str,
+    payload: LicenceEvidenceIn,
+    request: Request,
+    actor: Actor = Depends(get_actor),
+    session: Session = Depends(get_session),
+) -> LicenceCurationOut:
+    return curation.record_licence_evidence(
+        session, code=code, payload=payload, actor=actor, ip=_ip(request)
     )
 
 
@@ -156,3 +177,23 @@ def publish_version(
     session: Session = Depends(get_session),
 ) -> PublishResultOut:
     return curation.publish_version(session, slug=slug, label=label, actor=actor, ip=_ip(request))
+
+
+@router.post(
+    "/datasets/{slug}/versions/{label}/layers",
+    response_model=LayerCreateOut,
+    status_code=201,
+    summary="Create a published MapLibre vector layer for a published version",
+    dependencies=[Depends(require_csrf)],
+)
+def create_vector_layer(
+    slug: str,
+    label: str,
+    payload: LayerCreateIn,
+    request: Request,
+    actor: Actor = Depends(get_actor),
+    session: Session = Depends(get_session),
+) -> LayerCreateOut:
+    return curation.create_vector_layer(
+        session, slug=slug, label=label, payload=payload, actor=actor, ip=_ip(request)
+    )

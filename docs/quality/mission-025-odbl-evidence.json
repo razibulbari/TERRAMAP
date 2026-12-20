@@ -1,0 +1,64 @@
+{
+  "prepared_at": "2026-12-20",
+  "licence_code": "ODbL-1.0",
+  "status": "prepared_for_human_curator_not_posted",
+  "note": "Evidence payloads matching POST /api/v1/curation/licences/ODbL-1.0/evidence. Posting records citations only; it never approves the licence or grants permissions. No automatic approval is created by this file.",
+  "evidence": [
+    {
+      "topic": "osm_copyright_attribution",
+      "title": "OpenStreetMap copyright and licence page",
+      "source_url": "https://www.openstreetmap.org/copyright",
+      "accessed_on": "2026-12-20",
+      "finding": "OSM data is offered under the Open Database License (ODbL) 1.0. Credit must read (c) OpenStreetMap contributors and link to the copyright page. Adapted databases made public must be offered under the same licence. This supports attribution planning but does not approve any permission by itself.",
+      "supports": ["internal_view", "public_view"]
+    },
+    {
+      "topic": "odbl_1_0_text",
+      "title": "Open Data Commons Open Database License (ODbL) 1.0",
+      "source_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "accessed_on": "2026-12-20",
+      "finding": "Full licence text. Public use of a database or adapted database carries attribution, notice-retention and share-alike obligations; distributing the database or an adapted database requires compliance with the ODbL notice/offer terms. A human curator must assess which outputs are extracts, adapted databases or produced works.",
+      "supports": ["internal_analysis", "public_download", "redistribution"]
+    },
+    {
+      "topic": "osm_attribution_guidelines",
+      "title": "OSMF Attribution Guidelines",
+      "source_url": "https://osmfoundation.org/wiki/Licence/Attribution_Guidelines",
+      "accessed_on": "2026-12-20",
+      "finding": "Attribution must be visible to the audience, credit OpenStreetMap contributors and link to the copyright/licence. The package metadata already contains the credit; the MapLibre workspace must display it before any public view is approved.",
+      "supports": ["public_view", "redistribution"]
+    },
+    {
+      "topic": "osm_legal_faq",
+      "title": "OSMF Licence and Legal FAQ",
+      "source_url": "https://osmfoundation.org/wiki/Licence/Licence_and_Legal_FAQ",
+      "accessed_on": "2026-12-20",
+      "finding": "FAQ distinguishes internal use, produced works and derivative databases. Internal platform processing is not the same as publishing an adapted database; share-alike can attach when an adapted database is made public. This is guidance, not a legal opinion.",
+      "supports": ["internal_analysis"]
+    },
+    {
+      "topic": "osm_community_guidelines",
+      "title": "OSMF Community Guidelines",
+      "source_url": "https://osmfoundation.org/wiki/Licence/Community_Guidelines",
+      "accessed_on": "2026-12-20",
+      "finding": "Community interpretation of produced works and derivative databases. TERRAMAP conservatively treats the five-feature GeoJSON extract and any joined/extracted tabular output as ODbL-relevant data, not automatically as a produced work.",
+      "supports": ["internal_analysis", "redistribution"]
+    },
+    {
+      "topic": "osm_produced_work_guideline",
+      "title": "OSMF Produced Work Guideline",
+      "source_url": "https://osmfoundation.org/wiki/Licence/Community_Guidelines/Produced_Work_-_Guideline",
+      "accessed_on": "2026-12-20",
+      "finding": "Rendered maps and tiles may be produced works, but the underlying data remains ODbL-governed and attribution is still required. A rendered map view does not turn a downloadable GeoJSON/CSV extract into a produced work.",
+      "supports": ["public_view"]
+    },
+    {
+      "topic": "osm_trivial_transformations_proposal",
+      "title": "OSMF Trivial Transformations Guideline (proposal stage)",
+      "source_url": "https://osmfoundation.org/wiki/Licence/Community_Guidelines/Trivial_Transformations_-_Guideline",
+      "accessed_on": "2026-12-20",
+      "finding": "Proposal-stage guidance only, not a settled rule and not relied on as an exemption. TERRAMAP does not claim that selecting or transforming five OSM features removes ODbL obligations; the curator must decide conservatively.",
+      "supports": ["internal_analysis"]
+    }
+  ]
+}

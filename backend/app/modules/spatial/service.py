@@ -88,12 +88,28 @@ class RepairResult:
 
 def capabilities(session: Session) -> dict[str, Any]:
     """Report what this PostGIS build supports. Used by tests and operations."""
-    row = session.execute(
-        text(
-            "SELECT postgis_full_version(), postgis_lib_version(), "
-            "postgis_geos_version(), postgis_proj_version()"
-        )
-    ).one()
+    # Some PostGIS/PROJ builds (observed with PostGIS 3.7.0 and PROJ 9.8.1)
+    # leave the backend PROJ context unusable after `postgis_full_version()` or
+    # `postgis_proj_version()` is called following an ST_Transform, so later
+    # transforms fail with code 4096. Probe the version on a short-lived direct
+    # connection that is discarded immediately, leaving the pooled session's
+    # PROJ context untouched.
+    from sqlalchemy import create_engine
+    from sqlalchemy.pool import NullPool
+
+    bind = session.get_bind()
+    engine = getattr(bind, "engine", bind)
+    probe = create_engine(engine.url, poolclass=NullPool)
+    try:
+        with probe.connect() as probe_connection:
+            row = probe_connection.execute(
+                text(
+                    "SELECT postgis_full_version(), postgis_lib_version(), "
+                    "postgis_geos_version(), postgis_proj_version()"
+                )
+            ).one()
+    finally:
+        probe.dispose()
     geography = session.scalar(
         text("SELECT count(*) FROM pg_type WHERE typname = 'geography'")
     )

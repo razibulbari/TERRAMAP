@@ -33,6 +33,7 @@ from app.modules.reference.models import (
     Setting,
 )
 from app.modules.regions.models import Region
+from app.modules.temporal import models as _temporal_models  # noqa: F401 - mapper registry
 
 PERMISSION_ACTIONS = (
     "internal_view",

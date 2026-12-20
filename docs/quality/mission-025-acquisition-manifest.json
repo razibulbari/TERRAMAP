@@ -1,0 +1,401 @@
+{
+  "schema_version": "1.0",
+  "manifest_id": "mission-025-khulna-district-acquisition-plan",
+  "created": "2026-12-20",
+  "created_by": "backend/scripts/mission025_acquisition.py",
+  "status": "planning_only_no_new_downloads_no_approvals",
+  "scope": {
+    "name": "Khulna District pilot and future Bangladesh expansion",
+    "planning_bbox": [
+      89.0,
+      21.6,
+      89.9,
+      23.0
+    ],
+    "planning_bbox_note": "Provisional planning envelope only; not an authoritative administrative boundary.",
+    "boundary_status": "blocked",
+    "district_scale_ready": false,
+    "blocked_reasons": [
+      "No real licence has been approved.",
+      "Khulna administrative boundary (9+1 vs 9+5) is not resolved for publication.",
+      "No district-scale dataset has been acquired or qualified."
+    ]
+  },
+  "expansion": {
+    "current_scope": "single five-feature Khulna OSM pilot snapshot (unapproved)",
+    "next_levels": [
+      "Khulna District",
+      "Khulna Division",
+      "Bangladesh national"
+    ],
+    "rules": [
+      "Reuse this manifest shape per administrative level; never infer a boundary from a planning bbox.",
+      "One manifest binds exact source bytes, licence evidence, subset definition, schema, CRS and storage estimate.",
+      "Automatic acquisition stays denied until the licence is approved and the download/integrity record is complete.",
+      "Duplicate detection covers source_id, dataset_slug+version_label, url+version and content SHA-256."
+    ],
+    "do_not": [
+      "Do not bulk-download large national datasets without a qualified subset and licence approval.",
+      "Do not bypass registration, access controls, institutional approval or paid/request-only routes.",
+      "Do not claim vertical/compound CRS support (V-02) or an unqualified boundary."
+    ]
+  },
+  "sources": [
+    {
+      "source_id": "PILOT-24-OSM-WATER-PARK",
+      "title": "Khulna OSM water and park five-feature pilot snapshot",
+      "publisher": "OpenStreetMap contributors (OpenStreetMap API 0.6 map snapshot)",
+      "url": "https://www.openstreetmap.org/copyright",
+      "dataset_slug": "khulna-osm-water-parks-snapshot",
+      "version_label": "snapshot-2026-12-19",
+      "publication_date": null,
+      "licence_code": "ODbL-1.0",
+      "licence_evidence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "licence_review_status": "unreviewed",
+      "access_route": "open",
+      "format": "GeoJSON",
+      "crs": "EPSG:4326",
+      "vertical_datum": "UNKNOWN",
+      "download": {
+        "automatic": false,
+        "fetched": true,
+        "url": "https://api.openstreetmap.org/api/0.6/map?bbox=89.550,22.810,89.565,22.820",
+        "note": "Original bytes were retrieved on 2026-12-19 by the Mission 024 script; preserved outside the repository as the qualified candidate. No ingestion is authorised."
+      },
+      "extraction": {
+        "deterministic": true,
+        "selection": "Closed ways tagged natural=water or leisure=park inside bbox 89.550,22.810,89.565,22.820; coordinates copied from OSM nodes at 7 decimals.",
+        "network_required": false,
+        "script": "backend/scripts/mission024_khulna_pilot.py",
+        "verifier": "backend/scripts/mission025_khulna_verify.py"
+      },
+      "subsets": [
+        {
+          "name": "khulna-osm-pilot-bbox",
+          "bbox": [
+            89.550509,
+            22.8112312,
+            89.5638559,
+            22.8173958
+          ],
+          "claimed_admin_boundary": false,
+          "note": "Tight extent of the five candidate features; not a boundary."
+        }
+      ],
+      "integrity": {
+        "sha256": "ce41a02a91af77b3f5d76b4e8acce21fcdb5ff8d571a6ee3f34b8b704df33d04",
+        "size_bytes": 3395,
+        "snapshot_sha256": "e7ef1f182c4ab6f38bd6b811f39b35814ac419b52b54cbd7542b510a385dd7c1",
+        "snapshot_size_bytes": 7830995
+      },
+      "geometry_quality": {
+        "require_valid_geometry": true,
+        "allow_empty": false,
+        "min_features": 1,
+        "max_invalid_ratio": 0.0,
+        "reprojection": "explicit only; no implicit CRS guess",
+        "verified_feature_count": 5,
+        "verified_valid_count": 5
+      },
+      "feature_schema": {
+        "required_properties": [
+          "feature_group",
+          "osm_id",
+          "osm_type",
+          "tags",
+          "geometry_valid",
+          "source_snapshot_sha256"
+        ],
+        "geometry_types": [
+          "Polygon"
+        ]
+      },
+      "storage_estimate": {
+        "estimated_features": 5,
+        "estimated_bytes": 3395,
+        "method": "measured candidate size (3,395 bytes); estimate_storage() reserve 7938 bytes"
+      },
+      "update_detection": {
+        "strategies": [
+          "sha256",
+          "etag",
+          "last_modified",
+          "version"
+        ],
+        "owner": "curator",
+        "checked": true,
+        "note": "A new API response is a new snapshot, not an update of these exact bytes; it needs a new version label."
+      },
+      "known_limitations": [
+        "No acquisition timestamp in the original package (documented deficiency K25-D1).",
+        "No observation date; OSM element timestamps are edits, not surveys (K25-D2).",
+        "ODbL-1.0 is unreviewed; internal/public/distribution permissions are all false (K25-D3).",
+        "Five features are not representative of Khulna District."
+      ]
+    },
+    {
+      "source_id": "K25-OSM-KHULNA-DISTRICT-PLANNED",
+      "title": "Khulna District OSM extract (future, not downloaded)",
+      "publisher": "OpenStreetMap contributors via an approved extract provider",
+      "url": "https://www.openstreetmap.org/copyright",
+      "dataset_slug": "khulna-osm-district-extract",
+      "version_label": "planned-not-acquired",
+      "publication_date": null,
+      "licence_code": "ODbL-1.0",
+      "licence_evidence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "licence_review_status": "unreviewed",
+      "access_route": "open",
+      "format": "GeoJSON",
+      "crs": "EPSG:4326",
+      "vertical_datum": "UNKNOWN",
+      "download": {
+        "automatic": false,
+        "fetched": false,
+        "url": null,
+        "note": "District-scale extraction exceeds the OSM API map bbox limit; an approved provider and extraction design are prerequisites. No bulk download performed."
+      },
+      "extraction": {
+        "deterministic": true,
+        "selection": "Planned: explicit tag filters and feature groups inside a qualified subset; provider, date and exact bytes must be recorded before qualification.",
+        "network_required": true
+      },
+      "subsets": [
+        {
+          "name": "provisional-khulna-district-envelope",
+          "bbox": [
+            89.0,
+            21.6,
+            89.9,
+            23.0
+          ],
+          "claimed_admin_boundary": false,
+          "note": "Provisional planning envelope; not an authoritative district boundary."
+        }
+      ],
+      "integrity": {
+        "sha256": null,
+        "size_bytes": null
+      },
+      "geometry_quality": {
+        "require_valid_geometry": true,
+        "allow_empty": false,
+        "min_features": 1,
+        "max_invalid_ratio": 0.0,
+        "reprojection": "explicit only; no implicit CRS guess"
+      },
+      "feature_schema": {
+        "required_properties": [
+          "osm_id",
+          "osm_type",
+          "feature_group",
+          "tags"
+        ],
+        "geometry_types": [
+          "Point",
+          "LineString",
+          "Polygon",
+          "MultiPoint",
+          "MultiLineString",
+          "MultiPolygon"
+        ]
+      },
+      "storage_estimate": {
+        "estimated_features": 50000,
+        "estimated_bytes": 168075000,
+        "method": "estimate_storage(50,000 features, 40 vertices, 700 attribute bytes, index 1.35, reserve 1.5)",
+        "detail": {
+          "estimated_features": 50000,
+          "average_vertices_per_feature": 40,
+          "geometry_bytes": 48000000,
+          "attribute_bytes": 35000000,
+          "raw_bytes": 83000000,
+          "with_index_bytes": 112050000,
+          "recommended_reserve_bytes": 168075000,
+          "assumptions": {
+            "bytes_per_vertex": 24.0,
+            "attribute_bytes_per_feature": 700,
+            "index_factor": 1.35,
+            "reserve_factor": 1.5
+          },
+          "note": "Planning estimate only; replace with measured size and SHA-256 after acquisition."
+        }
+      },
+      "update_detection": {
+        "strategies": [
+          "sha256",
+          "version",
+          "last_modified"
+        ],
+        "owner": "curator",
+        "checked": false,
+        "note": "Every provider snapshot needs a new version label and checksum; never overwrite a version."
+      }
+    },
+    {
+      "source_id": "K25-HDX-COD-AB-BGD",
+      "title": "HDX COD-AB Bangladesh administrative boundaries (blocked)",
+      "publisher": "OCHA / HDX, sourced from BBS",
+      "url": "https://data.humdata.org/dataset/cod-ab-bgd",
+      "dataset_slug": "bgd-cod-ab-boundaries",
+      "version_label": "v03-not-acquired",
+      "publication_date": "2025-06-01",
+      "licence_code": "CC-BY-3.0-IGO",
+      "licence_evidence_url": "https://data.humdata.org/dataset/cod-ab-bgd",
+      "licence_review_status": "unreviewed",
+      "access_route": "open",
+      "format": "GeoJSON",
+      "crs": "EPSG:4326",
+      "vertical_datum": "UNKNOWN",
+      "download": {
+        "automatic": false,
+        "fetched": false,
+        "url": null,
+        "note": "Planning record only; no download is authorised."
+      },
+      "extraction": {
+        "deterministic": true,
+        "selection": "Planned: ADM1-ADM3 features for Khulna if boundary qualification resolves hierarchy and HDX isopen terms; nothing downloaded in Mission 025.",
+        "network_required": true
+      },
+      "subsets": [
+        {
+          "name": "provisional-khulna-district-envelope",
+          "bbox": [
+            89.0,
+            21.6,
+            89.9,
+            23.0
+          ],
+          "claimed_admin_boundary": false,
+          "note": "Future subset from the national package; Khulna ADM2 boundary is blocked and not qualified."
+        }
+      ],
+      "integrity": {
+        "sha256": null,
+        "size_bytes": null
+      },
+      "geometry_quality": {
+        "require_valid_geometry": true,
+        "allow_empty": false,
+        "min_features": 1,
+        "max_invalid_ratio": 0.0,
+        "reprojection": "explicit only; no implicit CRS guess"
+      },
+      "feature_schema": {
+        "required_properties": [
+          "ADM2_EN",
+          "ADM2_PCODE",
+          "ADM3_EN",
+          "ADM3_PCODE"
+        ],
+        "geometry_types": [
+          "Polygon",
+          "MultiPolygon"
+        ]
+      },
+      "storage_estimate": {
+        "estimated_features": 600,
+        "estimated_bytes": 10000000,
+        "method": "planning estimate; actual files from Mission 020 were larger and were not retained in the repository"
+      },
+      "update_detection": {
+        "strategies": [
+          "version",
+          "last_modified",
+          "sha256"
+        ],
+        "owner": "curator",
+        "checked": false,
+        "note": "Record HDX package modification date and file SHA-256 when access is authorised."
+      },
+      "known_limitations": [
+        "HDX isopen=false unresolved (V-04) and ADM-01 quarantine (V-03).",
+        "Khulna COD hierarchy models Khulna City Corporation as one ADM3, not five metropolitan thanas.",
+        "Boundary remains blocked; do not publish as authoritative."
+      ]
+    },
+    {
+      "source_id": "K25-GEOBOUNDARIES-BGD",
+      "title": "geoBoundaries gbOpen Bangladesh ADM2/ADM3 (blocked)",
+      "publisher": "geoBoundaries (William & Mary geoLab), republished source",
+      "url": "https://www.geoboundaries.org/api/current/gbOpen/BGD/ADM2",
+      "dataset_slug": "bgd-geoboundaries-admin",
+      "version_label": "gbOpen-v6-2023-12-12-not-acquired",
+      "publication_date": "2023-12-12",
+      "licence_code": "CC-BY-3.0-IGO",
+      "licence_evidence_url": "https://www.geoboundaries.org/api/current/gbOpen/BGD/ADM2",
+      "licence_review_status": "unreviewed",
+      "access_route": "open",
+      "format": "GeoJSON",
+      "crs": "EPSG:4326",
+      "vertical_datum": "UNKNOWN",
+      "download": {
+        "automatic": false,
+        "fetched": false,
+        "url": null,
+        "note": "Planning record only; no download is authorised."
+      },
+      "extraction": {
+        "deterministic": true,
+        "selection": "Planned: Khulna ADM2 and its 14 ADM3 children only after boundary qualification resolves lineage and hierarchy; nothing downloaded in Mission 025.",
+        "network_required": true
+      },
+      "subsets": [
+        {
+          "name": "provisional-khulna-district-envelope",
+          "bbox": [
+            89.0,
+            21.6,
+            89.9,
+            23.0
+          ],
+          "claimed_admin_boundary": false,
+          "note": "Future subset from the national package; Khulna boundary is blocked and not qualified."
+        }
+      ],
+      "integrity": {
+        "sha256": null,
+        "size_bytes": null
+      },
+      "geometry_quality": {
+        "require_valid_geometry": true,
+        "allow_empty": false,
+        "min_features": 1,
+        "max_invalid_ratio": 0.0,
+        "reprojection": "explicit only; no implicit CRS guess"
+      },
+      "feature_schema": {
+        "required_properties": [
+          "shapeName",
+          "shapeID",
+          "shapeGroup",
+          "shapeType"
+        ],
+        "geometry_types": [
+          "Polygon",
+          "MultiPolygon"
+        ]
+      },
+      "storage_estimate": {
+        "estimated_features": 608,
+        "estimated_bytes": 25000000,
+        "method": "planning estimate; Mission 020 inspected 46.6 MB ADM2 and 124.7 MB ADM3 national files"
+      },
+      "update_detection": {
+        "strategies": [
+          "version",
+          "sha256",
+          "manual"
+        ],
+        "owner": "curator",
+        "checked": false,
+        "note": "geoBoundaries release build changes require new version labels and subset re-verification."
+      },
+      "known_limitations": [
+        "Republisher lineage cites legacy 2015 HDX source; not independent of HDX/BBS.",
+        "14 Khulna ADM3 features are 9 upazilas + 5 city thanas; this explains 9+5 but does not resolve official authority.",
+        "Boundary remains blocked; do not publish as authoritative."
+      ]
+    }
+  ]
+}

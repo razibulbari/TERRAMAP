@@ -1,0 +1,404 @@
+{
+  "mission": "025",
+  "generated_at": "2026-12-20T17:13:10.143793+00:00",
+  "generated_by": "backend/scripts/mission025_vector_analysis.py",
+  "status": "synthetic_validation_passed",
+  "synthetic": true,
+  "synthetic_warning": "All geometries are synthetic test fixtures near 20E, 60N; they are not Khulna, not Bangladesh and not real places.",
+  "real_world": {
+    "khulna_pilot_analysis_executed": false,
+    "status": "pending_curator_approval",
+    "reason": "The Khulna candidate has no human curator licence/admission approval; its five features are a technical pilot, not a representative sample.",
+    "note": "This synthetic validation does not count as real-world validation."
+  },
+  "input": {
+    "dataset": "SYNTHETIC Mission 025 vector-analysis fixture",
+    "version": "synthetic-m025-v1",
+    "sha256": "3cbde1ddf4b71d156bcd2c50a5a13794b4e36a1d2b69a89b4d814d3bb59947e4",
+    "size_bytes": 1379,
+    "crs": "EPSG:4326",
+    "axis_order": "lon,lat",
+    "feature_count": 5,
+    "category_counts": {
+      "park": 2,
+      "water": 3
+    }
+  },
+  "method": {
+    "engine": "PostGIS through existing app.modules.vector.measurement plan and SQL expressions; TEMP table only",
+    "measurement_plan": {
+      "mode": "geodesic",
+      "linear_unit": "metre",
+      "area_unit": "square_metre",
+      "crs": "EPSG:4326",
+      "crs_name": "WGS 84",
+      "note": "geodesic measurement on the WGS 84 ellipsoid through PostGIS geography; distances and lengths are metres, areas are square metres"
+    },
+    "independent_reference": "pyproj.Geod on WGS 84, Shapely geometry predicates / AEQD buffer, and local UTM zone 34N planar distance",
+    "parameters": {
+      "buffer_distance_m": 100.0,
+      "distance_pairs": [
+        [
+          "water-1",
+          "park-1"
+        ],
+        [
+          "water-2",
+          "park-2"
+        ]
+      ],
+      "intersection_pair": [
+        "water-1",
+        "park-1"
+      ]
+    },
+    "output_units": {
+      "area": "square_metre",
+      "length_perimeter": "metre",
+      "distance": "metre",
+      "bbox": "degree (EPSG:4326)"
+    }
+  },
+  "measurements_from_terramap": {
+    "feature_counts_by_category": {
+      "park": 2,
+      "water": 3
+    },
+    "geometry_validity": {
+      "park-1": {
+        "valid": true,
+        "reason": "Valid Geometry",
+        "geometry_type": "POLYGON"
+      },
+      "park-2": {
+        "valid": true,
+        "reason": "Valid Geometry",
+        "geometry_type": "POLYGON"
+      },
+      "water-1": {
+        "valid": true,
+        "reason": "Valid Geometry",
+        "geometry_type": "POLYGON"
+      },
+      "water-2": {
+        "valid": true,
+        "reason": "Valid Geometry",
+        "geometry_type": "POLYGON"
+      },
+      "water-3": {
+        "valid": true,
+        "reason": "Valid Geometry",
+        "geometry_type": "POLYGON"
+      }
+    },
+    "geodesic_area_m2": {
+      "park-1": 55945.37211513519,
+      "park-2": 74564.70591211319,
+      "water-1": 37298.594821453094,
+      "water-2": 37288.513966321945,
+      "water-3": 24862.743044376373
+    },
+    "geodesic_perimeter_m": {
+      "park-1": 1003.2387263737013,
+      "park-2": 1114.6531131130494,
+      "water-1": 780.4290869823785,
+      "water-2": 780.338756901882,
+      "water-3": 668.8091467913744
+    },
+    "bbox_wgs84": [
+      20.001,
+      60.001,
+      20.022,
+      60.018
+    ],
+    "distance_water1_park1_m": 0.0,
+    "water1_intersects_park1": true,
+    "water1_overlaps_park1": true,
+    "intersection_area_m2": 6216.339135169983,
+    "distance_water2_park2_m": 352.36224802,
+    "buffer_100m_area_m2": 146587.81974980605
+  },
+  "independent_reference": {
+    "geodesic_area_m2": {
+      "water-1": 37298.594821453094,
+      "park-1": 55945.37211513519,
+      "water-2": 37288.513966321945,
+      "water-3": 24862.743044614792,
+      "park-2": 74564.70591211319
+    },
+    "geodesic_perimeter_m": {
+      "water-1": 780.4290869844993,
+      "park-1": 1003.238726372286,
+      "water-2": 780.3387568997612,
+      "water-3": 668.8091467927896,
+      "park-2": 1114.6531131148608
+    },
+    "bbox_wgs84": [
+      20.001,
+      60.001,
+      20.022,
+      60.018
+    ],
+    "intersection_area_m2": 6216.339135169983,
+    "distance_near_utm_m": 0.0,
+    "distance_far_utm_m": 352.2343525436117,
+    "buffer_100m_aeqd_area_m2": 146687.87456241227,
+    "overlap_predicate": true,
+    "geometry_validity": {
+      "water-1": true,
+      "park-1": true,
+      "water-2": true,
+      "water-3": true,
+      "park-2": true
+    }
+  },
+  "comparisons": [
+    {
+      "name": "area_m2[park-1]",
+      "measured": 55945.37211513519,
+      "reference": 55945.37211513519,
+      "absolute_difference": 0.0,
+      "relative_difference": 0.0,
+      "relative_tolerance": 1e-06,
+      "absolute_tolerance": 0.001,
+      "passed": true,
+      "justification": "PostGIS geography ST_Area and pyproj Geod both use the WGS 84 ellipsoid; differences are floating-point/vertex-rounding scale."
+    },
+    {
+      "name": "perimeter_m[park-1]",
+      "measured": 1003.2387263737013,
+      "reference": 1003.238726372286,
+      "absolute_difference": 1.415287442796398e-09,
+      "relative_difference": 1.4107185115491717e-12,
+      "relative_tolerance": 1e-06,
+      "absolute_tolerance": 0.001,
+      "passed": true,
+      "justification": "PostGIS ST_Perimeter(geography) and pyproj Geod.inv on the same vertices use the same ellipsoid; tolerance allows rounding."
+    },
+    {
+      "name": "area_m2[park-2]",
+      "measured": 74564.70591211319,
+      "reference": 74564.70591211319,
+      "absolute_difference": 0.0,
+      "relative_difference": 0.0,
+      "relative_tolerance": 1e-06,
+      "absolute_tolerance": 0.001,
+      "passed": true,
+      "justification": "PostGIS geography ST_Area and pyproj Geod both use the WGS 84 ellipsoid; differences are floating-point/vertex-rounding scale."
+    },
+    {
+      "name": "perimeter_m[park-2]",
+      "measured": 1114.6531131130494,
+      "reference": 1114.6531131148608,
+      "absolute_difference": 1.8114860722562298e-09,
+      "relative_difference": 1.6251567872933065e-12,
+      "relative_tolerance": 1e-06,
+      "absolute_tolerance": 0.001,
+      "passed": true,
+      "justification": "PostGIS ST_Perimeter(geography) and pyproj Geod.inv on the same vertices use the same ellipsoid; tolerance allows rounding."
+    },
+    {
+      "name": "area_m2[water-1]",
+      "measured": 37298.594821453094,
+      "reference": 37298.594821453094,
+      "absolute_difference": 0.0,
+      "relative_difference": 0.0,
+      "relative_tolerance": 1e-06,
+      "absolute_tolerance": 0.001,
+      "passed": true,
+      "justification": "PostGIS geography ST_Area and pyproj Geod both use the WGS 84 ellipsoid; differences are floating-point/vertex-rounding scale."
+    },
+    {
+      "name": "perimeter_m[water-1]",
+      "measured": 780.4290869823785,
+      "reference": 780.4290869844993,
+      "absolute_difference": 2.120827957696747e-09,
+      "relative_difference": 2.7175152657257e-12,
+      "relative_tolerance": 1e-06,
+      "absolute_tolerance": 0.001,
+      "passed": true,
+      "justification": "PostGIS ST_Perimeter(geography) and pyproj Geod.inv on the same vertices use the same ellipsoid; tolerance allows rounding."
+    },
+    {
+      "name": "area_m2[water-2]",
+      "measured": 37288.513966321945,
+      "reference": 37288.513966321945,
+      "absolute_difference": 0.0,
+      "relative_difference": 0.0,
+      "relative_tolerance": 1e-06,
+      "absolute_tolerance": 0.001,
+      "passed": true,
+      "justification": "PostGIS geography ST_Area and pyproj Geod both use the WGS 84 ellipsoid; differences are floating-point/vertex-rounding scale."
+    },
+    {
+      "name": "perimeter_m[water-2]",
+      "measured": 780.338756901882,
+      "reference": 780.3387568997612,
+      "absolute_difference": 2.120827957696747e-09,
+      "relative_difference": 2.717829838572505e-12,
+      "relative_tolerance": 1e-06,
+      "absolute_tolerance": 0.001,
+      "passed": true,
+      "justification": "PostGIS ST_Perimeter(geography) and pyproj Geod.inv on the same vertices use the same ellipsoid; tolerance allows rounding."
+    },
+    {
+      "name": "area_m2[water-3]",
+      "measured": 24862.743044376373,
+      "reference": 24862.743044614792,
+      "absolute_difference": 2.384185791015625e-07,
+      "relative_difference": 9.589391591818079e-12,
+      "relative_tolerance": 1e-06,
+      "absolute_tolerance": 0.001,
+      "passed": true,
+      "justification": "PostGIS geography ST_Area and pyproj Geod both use the WGS 84 ellipsoid; differences are floating-point/vertex-rounding scale."
+    },
+    {
+      "name": "perimeter_m[water-3]",
+      "measured": 668.8091467913744,
+      "reference": 668.8091467927896,
+      "absolute_difference": 1.415287442796398e-09,
+      "relative_difference": 2.1161305128425256e-12,
+      "relative_tolerance": 1e-06,
+      "absolute_tolerance": 0.001,
+      "passed": true,
+      "justification": "PostGIS ST_Perimeter(geography) and pyproj Geod.inv on the same vertices use the same ellipsoid; tolerance allows rounding."
+    },
+    {
+      "name": "bbox_west_deg",
+      "measured": 20.001,
+      "reference": 20.001,
+      "absolute_difference": 0.0,
+      "relative_difference": 0.0,
+      "relative_tolerance": 0.0,
+      "absolute_tolerance": 1e-09,
+      "passed": true,
+      "justification": "Bounding boxes use stored EPSG:4326 coordinates unchanged; tolerance is numeric noise only."
+    },
+    {
+      "name": "bbox_south_deg",
+      "measured": 60.001,
+      "reference": 60.001,
+      "absolute_difference": 0.0,
+      "relative_difference": 0.0,
+      "relative_tolerance": 0.0,
+      "absolute_tolerance": 1e-09,
+      "passed": true,
+      "justification": "Bounding boxes use stored EPSG:4326 coordinates unchanged; tolerance is numeric noise only."
+    },
+    {
+      "name": "bbox_east_deg",
+      "measured": 20.022,
+      "reference": 20.022,
+      "absolute_difference": 0.0,
+      "relative_difference": 0.0,
+      "relative_tolerance": 0.0,
+      "absolute_tolerance": 1e-09,
+      "passed": true,
+      "justification": "Bounding boxes use stored EPSG:4326 coordinates unchanged; tolerance is numeric noise only."
+    },
+    {
+      "name": "bbox_north_deg",
+      "measured": 60.018,
+      "reference": 60.018,
+      "absolute_difference": 0.0,
+      "relative_difference": 0.0,
+      "relative_tolerance": 0.0,
+      "absolute_tolerance": 1e-09,
+      "passed": true,
+      "justification": "Bounding boxes use stored EPSG:4326 coordinates unchanged; tolerance is numeric noise only."
+    },
+    {
+      "name": "intersection_area_m2",
+      "measured": 6216.339135169983,
+      "reference": 6216.339135169983,
+      "absolute_difference": 0.0,
+      "relative_difference": 0.0,
+      "relative_tolerance": 1e-06,
+      "absolute_tolerance": 0.001,
+      "passed": true,
+      "justification": "PostGIS intersection geometry is measured on the geography ellipsoid after planar clipping; Shapely clips the same straight-degree edges and pyproj Geod measures the result."
+    },
+    {
+      "name": "distance_near_m",
+      "measured": 0.0,
+      "reference": 0.0,
+      "absolute_difference": 0.0,
+      "relative_difference": 0.0,
+      "relative_tolerance": 0.002,
+      "absolute_tolerance": 0.05,
+      "passed": true,
+      "justification": "PostGIS distance is geodesic on WGS 84; reference is planar UTM zone 34N (scale distortion near 20E, ~1 degree west of the central meridian, is below ~0.1%)."
+    },
+    {
+      "name": "distance_far_m",
+      "measured": 352.36224802,
+      "reference": 352.2343525436117,
+      "absolute_difference": 0.12789547638828935,
+      "relative_difference": 0.00036309768046390093,
+      "relative_tolerance": 0.002,
+      "absolute_tolerance": 0.05,
+      "passed": true,
+      "justification": "PostGIS distance is geodesic on WGS 84; reference is planar UTM zone 34N with documented projection scale distortion."
+    },
+    {
+      "name": "buffer_100m_area_m2",
+      "measured": 146587.81974980605,
+      "reference": 146687.87456241227,
+      "absolute_difference": 100.05481260622037,
+      "relative_difference": 0.0006820932739307595,
+      "relative_tolerance": 0.01,
+      "absolute_tolerance": 0.5,
+      "passed": true,
+      "justification": "PostGIS geography buffer is geodesic around the polygon; reference buffers in a local azimuthal equidistant projection. Local AEQD preserves distance from its centre but distorts area slightly, so a 1% tolerance is justified for this cross-check."
+    },
+    {
+      "name": "geometry_validity_matches",
+      "passed": true,
+      "detail": {
+        "water-1": true,
+        "park-1": true,
+        "water-2": true,
+        "water-3": true,
+        "park-2": true
+      }
+    },
+    {
+      "name": "feature_counts_match",
+      "passed": true,
+      "detail": {
+        "park": 2,
+        "water": 3
+      }
+    },
+    {
+      "name": "overlap_predicate_matches",
+      "passed": true,
+      "measured": true,
+      "reference": true
+    }
+  ],
+  "comparisons_passed": 21,
+  "comparisons_total": 21,
+  "tolerance_policy": "Absolute and relative tolerances are declared per comparison above. Geodesic-vs-geodesic checks use 1e-6 relative; planar UTM projection checks allow 0.2% and 0.05 m; local-AEQD buffer checks allow 1% and 0.5 m.",
+  "software_versions": {
+    "python": "3.14.5",
+    "pyproj": "3.7.2",
+    "shapely": "2.1.2",
+    "postgresql": "16.10",
+    "postgis": "POSTGIS=\"3.7.0 3.7.0\" [EXTENSION] PGSQL=\"160\" GEOS=\"3.15.1-CAPI-1.21.2\" PROJ=\"9.8.1 NETWORK_ENABLED=OFF URL_ENDPOINT= USER_WRITABLE_DIRECTORY=C:\\Users\\Kitsune\\AppData\\Local/proj\" (compiled against PROJ 9.8.1) LIBXML=\"2.12.5\" LIBJSON=\"0.16\" LIBPROTOBUF=\"1.2.1\" WAGYU=\"0.5.0 (Internal)\"",
+    "terramap_git_commit": "1ffd28f916dcac6b3e3bb50cebc882e464508782",
+    "terramap_worktree_dirty_at_run": true
+  },
+  "lineage": {
+    "script": "backend/scripts/mission025_vector_analysis.py",
+    "fixture": "deterministic five-polygon fixture generated in the script; JSON sha256 recorded above",
+    "writes_persistent_database_rows": false,
+    "note": "Temp table rolled back; no dataset, version, asset, layer or analysis output is stored."
+  },
+  "limitations": [
+    "Synthetic fixture only; no claim about Khulna geography or real-world validation.",
+    "A five-feature pilot is not statistically representative.",
+    "V-02 vertical/compound CRS support is not implemented or claimed.",
+    "Planar geographic degrees were never used as metres; all outputs carry units and method."
+  ]
+}

@@ -125,6 +125,10 @@ class DatasetVersion(Base, UuidPk, Timestamps):
     )
     is_derived: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
     supersedes_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    pilot_admission_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("pilot_admission.id", ondelete="SET NULL"),
+    )
     checksum_manifest: Mapped[str | None] = mapped_column(String(128))
     delta_terrain_caution: Mapped[bool] = mapped_column(
         Boolean, nullable=False, server_default=text("false")

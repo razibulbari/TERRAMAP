@@ -197,8 +197,60 @@ class PilotDecisionIn(BaseModel):
     note: str = Field(min_length=10, max_length=2000)
 
 
+class PilotCandidateCreateIn(PilotAdmissionCreateIn):
+    """Candidate registration. Evidence is inspected, never trusted as approval."""
+
+    evidence: dict[str, Any] = Field(default_factory=dict)
+
+
+class PilotCandidateOut(BaseModel):
+    id: str
+    source_id: str
+    provider: str
+    dataset_slug: str
+    version_label: str
+    licence_code: str
+    expected_sha256: str
+    file_size_bytes: int
+    source_url: str
+    observation_start: date | None
+    observation_end: date | None
+    observation_precision: str
+    bbox: list[float]
+    allowed_actions: list[str]
+    qualification_evidence: str | None
+    evidence: dict[str, Any]
+    technical_status: str
+    technical_checked_at: datetime | None
+    admission_id: str | None = None
+    admission_status: str | None = None
+    created_by: str | None
+    created_at: datetime
+
+
+class PilotReadinessStageOut(BaseModel):
+    name: str
+    label: str
+    status: Literal["complete", "blocked", "pending", "not_started"]
+    detail: str
+
+
+class PilotReadinessOut(BaseModel):
+    candidate_id: str
+    dataset_slug: str
+    version_label: str
+    technical_status: str
+    admission_status: str | None
+    stages: list[PilotReadinessStageOut]
+    blockers: list[str]
+    ready_for_approval: bool
+    ready_for_ingestion: bool
+    ready_for_publication: bool
+
+
 class PilotAdmissionOut(BaseModel):
     id: str
+    candidate_id: str | None = None
     source_id: str
     provider: str
     dataset_slug: str
@@ -226,7 +278,11 @@ __all__ = [
     "ObservationDateQueryOut",
     "PilotAdmissionCreateIn",
     "PilotAdmissionOut",
+    "PilotCandidateCreateIn",
+    "PilotCandidateOut",
     "PilotDecisionIn",
+    "PilotReadinessOut",
+    "PilotReadinessStageOut",
     "TemporalAssetOut",
     "TemporalDatasetDetailOut",
     "TemporalDatasetSummaryOut",

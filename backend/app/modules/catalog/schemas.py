@@ -104,6 +104,26 @@ class LicencePermissionRowOut(BaseModel):
     decided_at: datetime | None = None
 
 
+class LicenceEvidenceOut(BaseModel):
+    id: str
+    topic: str
+    title: str
+    source_url: str
+    accessed_on: date
+    finding: str
+    supports: list[str]
+    created_at: datetime
+
+
+class LicenceEvidenceIn(BaseModel):
+    topic: str = Field(min_length=1, max_length=64)
+    title: str = Field(min_length=1, max_length=200)
+    source_url: str = Field(min_length=8, max_length=1000)
+    accessed_on: date
+    finding: str = Field(min_length=10, max_length=4000)
+    supports: list[str] = Field(default_factory=list)
+
+
 class LicenceCurationOut(BaseModel):
     code: str
     name: str
@@ -115,6 +135,7 @@ class LicenceCurationOut(BaseModel):
     review_note: str | None = None
     review_evidence_reference: str | None = None
     permissions: list[LicencePermissionRowOut]
+    evidence: list[LicenceEvidenceOut] = Field(default_factory=list)
     datasets: int
 
 
@@ -184,6 +205,35 @@ class PublishResultOut(BaseModel):
     status: str
     publication_date: date | None
     visible_to: dict[str, bool]
+    note: str
+
+
+class LayerLegendEntryIn(BaseModel):
+    label: str = Field(min_length=1, max_length=80)
+    color: str = Field(pattern=r"^#[0-9a-fA-F]{6}$")
+
+
+class LayerCreateIn(BaseModel):
+    title: str | None = Field(default=None, max_length=300)
+    display_order: int = Field(default=0, ge=0, le=1000)
+    legend: list[LayerLegendEntryIn] = Field(default_factory=list)
+
+
+class LayerCreateOut(BaseModel):
+    slug: str
+    title: str
+    dataset: str
+    version: str
+    status: str
+    kind: str
+    tile_mode: str
+    tile_format: str
+    asset_id: str
+    asset_sha256: str
+    source_layer: str
+    geometry_type: str | None
+    staged: bool
+    legend: dict[str, Any]
     note: str
 
 

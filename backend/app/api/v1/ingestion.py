@@ -14,6 +14,7 @@ from __future__ import annotations
 import os
 import re
 import tempfile
+import uuid
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, Query, Request, status as http_status
@@ -32,6 +33,7 @@ from app.modules.ingestion.pipeline import (
     SourceDescriptor,
     run_ingestion,
 )
+from app.modules.temporal.models import PilotAdmission
 
 router = APIRouter(prefix="/curation", tags=["curation"])
 
@@ -58,10 +60,11 @@ async def submit_ingestion(
     domain: str = Query(min_length=1, max_length=40),
     licence_code: str = Query(min_length=6, max_length=40),
     version_label: str = Query(default="v0.1", min_length=1, max_length=40),
-    publisher: str | None = Query(default="TERRAMAP synthetic fixtures", max_length=200),
+    publisher: str | None = Query(default=None, max_length=200),
     description: str | None = Query(default=None, max_length=2000),
     declared_crs: str | None = Query(default=None, max_length=40),
     tile_id: str | None = Query(default=None, max_length=80),
+    pilot_admission_id: uuid.UUID | None = Query(default=None),
     session: Session = Depends(get_session),
     actor: Actor = Depends(get_actor),
 ) -> dict:
@@ -75,11 +78,25 @@ async def submit_ingestion(
         errors.append(
             {"field": "filename", "message": f"suffix must be one of {', '.join(SUPPORTED_SUFFIXES)}"}
         )
+    is_synthetic = licence_code.upper().startswith("SYNTH-")
     if not _SLUG.fullmatch(slug):
         errors.append({"field": "slug", "message": "use 3-120 lowercase letters, digits or '-'"})
-    if not licence_code.upper().startswith("SYNTH-"):
+    if not is_synthetic and pilot_admission_id is None:
         errors.append(
-            {"field": "licence_code", "message": "only a SYNTH- synthetic licence code is accepted"}
+            {
+                "field": "licence_code",
+                "message": (
+                    "only a SYNTH- licence is accepted without approval; a non-synthetic "
+                    "licence needs a curator-approved pilot_admission_id"
+                ),
+            }
+        )
+    if is_synthetic and pilot_admission_id is not None:
+        errors.append(
+            {
+                "field": "pilot_admission_id",
+                "message": "pilot_admission_id applies only to a non-synthetic licence",
+            }
         )
     if tile_id is not None and not _TILE_ID.fullmatch(tile_id):
         errors.append({"field": "tile_id", "message": "must be a short identifier"})
@@ -118,6 +135,18 @@ async def submit_ingestion(
                 "the request body is empty", [{"field": "body", "message": "file bytes required"}]
             )
 
+        admission = (
+            session.get(PilotAdmission, pilot_admission_id)
+            if pilot_admission_id is not None
+            else None
+        )
+        if publisher is None:
+            if is_synthetic:
+                publisher = "TERRAMAP synthetic fixtures"
+            elif admission is not None:
+                publisher = admission.provider
+            else:
+                publisher = "TERRAMAP pilot"
         descriptor = SourceDescriptor(
             slug=slug,
             title=title,
@@ -129,10 +158,20 @@ async def submit_ingestion(
             version_label=version_label,
             publisher=publisher,
             description=description,
-            synthetic=True,
+            synthetic=is_synthetic,
             max_bytes=limit,
             tile_id=tile_id,
-            source_reference=f"http-upload:{filename}",
+            pilot_admission_id=pilot_admission_id,
+            observation_start=admission.observation_start if admission is not None else None,
+            observation_end=admission.observation_end if admission is not None else None,
+            observation_precision=(
+                admission.observation_precision if admission is not None else "unknown"
+            ),
+            source_reference=(
+                f"http-upload:{filename}"
+                if is_synthetic
+                else f"pilot-admission:{pilot_admission_id}:{filename}"
+            ),
         )
         run = run_ingestion(descriptor, session=session, dry_run=False)
         if run.status != "passed" or run.registration_result is None:
@@ -173,7 +212,26 @@ async def submit_ingestion(
                 "sha256": run.sha256,
                 "size_bytes": run.size_bytes,
                 "format": run.format,
-                "synthetic": True,
+                "synthetic": is_synthetic,
+                "licence_code": licence_code,
+                "pilot_admission_id": str(pilot_admission_id) if pilot_admission_id else None,
+                "candidate_id": (
+                    str(admission.candidate_id)
+                    if admission is not None and admission.candidate_id
+                    else None
+                ),
+                "curator_decision": (
+                    {
+                        "status": admission.status,
+                        "decided_by": str(admission.decided_by) if admission.decided_by else None,
+                        "decided_at": (
+                            admission.decided_at.isoformat() if admission.decided_at else None
+                        ),
+                        "decision_note": admission.decision_note,
+                    }
+                    if admission is not None
+                    else None
+                ),
                 "qualification_status": asset.qualification_status if asset else None,
                 "permissions_granted": False,
             },
@@ -181,6 +239,18 @@ async def submit_ingestion(
         )
         return {
             "status": "draft_registered",
+            "synthetic": is_synthetic,
+            "pilot_admission_id": str(pilot_admission_id) if pilot_admission_id else None,
+            "curator_decision": (
+                {
+                    "status": admission.status,
+                    "decided_by": str(admission.decided_by) if admission.decided_by else None,
+                    "decided_at": admission.decided_at.isoformat() if admission.decided_at else None,
+                    "decision_note": admission.decision_note,
+                }
+                if admission is not None
+                else None
+            ),
             "dataset_id": str(result.dataset_id),
             "dataset": dataset_slug,
             "dataset_created": result.dataset_created,
@@ -209,6 +279,11 @@ async def submit_ingestion(
                 "Synthetic draft only. No permission is granted and nothing is published. "
                 "The upload ran through the same integrity, spatial validation and guard "
                 "checks as the local ingestion pipeline."
+                if is_synthetic
+                else (
+                    "Approved pilot draft registered with admission and curator decision "
+                    "provenance. No permission is granted and nothing is published."
+                )
             ),
         }
     finally:

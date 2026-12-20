@@ -298,3 +298,35 @@ returns so immediate authenticated reads see it (Mission 023 fix).
   and `docs/quality/mission-024-report.md`. The Khulna candidate and raw OSM
   snapshot stay outside the repository; only qualification/pending JSON records
   are committed.
+
+## 10. Mission 025 controlled pilot workflow and acquisition operations
+
+- **Curation UI/API:** licence detail shows structured evidence; curators can
+  register a candidate from a JSON file (template download), inspect its nine
+  technical checks and six readiness stages, request/approve/reject/revoke the
+  candidate-bound admission, and create a MapLibre layer from a published
+  EPSG:4326 vector version. All writes need curator/admin role and CSRF; a
+  viewer remains read-only/denied.
+- **Structured licence evidence:** `POST /api/v1/curation/licences/{code}/evidence`
+  records citations and never changes review status or permissions. For ODbL
+  1.0, prepared (unposted, unapproved) evidence is in
+  `docs/quality/mission-025-odbl-evidence.json` with analysis in
+  `docs/quality/mission-025-odbl-licence-review.md`.
+- **Exact-byte ingestion:** only an approved admission bound to a qualified
+  candidate permits a non-`SYNTH-` upload. Supply `pilot_admission_id` on
+  `POST /api/v1/curation/ingestions`; the pipeline rechecks target, licence,
+  permissions, SHA-256, size and bbox. Keep `INGEST_SYNTHETIC_ONLY` active.
+- **Layer creation:** after validation/publication, call
+  `POST /api/v1/curation/datasets/{slug}/versions/{label}/layers`; only a
+  published EPSG:4326 vector version is accepted. It creates a style and
+  published layer, stages through the existing vector path and serves
+  on-demand MVT; draft versions are never exposed.
+- **Acquisition:** `python backend/scripts/mission025_acquisition.py`
+  regenerates the manifest and validation offline (no download). Gates stay
+  denied until licence approval and authorised download configuration.
+- **Full curator/operator runbook:** `docs/quality/mission-025-khulna-acquisition.md`;
+  boundary status: `docs/quality/mission-025-khulna-boundary-sources.md`
+  (blocked). No real Khulna row, asset, version, layer or approval exists.
+- **Verification scripts:** `mission025_khulna_verify.py`,
+  `mission025_vector_analysis.py` (synthetic only), `mission025_benchmark.py`
+  (dry run, no DB writes). Outputs: `docs/quality/mission-025-*.json`.

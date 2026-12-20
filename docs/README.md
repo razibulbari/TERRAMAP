@@ -42,6 +42,13 @@
 | `quality/mission-024-khulna-qualification.md` | Khulna OSM non-boundary water/park candidate qualification, source/candidate hashes, ODbL and governance gates |
 | `quality/mission-024-khulna-ingestion-report.md` | Default-deny pilot admission readiness and blocked real-ingestion status; no approval or ingestion |
 | `adr/ADR-024-temporal-gis.md` | Temporal metadata, reproducible analysis jobs, shared comparison UI and default-deny pilot admission decisions |
+| `quality/mission-025-report.md` | Mission 025 controlled pilot workflow, Khulna qualification/ODbL/boundary/acquisition evidence, synthetic vector analysis/benchmark, tests, CI and A–T matrix |
+| `quality/mission-025-khulna-qualification.md` | Khulna OSM pilot technical qualification (21/21 checks), preserve/don't-modify statement, deficiencies K25-D1–D3 and gates |
+| `quality/mission-025-odbl-licence-review.md` | ODbL 1.0 source review, action-by-action assessment and conservative default-deny recommendation; prepared evidence not posted |
+| `quality/mission-025-odbl-evidence.json` | Prepared structured evidence payloads for the curator (never auto-approves) |
+| `quality/mission-025-khulna-boundary-sources.md` | Khulna `9+1` vs `9+5` source comparison (hierarchy/packaging finding; boundary still blocked) |
+| `quality/mission-025-khulna-acquisition.md` | Acquisition manifest summary, gates, expansion rules and exact human curator/operator runbook |
+| `adr/ADR-025-controlled-pilot-workflow-and-acquisition.md` | Structured licence evidence, candidate-bound admission, provenance, layer creation, offline acquisition and PostGIS/PROJ workaround |
 | `ingestion-architecture.md` | Pipeline stages, CRS service, vector and raster pathways, register of limitations and performance (Mission 009) |
 | `interoperability.md` | External GeoTIFF and COG validation, vector format matrix, dependency weights, recommended production formats (Mission 010) |
 | `raster-processing.md` | Pixel decoding, windowed reads, operations, COG access, format matrix and benchmarks (Mission 011) |
@@ -51,7 +58,7 @@
 | `vector-processing.md` | Staging, PostGIS schema, validation and repair, operations, CRS rules, queries, joins, jobs, provenance, map delivery, join-plan evidence, benchmarks, vector tiles, feature inspection and cache behaviour (Missions 015 and 016) |
 | `mission-016-report` and benchmark records | `quality/mission-016-report.md`, `quality/mission-016-bench.json`, `quality/mission-016-bench-report.md`, `quality/mission-016-plans.json`, `quality/mission-016-browser.json` |
 | `licence-review.md` | How a licence is reviewed and decided |
-| `adr/` | ADR-001 to ADR-024 |
+| `adr/` | ADR-001 to ADR-025 |
 
 ## ADR index
 
@@ -81,6 +88,7 @@
 | ADR-022 | Raster infrastructure: manifest consistency, windowed mosaic, horizontal reprojection, exact statistics and COG writer; NumPy stays default, GDAL/Rasterio test-only, raster delivery deferred |
 | ADR-023 | Secure on-demand XYZ PNG raster delivery for MapLibre: immutable asset/version resolution, versioned rendering style, version-aware cache, default-deny permissions and horizontal-only EPSG:3857 display |
 | ADR-024 | Temporal GIS metadata, exact-grid reproducible change/statistics/trend jobs, shared MapLibre A/B comparison and default-deny pilot admission; synthetic-only governance preserved |
+| ADR-025 | Controlled real-data pilot workflow: structured licence evidence without auto-review, candidate technical qualification/readiness, candidate-bound admission/ingestion provenance, curator layer creation and offline default-deny acquisition manifest |
 
 ## Reading order for a new development agent
 

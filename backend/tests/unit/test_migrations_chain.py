@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 
 VERSIONS = Path(__file__).resolve().parents[2] / "migrations" / "versions"
-EXPECTED = [f"{index:04d}" for index in range(1, 21)]
+EXPECTED = [f"{index:04d}" for index in range(1, 22)]
 
 
 def _module(node: ast.Module, name: str):

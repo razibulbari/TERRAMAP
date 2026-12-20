@@ -68,6 +68,8 @@ class VersionSpec:
     publication_date: Any = None
     publication_precision: str = "unknown"
     temporal_kind: str = "unknown"
+    pilot_admission_id: Any = None
+    quality_summary: dict[str, Any] | None = None
 
     def describe(self) -> dict[str, Any]:
         return {
@@ -82,6 +84,8 @@ class VersionSpec:
             "observation_precision": self.observation_precision,
             "publication_date": self.publication_date.isoformat() if self.publication_date else None,
             "temporal_kind": self.temporal_kind,
+            "pilot_admission_id": str(self.pilot_admission_id) if self.pilot_admission_id else None,
+            "quality_summary": self.quality_summary,
         }
 
 
@@ -268,6 +272,46 @@ def plan_registration(run: IngestionRun) -> RegistrationPlan:
             tile_size=inspection.block_shape[0] if inspection.block_shape else None,
         )
 
+    pilot_admission_id = None
+    quality_summary = None
+    if run.pilot_admission is not None and not descriptor.synthetic:
+        admission = run.pilot_admission
+        pilot_admission_id = admission.id
+        candidate = getattr(run, "pilot_candidate", None)
+        evidence = dict(getattr(candidate, "evidence", {}) or {}) if candidate else {}
+        artifact = evidence.get("artifact") if isinstance(evidence.get("artifact"), dict) else {}
+        source = evidence.get("source") if isinstance(evidence.get("source"), dict) else {}
+        quality_summary = {
+            "synthetic": False,
+            "licence_code": admission.licence_code,
+            "source_checksum_sha256": run.sha256,
+            "pilot_admission": {
+                "id": str(admission.id),
+                "candidate_id": str(admission.candidate_id) if admission.candidate_id else None,
+                "source_id": admission.source_id,
+                "provider": admission.provider,
+                "source_url": admission.source_url,
+                "status": admission.status,
+                "allowed_actions": list(admission.allowed_actions or []),
+                "requested_by": str(admission.requested_by) if admission.requested_by else None,
+                "requested_at": admission.requested_at.isoformat() if admission.requested_at else None,
+                "decided_by": str(admission.decided_by) if admission.decided_by else None,
+                "decided_at": admission.decided_at.isoformat() if admission.decided_at else None,
+                "decision_note": admission.decision_note,
+            },
+            "source_lineage": {
+                "snapshot_sha256": source.get("snapshot_sha256"),
+                "source_url": source.get("source_url"),
+                "acquisition_method": source.get("acquisition_method"),
+                "acquisition_timestamp": source.get("acquisition_timestamp"),
+            },
+            "attribution": artifact.get("attribution"),
+            "feature_ids": artifact.get("feature_ids"),
+            "crs": artifact.get("crs"),
+            "ingested_at": datetime.now(UTC).isoformat(),
+            "original_feature_count": artifact.get("feature_count"),
+        }
+
     return RegistrationPlan(
         dataset=DatasetSpec(
             slug=descriptor.slug,
@@ -289,6 +333,8 @@ def plan_registration(run: IngestionRun) -> RegistrationPlan:
             publication_date=descriptor.publication_date,
             publication_precision=descriptor.publication_precision,
             temporal_kind=descriptor.temporal_kind,
+            pilot_admission_id=pilot_admission_id,
+            quality_summary=quality_summary,
         ),
         assets=[asset],
         reports=reports,
@@ -431,6 +477,8 @@ def register(session: Any, plan: RegistrationPlan, *, run: IngestionRun) -> Regi
         publication_date=plan.version.publication_date,
         publication_precision=plan.version.publication_precision,
         temporal_kind=plan.version.temporal_kind,
+        pilot_admission_id=plan.version.pilot_admission_id,
+        quality_summary=plan.version.quality_summary,
         acquired_at=datetime.now(UTC),
         ingested_at=datetime.now(UTC),
     )

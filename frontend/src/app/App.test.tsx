@@ -255,6 +255,7 @@ describe("curation", () => {
     mockApi((url, init) => {
       if (url.endsWith("/auth/me")) return json({ ...ACTOR, roles: ["curator"] });
       if (url.endsWith("/curation/licences")) return json([LICENCE]);
+      if (url.endsWith("/temporal/pilot-candidates")) return json([]);
       if (url.endsWith("/curation/datasets")) {
         return json([
           {

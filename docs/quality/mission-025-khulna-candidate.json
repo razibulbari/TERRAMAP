@@ -1,0 +1,64 @@
+{
+  "source_id": "PILOT-24-OSM-WATER-PARK",
+  "provider": "OpenStreetMap contributors (OpenStreetMap API 0.6 map snapshot)",
+  "dataset_slug": "khulna-osm-water-parks-snapshot",
+  "version_label": "snapshot-2026-12-19",
+  "licence_code": "ODbL-1.0",
+  "expected_sha256": "ce41a02a91af77b3f5d76b4e8acce21fcdb5ff8d571a6ee3f34b8b704df33d04",
+  "file_size_bytes": 3395,
+  "source_url": "https://api.openstreetmap.org/api/0.6/map?bbox=89.550,22.810,89.565,22.820",
+  "observation_start": null,
+  "observation_end": null,
+  "observation_precision": "unknown",
+  "bbox_west": 89.550509,
+  "bbox_south": 22.8112312,
+  "bbox_east": 89.5638559,
+  "bbox_north": 22.8173958,
+  "allowed_actions": [
+    "internal_view",
+    "internal_analysis"
+  ],
+  "qualification_evidence": "docs/quality/mission-025-khulna-qualification.json",
+  "evidence": {
+    "artifact": {
+      "sha256": "ce41a02a91af77b3f5d76b4e8acce21fcdb5ff8d571a6ee3f34b8b704df33d04",
+      "size_bytes": 3395,
+      "feature_count": 5,
+      "geometry_valid": true,
+      "invalid_geometry_count": 0,
+      "crs": "EPSG:4326",
+      "bbox": [
+        89.550509,
+        22.8112312,
+        89.5638559,
+        22.8173958
+      ],
+      "attribution": "© OpenStreetMap contributors",
+      "feature_ids": [
+        "way/330213323",
+        "way/330220930",
+        "way/355383838",
+        "way/432054802",
+        "way/551854386"
+      ],
+      "category_counts": {
+        "park": 2,
+        "water": 3
+      }
+    },
+    "source": {
+      "snapshot_sha256": "e7ef1f182c4ab6f38bd6b811f39b35814ac419b52b54cbd7542b510a385dd7c1",
+      "source_url": "https://api.openstreetmap.org/api/0.6/map?bbox=89.550,22.810,89.565,22.820",
+      "acquisition_method": "OpenStreetMap API 0.6 map call for the recorded bbox, processed by the committed Mission 024 extraction script backend/scripts/mission024_khulna_pilot.py; every candidate feature was recomputed from the raw XML in this verification.",
+      "acquisition_timestamp": null,
+      "access_date": "2026-12-19"
+    },
+    "legal_review_status": "pending_human_curator",
+    "artifact_kind": "OSM-derived vector extract (GeoJSON FeatureCollection of 5 closed OSM ways)",
+    "deficiencies": [
+      "K25-D1",
+      "K25-D2",
+      "K25-D3"
+    ]
+  }
+}

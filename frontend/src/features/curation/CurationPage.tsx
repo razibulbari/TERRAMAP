@@ -6,6 +6,9 @@ import {
   ApiError,
   type CuratorDataset,
   type CuratorLicence,
+  type LayerCreateResult,
+  type PilotCandidate,
+  type PilotReadiness,
   type PublishResult,
   type ValidationResult,
 } from "../../lib/api";
@@ -37,9 +40,25 @@ function versionTone(status: string): "ok" | "warn" | "danger" | "info" | "neutr
   return "neutral";
 }
 
+function stageTone(status: string): "ok" | "warn" | "danger" | "neutral" {
+  if (status === "complete") return "ok";
+  if (status === "blocked") return "danger";
+  if (status === "pending") return "warn";
+  return "neutral";
+}
+
+function gateTone(status: string): "ok" | "warn" | "danger" | "info" | "neutral" {
+  if (status === "qualified" || status === "approved") return "ok";
+  if (status === "failed" || status === "rejected" || status === "revoked") return "danger";
+  if (status === "pending") return "warn";
+  return "neutral";
+}
+
 export function CurationPage() {
   const [licences, setLicences] = useState<CuratorLicence[]>([]);
   const [datasets, setDatasets] = useState<CuratorDataset[]>([]);
+  const [candidates, setCandidates] = useState<PilotCandidate[]>([]);
+  const [readiness, setReadiness] = useState<Record<string, PilotReadiness>>({});
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
@@ -50,12 +69,21 @@ export function CurationPage() {
   const load = useCallback(async () => {
     setState("loading");
     try {
-      const [licenceRows, datasetRows] = await Promise.all([
+      const [licenceRows, datasetRows, candidateRows] = await Promise.all([
         api.curatorLicences(),
         api.curatorDatasets(),
+        api.pilotCandidates(),
       ]);
+      const readinessPairs = await Promise.all(
+        candidateRows.map(async (candidate) => {
+          const stages = await api.pilotReadiness(candidate.id);
+          return [candidate.id, stages] as const;
+        }),
+      );
       setLicences(licenceRows);
       setDatasets(datasetRows);
+      setCandidates(candidateRows);
+      setReadiness(Object.fromEntries(readinessPairs));
       setState("ready");
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : "Unknown error");
@@ -79,7 +107,12 @@ export function CurationPage() {
     } catch (caught) {
       setOutcome({
         tone: "danger",
-        text: caught instanceof ApiError ? `${caught.code}: ${caught.message}` : "Request failed.",
+        text:
+          caught instanceof ApiError
+            ? `${caught.code}: ${caught.message}`
+            : caught instanceof Error
+              ? caught.message
+              : "Request failed.",
       });
     } finally {
       setBusy(null);
@@ -133,6 +166,79 @@ export function CurationPage() {
       return visible.length
         ? `${result.dataset} ${result.version} is published. Visible for: ${visible.join(", ")}.`
         : `${result.dataset} ${result.version} is published, but every action is still denied, so no caller can see it.`;
+    });
+  }
+
+  function createLayer(dataset: CuratorDataset, label: string) {
+    void run(`${dataset.slug}:${label}:layer`, async () => {
+      const result: LayerCreateResult = await api.createVersionLayer(dataset.slug, label);
+      return `Layer ${result.slug} created (${result.tile_mode} ${result.tile_format}, asset ${result.asset_sha256.slice(0, 12)}…). It is listed in the Map workspace when the caller is allowed to view the version.`;
+    });
+  }
+
+  function downloadCandidateTemplate() {
+    const template = {
+      source_id: "replace-with-source-id",
+      provider: "replace-with-publisher",
+      dataset_slug: "replace-with-dataset-slug",
+      version_label: "v1",
+      licence_code: "replace-with-licence-code",
+      expected_sha256: "0".repeat(64),
+      file_size_bytes: 1,
+      source_url: "https://example.invalid/source",
+      observation_start: null,
+      observation_end: null,
+      observation_precision: "unknown",
+      bbox_west: 0,
+      bbox_south: 0,
+      bbox_east: 1,
+      bbox_north: 1,
+      allowed_actions: ["internal_view", "internal_analysis"],
+      qualification_evidence: "docs/quality/qualification-evidence.json",
+      evidence: {},
+    };
+    const blob = new Blob([JSON.stringify(template, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "pilot-candidate-template.json";
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function registerCandidateFile(file: File) {
+    void run(`candidate-file:${file.name}`, async () => {
+      const raw = await file.text();
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(raw);
+      } catch {
+        throw new Error("The candidate file is not valid JSON.");
+      }
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        throw new Error("The candidate file must contain one JSON object.");
+      }
+      const created = await api.registerPilotCandidate(parsed as Record<string, unknown>);
+      return `${created.dataset_slug} ${created.version_label} registered. Technical status: ${created.technical_status} (${created.technical_status === "qualified" ? "verified from submitted evidence" : "not qualified; review failed checks"}).`;
+    });
+  }
+
+  function requestAdmission(candidate: PilotCandidate) {
+    void run(`candidate:${candidate.id}:request`, async () => {
+      const admission = await api.requestPilotAdmission(candidate.id);
+      return `${candidate.dataset_slug} ${candidate.version_label}: admission ${admission.id} requested. A curator must approve it explicitly.`;
+    });
+  }
+
+  function decideAdmission(
+    candidate: PilotCandidate,
+    decision: "approved" | "rejected" | "revoked",
+  ) {
+    if (!candidate.admission_id) return;
+    const admissionId = candidate.admission_id;
+    void run(`admission:${admissionId}:${decision}`, async () => {
+      const result = await api.decidePilotAdmission(admissionId, decision, note.trim());
+      return `${result.dataset_slug} ${result.version_label}: admission is now ${result.status}.`;
     });
   }
 
@@ -283,6 +389,30 @@ export function CurationPage() {
                   })}
                 </tbody>
               </table>
+              {licence.evidence && licence.evidence.length > 0 ? (
+                <div className="stack">
+                  <p className="curation-card__code">Recorded evidence ({licence.evidence.length})</p>
+                  {licence.evidence.map((item) => (
+                    <div key={item.id} className="note">
+                      <strong>{item.title}</strong>{" "}
+                      <Badge tone="info">{item.topic}</Badge>
+                      <span className="cell-sub">
+                        {" "}
+                        accessed {item.accessed_on}
+                        {item.supports.length ? ` · supports ${item.supports.join(", ")}` : ""}
+                      </span>
+                      <br />
+                      <a href={item.source_url} target="_blank" rel="noreferrer noopener">
+                        {item.source_url}
+                      </a>
+                      <br />
+                      {item.finding}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="note">No structured evidence is recorded for this licence yet.</p>
+              )}
               {licence.review_status !== "approved" ? (
                 <p className="note">
                   Permissions stay blocked until this licence is approved. Deny is the default.
@@ -291,6 +421,221 @@ export function CurationPage() {
             </section>
           ))}
         </div>
+      </Panel>
+
+      <Panel title="Pilot candidates" id="curation-pilot-candidates-heading">
+        <p className="note">
+          Real-data admission is default-deny. Each candidate shows five separate stages:
+          technical qualification, licence review, permission selection, curator approval, and
+          ingestion or publication readiness. Registering evidence or approving a licence never
+          approves an admission.
+        </p>
+        <div className="curation-card__actions">
+          <label className="field">
+            <span>Register candidate JSON package</span>
+            <input
+              type="file"
+              accept="application/json,.json"
+              disabled={busy !== null}
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file) registerCandidateFile(file);
+                event.target.value = "";
+              }}
+            />
+          </label>
+          <Button variant="ghost" onClick={downloadCandidateTemplate}>
+            Download JSON template
+          </Button>
+        </div>
+        {candidates.length === 0 ? (
+          <p className="note">No pilot candidates are registered.</p>
+        ) : (
+          <div className="stack">
+            {candidates.map((candidate) => {
+              const stages = readiness[candidate.id];
+              const admissionStatus = candidate.admission_status;
+              const artifact = candidate.evidence.artifact;
+              const source = candidate.evidence.source;
+              const checks = candidate.evidence.technical_checks ?? [];
+              return (
+                <section
+                  key={candidate.id}
+                  className="curation-card"
+                  aria-label={`${candidate.dataset_slug} ${candidate.version_label}`}
+                >
+                  <header className="curation-card__header">
+                    <div>
+                      <p className="curation-card__code">
+                        {candidate.dataset_slug} · {candidate.version_label}
+                      </p>
+                      <p className="muted">
+                        {candidate.provider} · {candidate.licence_code}
+                      </p>
+                    </div>
+                    <div className="curation-card__meta">
+                      <Badge tone={gateTone(candidate.technical_status)}>
+                        technical: {candidate.technical_status}
+                      </Badge>
+                      <Badge tone={gateTone(admissionStatus ?? "not_started")}>
+                        admission: {admissionStatus ?? "not requested"}
+                      </Badge>
+                    </div>
+                  </header>
+
+                  <table className="table table--dense">
+                    <caption className="visually-hidden">
+                      Exact package binding for {candidate.dataset_slug}
+                    </caption>
+                    <tbody>
+                      <tr>
+                        <th scope="row">Source</th>
+                        <td>
+                          {candidate.source_id} ·{" "}
+                          <a href={candidate.source_url} target="_blank" rel="noreferrer noopener">
+                            {candidate.source_url}
+                          </a>
+                        </td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Exact bytes</th>
+                        <td>
+                          <code>{candidate.expected_sha256}</code> · {candidate.file_size_bytes} bytes
+                        </td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Allowed bbox</th>
+                        <td>{candidate.bbox.join(", ")} (west, south, east, north)</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Admitted actions</th>
+                        <td>{candidate.allowed_actions.join(", ") || "none"}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Qualification evidence</th>
+                        <td>{candidate.qualification_evidence ?? "not recorded"}</td>
+                      </tr>
+                      {artifact ? (
+                        <tr>
+                          <th scope="row">Artifact evidence</th>
+                          <td>
+                            {String(artifact.feature_count ?? "?")} features ·{" "}
+                            {String(artifact.crs ?? "CRS not recorded")} · attribution:{" "}
+                            {String(artifact.attribution ?? "not recorded")} · bbox{" "}
+                            {Array.isArray(artifact.bbox) ? artifact.bbox.join(", ") : "not recorded"}
+                          </td>
+                        </tr>
+                      ) : null}
+                      {source ? (
+                        <tr>
+                          <th scope="row">Source lineage</th>
+                          <td>
+                            snapshot <code>{String(source.snapshot_sha256 ?? "not recorded")}</code>
+                            <br />
+                            {String(source.acquisition_method ?? "method not recorded")} · acquired{" "}
+                            {source.acquisition_timestamp
+                              ? String(source.acquisition_timestamp)
+                              : "timestamp not recorded"}
+                          </td>
+                        </tr>
+                      ) : null}
+                    </tbody>
+                  </table>
+
+                  {checks.length > 0 ? (
+                    <details>
+                      <summary>
+                        Technical checks ({checks.filter((item) => item.passed).length}/
+                        {checks.length} passed)
+                      </summary>
+                      <ul>
+                        {checks.map((item) => (
+                          <li key={item.name}>
+                            <Badge tone={item.passed ? "ok" : "danger"}>
+                              {item.passed ? "passed" : "failed"}
+                            </Badge>{" "}
+                            {item.name}
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  ) : (
+                    <p className="note">
+                      No technical evidence has been submitted. The candidate cannot request an
+                      admission.
+                    </p>
+                  )}
+
+                  {stages ? (
+                    <div className="stack">
+                      <p className="curation-card__code">Readiness stages</p>
+                      <ul className="stack">
+                        {stages.stages.map((stage) => (
+                          <li key={stage.name}>
+                            <Badge tone={stageTone(stage.status)}>{stage.status}</Badge>{" "}
+                            <strong>{stage.label}</strong>
+                            <span className="cell-sub"> {stage.detail}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+
+                  <div className="curation-card__actions">
+                    {!candidate.admission_id && candidate.technical_status === "qualified" ? (
+                      <Button
+                        onClick={() => requestAdmission(candidate)}
+                        disabled={busy !== null}
+                      >
+                        Request admission
+                      </Button>
+                    ) : null}
+                    {candidate.admission_id && admissionStatus === "pending" ? (
+                      <>
+                        <Button
+                          onClick={() => decideAdmission(candidate, "approved")}
+                          disabled={!noteReady || busy !== null || !stages?.ready_for_approval}
+                        >
+                          Approve admission
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          onClick={() => decideAdmission(candidate, "rejected")}
+                          disabled={!noteReady || busy !== null}
+                        >
+                          Reject admission
+                        </Button>
+                      </>
+                    ) : null}
+                    {candidate.admission_id && admissionStatus === "approved" ? (
+                      <Button
+                        variant="ghost"
+                        onClick={() => decideAdmission(candidate, "revoked")}
+                        disabled={!noteReady || busy !== null}
+                      >
+                        Revoke admission
+                      </Button>
+                    ) : null}
+                    {candidate.admission_id ? (
+                      <span className="muted">Admission {candidate.admission_id}</span>
+                    ) : null}
+                  </div>
+                  {candidate.technical_status !== "qualified" ? (
+                    <p className="note">
+                      Fix or resubmit the technical checks before requesting an admission.
+                    </p>
+                  ) : null}
+                  {candidate.admission_id && admissionStatus === "pending" && stages && !stages.ready_for_approval ? (
+                    <p className="note">
+                      Approval stays disabled until licence review, permissions and technical
+                      qualification are complete.
+                    </p>
+                  ) : null}
+                </section>
+              );
+            })}
+          </div>
+        )}
       </Panel>
 
       <Panel title="Datasets and versions" id="curation-datasets-heading">
@@ -362,6 +707,13 @@ export function CurationPage() {
                           >
                             Publish
                           </Button>
+                          <Button
+                            variant="ghost"
+                            onClick={() => createLayer(dataset, version.label)}
+                            disabled={busy !== null || version.status !== "published"}
+                          >
+                            Create map layer
+                          </Button>
                         </div>
                       ) : (
                         "—"
@@ -375,7 +727,9 @@ export function CurationPage() {
         </div>
         <p className="note">
           Publish is enabled only for a validated version with an approved licence. Draft versions
-          are never visible to readers, whichever endpoint is called.
+          are never visible to readers, whichever endpoint is called. Create map layer is available
+          only after publication; it stages the raw vector asset if needed and serves on-demand
+          MVT without granting any permission.
         </p>
       </Panel>
     </div>

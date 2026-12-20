@@ -14,6 +14,7 @@ Rules:
 
 from __future__ import annotations
 
+import re
 import uuid
 from datetime import UTC, date, datetime
 
@@ -37,7 +38,11 @@ from app.modules.catalog.models import (
 from app.modules.catalog.schemas import (
     CurationDatasetOut,
     CurationVersionOut,
+    LayerCreateIn,
+    LayerCreateOut,
     LicenceCurationOut,
+    LicenceEvidenceIn,
+    LicenceEvidenceOut,
     LicencePermissionRowOut,
     PublishResultOut,
     ValidationFindingOut,
@@ -51,7 +56,7 @@ from app.modules.iam.policy import (
     licence_default_decision,
     require,
 )
-from app.modules.reference.models import Crs, License, LicensePermission
+from app.modules.reference.models import Crs, License, LicensePermission, LicenceReviewEvidence
 from app.modules.storage.factory import get_storage
 
 PERMISSION_ACTIONS = tuple(action.value for action in DataAction)
@@ -132,6 +137,19 @@ def _check_action(action: str) -> str:
 # --------------------------------------------------------------------------
 
 
+def _evidence_out(row: LicenceReviewEvidence) -> LicenceEvidenceOut:
+    return LicenceEvidenceOut(
+        id=str(row.id),
+        topic=row.topic,
+        title=row.title,
+        source_url=row.source_url,
+        accessed_on=row.accessed_on,
+        finding=row.finding,
+        supports=list(row.supports or []),
+        created_at=row.created_at,
+    )
+
+
 def list_licences(session: Session) -> list[LicenceCurationOut]:
     rows = list(session.scalars(select(License).order_by(License.code)).all())
     result: list[LicenceCurationOut] = []
@@ -141,6 +159,16 @@ def list_licences(session: Session) -> list[LicenceCurationOut]:
                 select(LicensePermission)
                 .where(LicensePermission.license_id == licence.id)
                 .order_by(LicensePermission.action)
+            ).all()
+        )
+        evidence = list(
+            session.scalars(
+                select(LicenceReviewEvidence)
+                .where(LicenceReviewEvidence.license_id == licence.id)
+                .order_by(
+                    LicenceReviewEvidence.accessed_on.desc(),
+                    LicenceReviewEvidence.created_at.desc(),
+                )
             ).all()
         )
         grant_count = session.scalar(
@@ -170,10 +198,71 @@ def list_licences(session: Session) -> list[LicenceCurationOut]:
                     )
                     for row in permissions
                 ],
+                evidence=[_evidence_out(row) for row in evidence],
                 datasets=grant_count or 0,
             )
         )
     return result
+
+
+def record_licence_evidence(
+    session: Session,
+    *,
+    code: str,
+    payload: LicenceEvidenceIn,
+    actor: Actor,
+    ip: str | None = None,
+) -> LicenceCurationOut:
+    """Record one cited evidence item without changing the review decision."""
+    require(actor, ApiAction.PERMISSION_DECIDE)
+    licence = _licence(session, code)
+    if not payload.source_url.lower().startswith(("http://", "https://")):
+        raise ValidationError(
+            "evidence needs an HTTP or HTTPS source URL",
+            [{"field": "source_url", "message": "must start with http:// or https://"}],
+        )
+    if payload.accessed_on > date.today():
+        raise ValidationError(
+            "evidence access date cannot be in the future",
+            [{"field": "accessed_on", "message": "must not be in the future"}],
+        )
+    unknown = sorted(set(payload.supports) - set(PERMISSION_ACTIONS))
+    if unknown:
+        raise ValidationError(
+            "evidence supports an unknown action",
+            [{"field": "supports", "message": f"unknown: {', '.join(unknown)}"}],
+        )
+    row = LicenceReviewEvidence(
+        license_id=licence.id,
+        topic=payload.topic.strip(),
+        title=payload.title.strip(),
+        source_url=payload.source_url.strip(),
+        accessed_on=payload.accessed_on,
+        finding=payload.finding.strip(),
+        supports=sorted(set(payload.supports)),
+        created_by=uuid.UUID(actor.id) if _is_uuid(actor.id) else None,
+    )
+    session.add(row)
+    session.flush()
+    record_audit(
+        session,
+        actor_id=actor.id,
+        action="curation.licence_evidence_recorded",
+        entity_type="license",
+        entity_id=str(licence.id),
+        before=None,
+        after={
+            "code": licence.code,
+            "evidence_id": str(row.id),
+            "topic": row.topic,
+            "source_url": row.source_url,
+            "accessed_on": row.accessed_on.isoformat(),
+            "supports": list(row.supports),
+            "review_status_unchanged": licence.review_status,
+        },
+        ip=ip,
+    )
+    return next(item for item in list_licences(session) if item.code == code)
 
 
 def review_licence(
@@ -845,6 +934,19 @@ def publish_version(
             message=f"version status is '{version.status}'; validate it first",
             status=409,
         )
+    if version.pilot_admission_id is not None:
+        from app.modules.temporal.models import PilotAdmission
+
+        admission = session.get(PilotAdmission, version.pilot_admission_id)
+        if admission is None or admission.status != "approved":
+            raise AppError(
+                code=ErrorCode.VALIDATION_BLOCKED,
+                message=(
+                    "the pilot admission for this version is missing or "
+                    f"{admission.status if admission else 'absent'}; publication is refused"
+                ),
+                status=409,
+            )
 
     latest_run = session.scalar(
         select(ValidationReport.run_id)
@@ -908,6 +1010,171 @@ def publish_version(
             "an action that is still denied keeps the record hidden for that action."
         ),
     )
+
+
+def create_vector_layer(
+    session: Session,
+    *,
+    slug: str,
+    label: str,
+    payload: LayerCreateIn,
+    actor: Actor,
+    ip: str | None = None,
+) -> LayerCreateOut:
+    """Create one published map layer for an already published vector version.
+
+    This is the bridge from a validated, published vector version to MapLibre.
+    It never publishes a version, widens a permission or serves a draft. The raw
+    asset is staged through the vector staging service if it is not staged yet,
+    and the layer uses on-demand MVT delivery, which works for non-synthetic
+    data in any environment.
+    """
+    from app.modules.publication.models import Layer, Style
+    from app.modules.vector.models import VectorSource
+    from app.modules.vector.schemas import VectorStageIn
+    from app.modules.vector.tiles import mvt_layer_name
+    from app.modules.vector.service import stage as stage_vector
+
+    require(actor, ApiAction.VERSION_PUBLISH)
+    dataset = _dataset(session, slug)
+    version = _version(session, dataset, label)
+    if version.status != "published":
+        raise AppError(
+            code=ErrorCode.VERSION_NOT_PUBLISHED,
+            message=f"version status is '{version.status}'; publish the version before creating a layer",
+            status=409,
+        )
+    asset = session.scalars(
+        select(Asset)
+        .where(
+            Asset.dataset_version_id == version.id,
+            Asset.role == "raw",
+            Asset.format.in_(("GEOJSON", "GEOPACKAGE")),
+        )
+        .order_by(Asset.created_at)
+    ).first()
+    if asset is None:
+        raise AppError(
+            code=ErrorCode.UNSUPPORTED_FORMAT,
+            message="this version has no raw vector asset (GeoJSON or GeoPackage) to map",
+            status=422,
+        )
+    if asset.crs_srid != 4326:
+        raise AppError(
+            code=ErrorCode.LAYER_NOT_RENDERABLE,
+            message=(
+                f"the asset CRS is EPSG:{asset.crs_srid}; MapLibre serving requires EPSG:4326 "
+                "and this route never reprojects"
+            ),
+            status=422,
+        )
+
+    existing_source = session.scalars(
+        select(VectorSource).where(VectorSource.asset_id == asset.id).order_by(
+            VectorSource.created_at.desc()
+        )
+    ).first()
+    staged = existing_source is not None
+    if not staged:
+        stage_vector(session, payload=VectorStageIn(asset_id=asset.id), actor=actor, ip=ip)
+        staged = True
+
+    base_slug = re.sub(r"[^a-z0-9-]+", "-", f"{dataset.slug}-{version.version_label}".lower()).strip("-")
+    suffix = asset.id.hex[:8]
+    layer_slug = f"{base_slug[:100]}-{suffix}"[:120]
+    if session.scalars(select(Layer).where(Layer.slug == layer_slug)).first() is not None:
+        raise AppError(
+            code=ErrorCode.JOB_CONFLICT,
+            message="a map layer already exists for this version asset",
+            status=409,
+        )
+    licence = _licence_by_id(session, dataset.license_id)
+    synthetic = bool(licence and licence.code.upper().startswith("SYNTH"))
+    entries = (
+        [entry.model_dump() for entry in payload.legend]
+        if payload.legend
+        else [{"label": "Features", "color": "#2563eb"}]
+    )
+    legend = {"kind": "categories", "entries": entries}
+    style = Style(
+        name=f"{dataset.slug} {version.version_label} {suffix}"[:120],
+        maplibre_style={"version": 8, "sources": {}, "layers": []},
+        legend=legend,
+    )
+    session.add(style)
+    session.flush()
+    title = payload.title or f"{dataset.title} ({version.version_label})"
+    if synthetic and "SYNTHETIC" not in title.upper():
+        title = f"{title} — SYNTHETIC"
+    geometry_type = asset.geometry_type
+    if existing_source is not None and existing_source.geometry_types:
+        families = sorted(existing_source.geometry_types)
+        geometry_type = families[0] if len(families) == 1 else "MIXED"
+    layer = Layer(
+        slug=layer_slug,
+        title=title[:300],
+        dataset_id=dataset.id,
+        asset_id=asset.id,
+        kind="vector",
+        geometry_type=geometry_type,
+        default_style_id=style.id,
+        tile_mode="on_demand",
+        tile_format="mvt",
+        cache_policy="private_no_store",
+        min_zoom=0,
+        max_zoom=20,
+        is_public=False,
+        display_order=payload.display_order,
+        status="published",
+    )
+    session.add(layer)
+    session.flush()
+    record_audit(
+        session,
+        actor_id=actor.id,
+        action="curation.layer_created",
+        entity_type="layer",
+        entity_id=str(layer.id),
+        before=None,
+        after={
+            "slug": layer.slug,
+            "title": layer.title,
+            "dataset": dataset.slug,
+            "version": version.version_label,
+            "asset_id": str(asset.id),
+            "asset_sha256": asset.sha256,
+            "tile_mode": layer.tile_mode,
+            "source_layer": mvt_layer_name(layer.slug),
+            "synthetic": synthetic,
+        },
+        ip=ip,
+    )
+    return LayerCreateOut(
+        slug=layer.slug,
+        title=layer.title,
+        dataset=dataset.slug,
+        version=version.version_label,
+        status=layer.status,
+        kind=layer.kind,
+        tile_mode=layer.tile_mode,
+        tile_format=layer.tile_format,
+        asset_id=str(asset.id),
+        asset_sha256=asset.sha256,
+        source_layer=mvt_layer_name(layer.slug),
+        geometry_type=geometry_type,
+        staged=staged,
+        legend=legend,
+        note=(
+            "Published version layer served as on-demand MVT. Layer publication never "
+            "grants permissions or publishes a draft version."
+        ),
+    )
+
+
+def _licence_by_id(session: Session, license_id: uuid.UUID | None) -> License | None:
+    if license_id is None:
+        return None
+    return session.get(License, license_id)
 
 
 def _is_uuid(value: str) -> bool:

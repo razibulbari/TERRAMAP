@@ -19,6 +19,7 @@ Design rules:
 from __future__ import annotations
 
 import hashlib
+import logging
 import re
 import time
 from dataclasses import dataclass, field
@@ -31,6 +32,8 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.errors import AppError, ErrorCode
 from app.modules.vector.models import VectorSource
+
+logger = logging.getLogger(__name__)
 
 TILE_CRS_SRID = 3857
 MAX_TILE_ZOOM = 22
@@ -228,6 +231,7 @@ def render_tile(
                 ),
                 status=504,
             ) from error
+        logger.exception("PostGIS tile render failed")
         raise AppError(
             code="TILE_RENDER_FAILED",
             message=f"PostGIS could not render the tile: {type(error).__name__}",

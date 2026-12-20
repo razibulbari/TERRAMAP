@@ -6,13 +6,25 @@ Licence permissions implement ADR-008: default deny, five explicit actions.
 from __future__ import annotations
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 
-from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Integer, String, Text, func, text
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    Date,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    func,
+    text,
+)
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.db.base import Base
+from app.db.base import Base, UuidPk
 
 PERMISSION_ACTIONS = (
     "internal_view",
@@ -121,6 +133,34 @@ class LicensePermission(Base):
             name="license_permission_decision_state_valid",
         ),
     )
+
+
+class LicenceReviewEvidence(Base, UuidPk):
+    """Structured evidence cited for a licence review.
+
+    Evidence is separate from the review decision: recording a source URL and
+    finding never changes `license.review_status` or a permission.
+    """
+
+    __tablename__ = "licence_review_evidence"
+
+    license_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("license.id", ondelete="CASCADE"), nullable=False
+    )
+    topic: Mapped[str] = mapped_column(String(64), nullable=False)
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    source_url: Mapped[str] = mapped_column(String(1000), nullable=False)
+    accessed_on: Mapped[date] = mapped_column(Date, nullable=False)
+    finding: Mapped[str] = mapped_column(Text, nullable=False)
+    supports: Mapped[list[str]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'[]'::jsonb")
+    )
+    created_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+    __table_args__ = (Index("ix_licence_review_evidence_license", "license_id"),)
 
 
 class ProjGrid(Base):

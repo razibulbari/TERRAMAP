@@ -33,6 +33,7 @@ from typing import Any
 
 from shapely import from_wkb
 from shapely.geometry import Polygon
+from sqlalchemy import select
 
 from app.core.config import get_settings
 from app.core.errors import AppError, ErrorCode, ValidationError
@@ -141,6 +142,7 @@ class IngestionRun:
     registration_plan: Any = None
     registration_result: Any = None
     pilot_admission: Any = None
+    pilot_candidate: Any = None
 
     @property
     def blocked(self) -> bool:
@@ -178,6 +180,33 @@ class IngestionRun:
             ),
             "registration_result": (
                 self.registration_result.describe() if self.registration_result else None
+            ),
+            "pilot_admission": (
+                {
+                    "id": str(self.pilot_admission.id),
+                    "candidate_id": (
+                        str(self.pilot_admission.candidate_id)
+                        if self.pilot_admission.candidate_id
+                        else None
+                    ),
+                    "status": self.pilot_admission.status,
+                    "dataset_slug": self.pilot_admission.dataset_slug,
+                    "version_label": self.pilot_admission.version_label,
+                    "licence_code": self.pilot_admission.licence_code,
+                    "expected_sha256": self.pilot_admission.expected_sha256,
+                    "decided_by": (
+                        str(self.pilot_admission.decided_by)
+                        if self.pilot_admission.decided_by
+                        else None
+                    ),
+                    "decided_at": (
+                        self.pilot_admission.decided_at.isoformat()
+                        if self.pilot_admission.decided_at
+                        else None
+                    ),
+                }
+                if self.pilot_admission is not None
+                else None
             ),
             "blocking": [check.describe() for check in self.checks.blocking_failures],
         }
@@ -258,15 +287,90 @@ def _pilot_checks(
     )
     actions = set(admission.allowed_actions or [])
     actions_ok = {"internal_view", "internal_analysis"}.issubset(actions)
-    approved = admission.status == "approved" and actions_ok
+    licence = None
+    permissions: dict[str, bool] = {}
+    if session is not None:
+        from app.modules.reference.models import License, LicensePermission
+
+        licence = session.scalars(
+            select(License).where(License.code == admission.licence_code)
+        ).first()
+        if licence is not None:
+            permissions = {
+                row.action: bool(row.allowed)
+                for row in session.scalars(
+                    select(LicensePermission).where(
+                        LicensePermission.license_id == licence.id
+                    )
+                ).all()
+            }
+    required_actions = sorted({"internal_view", "internal_analysis", *actions})
+    missing_permissions = [
+        action for action in required_actions if not permissions.get(action, False)
+    ]
+    licence_ok = (
+        licence is not None
+        and licence.review_status == "approved"
+        and not missing_permissions
+    )
+    candidate_ok = True
+    if admission.candidate_id is not None:
+        from app.modules.temporal.models import PilotCandidate
+
+        candidate = session.get(PilotCandidate, admission.candidate_id)
+        if candidate is not None:
+            run.pilot_candidate = candidate
+        candidate_ok = bool(
+            candidate is not None
+            and candidate.technical_status == "qualified"
+            and candidate.dataset_slug == admission.dataset_slug
+            and candidate.version_label == admission.version_label
+            and candidate.licence_code == admission.licence_code
+            and candidate.expected_sha256 == admission.expected_sha256
+            and int(candidate.file_size_bytes) == int(admission.file_size_bytes)
+            and (candidate.bbox_west, candidate.bbox_south,
+                 candidate.bbox_east, candidate.bbox_north)
+                == (admission.bbox_west, admission.bbox_south,
+                    admission.bbox_east, admission.bbox_north)
+            and sorted(candidate.allowed_actions or []) == sorted(actions)
+        )
+    approved = (
+        admission.status == "approved"
+        and actions_ok
+        and licence_ok
+        and candidate_ok
+    )
+    if approved:
+        approved_message = "the pilot admission is approved and the licence still permits the admitted actions"
+    else:
+        reasons: list[str] = []
+        if admission.status != "approved":
+            reasons.append(f"admission status is {admission.status}")
+        if not actions_ok:
+            reasons.append("admission does not cover internal view and analysis")
+        if licence is None:
+            reasons.append("licence row is missing")
+        elif licence.review_status != "approved":
+            reasons.append(f"licence is {licence.review_status}")
+        if missing_permissions:
+            reasons.append("licence denies: " + ", ".join(missing_permissions))
+        if not candidate_ok:
+            reasons.append("linked candidate is missing, unqualified or mismatched")
+        approved_message = "the pilot admission is blocked: " + "; ".join(reasons)
     checks.add(
         "PILOT_ADMISSION_APPROVED",
         BLOCKING,
         approved,
-        "the pilot admission is approved for internal view and analysis"
-        if approved
-        else f"the pilot admission status is {admission.status} and must allow internal view and analysis",
-        {"status": admission.status, "allowed_actions": sorted(actions)},
+        approved_message,
+        {
+            "status": admission.status,
+            "allowed_actions": sorted(actions),
+            "licence_code": admission.licence_code,
+            "licence_review_status": licence.review_status if licence else None,
+            "required_actions": required_actions,
+            "missing_licence_permissions": missing_permissions,
+            "candidate_ok": candidate_ok,
+        },
     )
     checksum_ok = False
     size_ok = False

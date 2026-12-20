@@ -40,6 +40,13 @@ See `docs/capability-matrix.md` for the full matrix. In short:
   `docs/quality/mission-018-report.md`), and a source qualification gate model
   with a 34-source evidence manifest and reproducible real-file inspection
   (`docs/quality/mission-019-report.md`, `docs/quality/mission-020-report.md`).
+  Missions 022–025 add raster delivery, temporal discovery/analysis, and a
+  controlled real-data pilot workflow (structured licence evidence, candidate
+  and readiness checks, exact-binding admission/ingestion provenance, curator
+  map-layer creation and an offline acquisition manifest). Mission 025
+  synthetic workflow tests and Khulna technical qualification pass; real
+  Khulna remains unregistered, unapproved and un-ingested
+  (`docs/quality/mission-025-report.md`).
 - Deferred: PMTiles archive delivery (ADR-018), S3/MinIO storage adapters,
   STAC generation, rasterio/GDAL adoption.
 - Blocked: real datasets and licence approval (V-01 to V-08). Mission 020
@@ -142,7 +149,10 @@ extension, a writer interoperability check and the frontend checks. The workflow
 - No real datasets and no approved licences. Mission 020 inspected five
   candidates; no source is approved or ingested. Boundaries remain quarantined;
   WorldCover and Copernicus DEM are technically qualified only, with no
-  intended-use approval.
+  intended-use approval. Mission 025 prepared ODbL 1.0 licence evidence and
+  the Khulna candidate/readiness/acquisition plan for a human curator, but
+  ODbL-1.0 stays `unreviewed` with all permissions false, all acquisition
+  gates deny downloads, and the Khulna boundary remains blocked.
 - Synthetic data only (Aster Vale). It is not Khulna, not Bangladesh and not
   a real place.
 - PMTiles archive delivery is deferred (ADR-018).

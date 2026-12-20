@@ -92,7 +92,7 @@ def test_postgis_is_installed(connection):
 def test_migration_head_is_applied(connection):
     row = connection.execute("SELECT version_num FROM alembic_version").fetchone()
     assert row is not None
-    assert row[0] == "0020"
+    assert row[0] == "0021"
 
 
 def test_vector_indexes_and_constraints_exist(connection):

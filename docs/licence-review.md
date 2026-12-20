@@ -62,14 +62,29 @@ licence allows it. The integration tests cover both directions.
 
 ## 5. Process for a real licence (still open)
 
+Mission 025 adds structured citation recording; it does not change the
+approval rules.
+
 1. Read the provider's own licence text, not a portal summary.
-2. Record the source URL, version and retrieval date in the review note.
+2. Record structured evidence through `POST /api/v1/curation/licences/{code}/evidence`:
+   `topic`, `title`, `source_url`, `accessed_on`, `finding` and optional
+   `supports` actions. Evidence records citations only; `review_status` stays
+   unchanged and no permission is granted automatically.
 3. Decide the five actions one at a time; never grant `public_download` or
-   `redistribution` without written terms.
+   `redistribution` without written terms. Keep attribution, notice and
+   share-alike obligations explicit in `condition_text`.
 4. Keep `internal_analysis` separate from `redistribution`: analysis inside the
    platform is not publication.
 5. Record the decision through `POST /api/v1/curation/licences/{code}/review`;
-   the note and the reviewer land in `audit_log`.
+   the note, evidence reference and reviewer land in `audit_log`.
 
-Until step 5 happens for a real licence, the catalogue stays empty for real
+For the Khulna OSM pilot, prepared ODbL 1.0 citations and a conservative
+action-by-action review are in `docs/quality/mission-025-odbl-licence-review.md`
+and `docs/quality/mission-025-odbl-evidence.json`. They are **not posted and not
+approved**: ODbL-1.0 stays `unreviewed` with all permissions false until a
+human curator acts. Real-data ingestion also requires a qualified candidate,
+an approved exact-binding pilot admission and a curator decision; see
+`docs/quality/mission-025-khulna-acquisition.md`.
+
+Until these steps happen for a real licence, the catalogue stays empty for real
 datasets. That is the designed default, not a fault.

@@ -223,3 +223,27 @@ Rules:
 | 3 | Tiling, cache, publication, styles, STAC | A published vector layer renders; STAC validates |
 | 4 | Analysis endpoints and delta caution flag | Results state CRS and datum; golden tests pass |
 | 5 | Hardening, second region, adapter parity | Adding a district needs no code change |
+
+---
+
+## 12. Mission 025 controlled pilot workflow (additive)
+
+Migration `0021` adds structured licence evidence, candidate registration with
+recomputed technical checks, candidate-bound pilot admissions, version/asset
+provenance and curator vector-layer creation.
+
+- **Licence evidence** is stored separately from review state/permissions;
+  posting evidence never approves a licence.
+- **Candidate** → **pending admission** → **curator decision** → **exact-byte
+  ingestion** → **draft validation** → **publication** → **layer** is the only
+  real-data pathway. Every step rechecks the earlier gates; no step grants a
+  licence permission or bypasses default-deny.
+- **Publication** refuses a linked admission that is missing or not approved;
+  the layer endpoint accepts only published EPSG:4326 vector versions and
+  stages through the existing vector path (on-demand MVT, no draft exposure).
+- **Acquisition** uses an offline manifest with default-deny automatic gates,
+  storage estimates and duplicate checks; district expansion stays planning
+  only while Khulna boundary and real licences are unresolved.
+- **Governance** remains default-deny: real Khulna is not registered,
+  approved, ingested or analysed; `INGEST_SYNTHETIC_ONLY` stays active;
+  synthetic tests are not real-world validation. See ADR-025.

@@ -12,6 +12,7 @@ from __future__ import annotations
 import calendar
 import hashlib
 import json
+import re
 import uuid
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
@@ -49,12 +50,16 @@ from app.modules.temporal.analysis import (
     normalise_class_schema,
     RasterMeta,
 )
-from app.modules.temporal.models import PilotAdmission
+from app.modules.temporal.models import PilotAdmission, PilotCandidate
 from app.modules.temporal.schemas import (
     ObservationDateQueryOut,
     PilotAdmissionCreateIn,
     PilotAdmissionOut,
+    PilotCandidateCreateIn,
+    PilotCandidateOut,
     PilotDecisionIn,
+    PilotReadinessOut,
+    PilotReadinessStageOut,
     TemporalAssetOut,
     TemporalDatasetDetailOut,
     TemporalDatasetSummaryOut,
@@ -1261,6 +1266,7 @@ def job_result(session: Session, *, actor: Actor, job_id: uuid.UUID) -> dict[str
 def _pilot_out(row: PilotAdmission) -> PilotAdmissionOut:
     return PilotAdmissionOut(
         id=str(row.id),
+        candidate_id=str(row.candidate_id) if row.candidate_id else None,
         source_id=row.source_id,
         provider=row.provider,
         dataset_slug=row.dataset_slug,
@@ -1282,6 +1288,465 @@ def _pilot_out(row: PilotAdmission) -> PilotAdmissionOut:
         decision_note=row.decision_note,
         qualification_evidence=row.qualification_evidence,
         created_at=row.created_at,
+    )
+
+
+def _candidate_checks(payload: PilotCandidateCreateIn) -> tuple[dict[str, Any], str]:
+    """Evaluate technical qualification from declared evidence.
+
+    The checks are recomputed from the submitted evidence and the candidate's
+    exact metadata. They never consult or change licence review status.
+    """
+    evidence = dict(payload.evidence or {})
+    if not evidence:
+        return evidence, "pending"
+    checks: list[dict[str, Any]] = []
+
+    def add(name: str, passed: bool, detail: Any) -> None:
+        checks.append({"name": name, "passed": bool(passed), "detail": detail})
+
+    artifact = evidence.get("artifact") if isinstance(evidence.get("artifact"), dict) else {}
+    source = evidence.get("source") if isinstance(evidence.get("source"), dict) else {}
+    artifact_sha = artifact.get("sha256")
+    add("artifact_sha256_matches", artifact_sha == payload.expected_sha256,
+        {"declared": artifact_sha, "expected": payload.expected_sha256})
+    artifact_size = artifact.get("size_bytes")
+    add("artifact_size_matches",
+        isinstance(artifact_size, int) and not isinstance(artifact_size, bool)
+        and artifact_size == payload.file_size_bytes,
+        {"declared": artifact_size, "expected": payload.file_size_bytes})
+    feature_count = artifact.get("feature_count")
+    add("feature_count_positive",
+        isinstance(feature_count, int) and not isinstance(feature_count, bool) and feature_count > 0,
+        {"feature_count": feature_count})
+    invalid_count = artifact.get("invalid_geometry_count")
+    geometry_valid = (
+        artifact.get("geometry_valid") is True
+        and isinstance(invalid_count, int)
+        and not isinstance(invalid_count, bool)
+        and invalid_count == 0
+    )
+    add("geometry_valid", geometry_valid,
+        {"geometry_valid": artifact.get("geometry_valid"),
+         "invalid_geometry_count": invalid_count})
+    crs = artifact.get("crs")
+    add("crs_epsg_4326", isinstance(crs, str) and crs.strip().upper() == "EPSG:4326",
+        {"crs": crs})
+
+    bbox_ok = False
+    bbox_detail: dict[str, Any] = {"bbox": artifact.get("bbox"), "allowed_bbox": [
+        payload.bbox_west, payload.bbox_south, payload.bbox_east, payload.bbox_north]}
+    raw_bbox = artifact.get("bbox")
+    if isinstance(raw_bbox, (list, tuple)) and len(raw_bbox) == 4 and all(
+        isinstance(value, (int, float)) and not isinstance(value, bool) for value in raw_bbox
+    ):
+        west, south, east, north = (float(value) for value in raw_bbox)
+        tolerance = 1e-9
+        bbox_ok = bool(
+            west < east and south < north
+            and west >= payload.bbox_west - tolerance
+            and south >= payload.bbox_south - tolerance
+            and east <= payload.bbox_east + tolerance
+            and north <= payload.bbox_north + tolerance
+        )
+    add("extent_within_candidate_bbox", bbox_ok, bbox_detail)
+    attribution = artifact.get("attribution")
+    add("attribution_present",
+        isinstance(attribution, str) and len(attribution.strip()) > 0,
+        {"attribution": attribution})
+    snapshot_sha = source.get("snapshot_sha256")
+    add("source_snapshot_checksum",
+        isinstance(snapshot_sha, str) and bool(re.fullmatch(r"[0-9a-f]{64}", snapshot_sha)),
+        {"snapshot_sha256": snapshot_sha})
+    source_url = source.get("source_url")
+    method = source.get("acquisition_method")
+    add("source_lineage_declared",
+        isinstance(source_url, str) and source_url.lower().startswith(("http://", "https://"))
+        and isinstance(method, str) and len(method.strip()) > 0,
+        {"source_url": source_url, "acquisition_method": method,
+         "acquisition_timestamp": source.get("acquisition_timestamp")})
+
+    status = "qualified" if all(item["passed"] for item in checks) else "failed"
+    evidence["technical_checks"] = checks
+    evidence["technical_status"] = status
+    evidence["technical_checked_at"] = datetime.now(tz=UTC).isoformat()
+    return evidence, status
+
+
+def _candidate_out(
+    session: Session, row: PilotCandidate
+) -> PilotCandidateOut:
+    admission = session.scalars(
+        select(PilotAdmission).where(PilotAdmission.candidate_id == row.id)
+    ).first()
+    return PilotCandidateOut(
+        id=str(row.id),
+        source_id=row.source_id,
+        provider=row.provider,
+        dataset_slug=row.dataset_slug,
+        version_label=row.version_label,
+        licence_code=row.licence_code,
+        expected_sha256=row.expected_sha256,
+        file_size_bytes=int(row.file_size_bytes),
+        source_url=row.source_url,
+        observation_start=row.observation_start,
+        observation_end=row.observation_end,
+        observation_precision=row.observation_precision,
+        bbox=[row.bbox_west, row.bbox_south, row.bbox_east, row.bbox_north],
+        allowed_actions=list(row.allowed_actions or []),
+        qualification_evidence=row.qualification_evidence,
+        evidence=dict(row.evidence or {}),
+        technical_status=row.technical_status,
+        technical_checked_at=row.technical_checked_at,
+        admission_id=str(admission.id) if admission else None,
+        admission_status=admission.status if admission else None,
+        created_by=str(row.created_by) if row.created_by else None,
+        created_at=row.created_at,
+    )
+
+
+def list_pilot_candidates(session: Session, actor: Actor) -> list[PilotCandidateOut]:
+    require(actor, ApiAction.VERSION_WRITE)
+    rows = session.scalars(
+        select(PilotCandidate).order_by(PilotCandidate.created_at.desc())
+    ).all()
+    return [_candidate_out(session, row) for row in rows]
+
+
+def register_pilot_candidate(
+    session: Session,
+    *,
+    actor: Actor,
+    payload: PilotCandidateCreateIn,
+    ip: str | None = None,
+) -> PilotCandidateOut:
+    require(actor, ApiAction.VERSION_WRITE)
+    licence = session.scalars(select(License).where(License.code == payload.licence_code)).first()
+    if licence is None:
+        raise AppError(
+            code=ErrorCode.VALIDATION_FAILED,
+            message="the licence code is not in the reference table",
+            status=422,
+        )
+    existing = session.scalars(
+        select(PilotCandidate).where(
+            PilotCandidate.dataset_slug == payload.dataset_slug,
+            PilotCandidate.version_label == payload.version_label,
+        )
+    ).first()
+    if existing is not None:
+        raise AppError(
+            code=ErrorCode.JOB_CONFLICT,
+            message="a pilot candidate already exists for this dataset version",
+            status=409,
+        )
+    evidence, status = _candidate_checks(payload)
+    row = PilotCandidate(
+        source_id=payload.source_id,
+        provider=payload.provider,
+        dataset_slug=payload.dataset_slug,
+        version_label=payload.version_label,
+        licence_code=payload.licence_code,
+        expected_sha256=payload.expected_sha256,
+        file_size_bytes=payload.file_size_bytes,
+        source_url=payload.source_url,
+        observation_start=payload.observation_start,
+        observation_end=payload.observation_end,
+        observation_precision=payload.observation_precision,
+        bbox_west=payload.bbox_west,
+        bbox_south=payload.bbox_south,
+        bbox_east=payload.bbox_east,
+        bbox_north=payload.bbox_north,
+        allowed_actions=sorted(set(payload.allowed_actions)),
+        qualification_evidence=payload.qualification_evidence,
+        evidence=evidence,
+        technical_status=status,
+        technical_checked_at=datetime.now(tz=UTC) if payload.evidence else None,
+        created_by=_actor_uuid(actor),
+    )
+    session.add(row)
+    session.flush()
+    record_audit(
+        session,
+        actor_id=actor.id,
+        action="pilot.candidate_registered",
+        entity_type="pilot_candidate",
+        entity_id=str(row.id),
+        before=None,
+        after={
+            "dataset_slug": row.dataset_slug,
+            "version_label": row.version_label,
+            "licence_code": row.licence_code,
+            "expected_sha256": row.expected_sha256,
+            "file_size_bytes": int(row.file_size_bytes),
+            "technical_status": row.technical_status,
+            "failed_checks": [
+                item["name"] for item in evidence.get("technical_checks", []) if not item.get("passed")
+            ],
+        },
+        ip=ip,
+    )
+    return _candidate_out(session, row)
+
+
+def request_admission_from_candidate(
+    session: Session,
+    *,
+    actor: Actor,
+    candidate_id: uuid.UUID,
+    ip: str | None = None,
+) -> PilotAdmissionOut:
+    require(actor, ApiAction.VERSION_WRITE)
+    candidate = session.get(PilotCandidate, candidate_id)
+    if candidate is None:
+        raise NotFoundError("pilot candidate not found")
+    if candidate.technical_status != "qualified":
+        raise AppError(
+            code=ErrorCode.VALIDATION_FAILED,
+            message="the pilot candidate is not technically qualified; admission cannot be requested",
+            status=409,
+        )
+    licence = session.scalars(
+        select(License).where(License.code == candidate.licence_code)
+    ).first()
+    if licence is None:
+        raise AppError(
+            code=ErrorCode.VALIDATION_FAILED,
+            message="the candidate licence code is not in the reference table",
+            status=422,
+        )
+    existing = session.scalars(
+        select(PilotAdmission).where(
+            or_(
+                PilotAdmission.candidate_id == candidate.id,
+                and_(
+                    PilotAdmission.dataset_slug == candidate.dataset_slug,
+                    PilotAdmission.version_label == candidate.version_label,
+                ),
+            )
+        )
+    ).first()
+    if existing is not None:
+        raise AppError(
+            code=ErrorCode.JOB_CONFLICT,
+            message="an admission already exists for this candidate or dataset version",
+            status=409,
+        )
+    row = PilotAdmission(
+        candidate_id=candidate.id,
+        source_id=candidate.source_id,
+        provider=candidate.provider,
+        dataset_slug=candidate.dataset_slug,
+        version_label=candidate.version_label,
+        licence_code=candidate.licence_code,
+        expected_sha256=candidate.expected_sha256,
+        file_size_bytes=int(candidate.file_size_bytes),
+        source_url=candidate.source_url,
+        observation_start=candidate.observation_start,
+        observation_end=candidate.observation_end,
+        observation_precision=candidate.observation_precision,
+        bbox_west=candidate.bbox_west,
+        bbox_south=candidate.bbox_south,
+        bbox_east=candidate.bbox_east,
+        bbox_north=candidate.bbox_north,
+        allowed_actions=list(candidate.allowed_actions or []),
+        status="pending",
+        requested_by=_actor_uuid(actor),
+        qualification_evidence=candidate.qualification_evidence,
+    )
+    session.add(row)
+    session.flush()
+    record_audit(
+        session,
+        actor_id=actor.id,
+        action="pilot.admission_requested",
+        entity_type="pilot_admission",
+        entity_id=str(row.id),
+        before=None,
+        after={
+            "candidate_id": str(candidate.id),
+            "source_id": row.source_id,
+            "dataset_slug": row.dataset_slug,
+            "version_label": row.version_label,
+            "licence_code": row.licence_code,
+            "expected_sha256": row.expected_sha256,
+            "file_size_bytes": int(row.file_size_bytes),
+            "bbox": [row.bbox_west, row.bbox_south, row.bbox_east, row.bbox_north],
+            "allowed_actions": list(row.allowed_actions),
+            "status": row.status,
+        },
+        ip=ip,
+    )
+    return _pilot_out(row)
+
+
+def _stage(
+    name: str, label: str, status: str, detail: str
+) -> PilotReadinessStageOut:
+    return PilotReadinessStageOut(name=name, label=label, status=status, detail=detail)
+
+
+def pilot_candidate_readiness(
+    session: Session,
+    *,
+    actor: Actor,
+    candidate_id: uuid.UUID,
+) -> PilotReadinessOut:
+    require(actor, ApiAction.VERSION_WRITE)
+    candidate = session.get(PilotCandidate, candidate_id)
+    if candidate is None:
+        raise NotFoundError("pilot candidate not found")
+    licence = session.scalars(
+        select(License).where(License.code == candidate.licence_code)
+    ).first()
+    permissions = _licence_defaults(session, licence.id) if licence else {}
+    required_actions = sorted(
+        {"internal_view", "internal_analysis", *list(candidate.allowed_actions or [])}
+    )
+    missing_permissions = [a for a in required_actions if not permissions.get(a, False)]
+    admission = session.scalars(
+        select(PilotAdmission).where(PilotAdmission.candidate_id == candidate.id)
+    ).first()
+    dataset = session.scalars(
+        select(Dataset).where(
+            Dataset.slug == candidate.dataset_slug, Dataset.deleted_at.is_(None)
+        )
+    ).first()
+    version = None
+    if dataset is not None and admission is not None:
+        version = session.scalars(
+            select(DatasetVersion).where(
+                DatasetVersion.dataset_id == dataset.id,
+                DatasetVersion.version_label == candidate.version_label,
+                DatasetVersion.pilot_admission_id == admission.id,
+            )
+        ).first()
+
+    stages: list[PilotReadinessStageOut] = []
+    technical_ok = candidate.technical_status == "qualified"
+    if technical_ok:
+        stages.append(_stage(
+            "technical_qualification", "Technical qualification", "complete",
+            "Candidate artifact, CRS, geometry, extent, attribution and source lineage checks passed.",
+        ))
+    elif candidate.technical_status == "pending":
+        stages.append(_stage(
+            "technical_qualification", "Technical qualification", "pending",
+            "No technical qualification evidence has been registered.",
+        ))
+    else:
+        failed = [
+            item.get("name") for item in candidate.evidence.get("technical_checks", [])
+            if not item.get("passed")
+        ]
+        stages.append(_stage(
+            "technical_qualification", "Technical qualification", "blocked",
+            "Failed checks: " + (", ".join(str(name) for name in failed) or "unknown") + ".",
+        ))
+
+    licence_ok = licence is not None and licence.review_status == "approved"
+    stages.append(_stage(
+        "licence_review", "Licence review", "complete" if licence_ok else "blocked",
+        (
+            f"Licence {candidate.licence_code} is reviewed and approved."
+            if licence_ok
+            else f"Licence {candidate.licence_code} is {licence.review_status if licence else 'missing'}; a human curator must review it."
+        ),
+    ))
+    permissions_ok = licence is not None and not missing_permissions
+    stages.append(_stage(
+        "permission_selection", "Permission selection", "complete" if permissions_ok else "blocked",
+        (
+            "Selected actions are allowed by the licence: " + ", ".join(required_actions) + "."
+            if permissions_ok
+            else "Licence permissions are not approved for: " + ", ".join(missing_permissions) + "."
+        ),
+    ))
+
+    admission_status = admission.status if admission else None
+    if admission is None:
+        approval_stage = _stage(
+            "curator_approval", "Curator approval", "not_started",
+            "No admission request exists for this candidate.",
+        )
+    elif admission_status == "approved":
+        approval_stage = _stage(
+            "curator_approval", "Curator approval", "complete",
+            f"Approved by a curator at {admission.decided_at.isoformat() if admission.decided_at else 'recorded time'}.",
+        )
+    elif admission_status == "pending":
+        approval_stage = _stage(
+            "curator_approval", "Curator approval", "pending",
+            "Admission is pending a human curator decision.",
+        )
+    else:
+        approval_stage = _stage(
+            "curator_approval", "Curator approval", "blocked",
+            f"Admission is {admission_status}.",
+        )
+    stages.append(approval_stage)
+
+    base_gates = technical_ok and licence_ok and permissions_ok
+    approval_ok = admission is not None and admission_status == "approved"
+    if version is not None:
+        ingest_stage = _stage(
+            "ingestion_readiness", "Ingestion readiness", "complete",
+            f"Already ingested as draft version {version.version_label} (status {version.status}) with admission provenance.",
+        )
+    elif base_gates and approval_ok:
+        ingest_stage = _stage(
+            "ingestion_readiness", "Ingestion readiness", "complete",
+            "All gates are met. The exact package can be uploaded with this admission identifier.",
+        )
+    elif not base_gates or not approval_ok:
+        ingest_stage = _stage(
+            "ingestion_readiness", "Ingestion readiness", "blocked",
+            "Ingestion stays denied until technical qualification, licence approval, permissions and a curator-approved admission all exist.",
+        )
+    else:  # pragma: no cover - exhaustive guard
+        ingest_stage = _stage(
+            "ingestion_readiness", "Ingestion readiness", "pending", "Awaiting gates."
+        )
+    stages.append(ingest_stage)
+
+    public_allowed = bool(permissions.get("public_view", False))
+    if version is None:
+        publication_stage = _stage(
+            "publication_readiness", "Publication readiness", "not_started",
+            "No ingested version exists for this candidate.",
+        )
+        publication_ok = False
+    elif version.status == "published" and public_allowed:
+        publication_stage = _stage(
+            "publication_readiness", "Publication readiness", "complete",
+            "Version is validated, published and public_view is allowed.",
+        )
+        publication_ok = True
+    else:
+        reasons = []
+        if version.status not in ("validated", "published"):
+            reasons.append(f"version status is {version.status}; validation must pass")
+        if not public_allowed:
+            reasons.append("licence permission public_view is not allowed")
+        publication_stage = _stage(
+            "publication_readiness", "Publication readiness", "blocked",
+            "; ".join(reasons) + ".",
+        )
+        publication_ok = False
+    stages.append(publication_stage)
+
+    blockers = [f"{stage.label}: {stage.detail}" for stage in stages if stage.status != "complete"]
+    return PilotReadinessOut(
+        candidate_id=str(candidate.id),
+        dataset_slug=candidate.dataset_slug,
+        version_label=candidate.version_label,
+        technical_status=candidate.technical_status,
+        admission_status=admission_status,
+        stages=stages,
+        blockers=blockers,
+        ready_for_approval=base_gates and admission_status == "pending",
+        ready_for_ingestion=base_gates and approval_ok,
+        ready_for_publication=publication_ok,
     )
 
 
@@ -1407,6 +1872,27 @@ def decide_pilot_admission(
                 ),
                 status=409,
             )
+        if row.candidate_id is not None:
+            candidate = session.get(PilotCandidate, row.candidate_id)
+            binding_ok = candidate is not None and (
+                candidate.technical_status == "qualified"
+                and candidate.dataset_slug == row.dataset_slug
+                and candidate.version_label == row.version_label
+                and candidate.licence_code == row.licence_code
+                and candidate.expected_sha256 == row.expected_sha256
+                and int(candidate.file_size_bytes) == int(row.file_size_bytes)
+                and (candidate.bbox_west, candidate.bbox_south,
+                     candidate.bbox_east, candidate.bbox_north)
+                    == (row.bbox_west, row.bbox_south, row.bbox_east, row.bbox_north)
+                and sorted(candidate.allowed_actions or [])
+                    == sorted(row.allowed_actions or [])
+            )
+            if not binding_ok:
+                raise AppError(
+                    code=ErrorCode.VALIDATION_FAILED,
+                    message="the linked pilot candidate is not technically qualified or no longer matches the admission",
+                    status=409,
+                )
         if not row.qualification_evidence:
             raise AppError(
                 code=ErrorCode.VALIDATION_FAILED,
@@ -1465,6 +1951,10 @@ __all__ = [
     "job_result",
     "list_jobs",
     "list_pilot_admissions",
+    "list_pilot_candidates",
+    "pilot_candidate_readiness",
+    "register_pilot_candidate",
+    "request_admission_from_candidate",
     "list_temporal_datasets",
     "observations_on_date",
     "operations_catalogue",

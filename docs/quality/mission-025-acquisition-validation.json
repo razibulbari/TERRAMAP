@@ -1,0 +1,59 @@
+{
+  "valid": true,
+  "errors": [],
+  "warnings": [
+    {
+      "path": "sources[1].extraction",
+      "message": "network acquisition requires curator licence approval first"
+    },
+    {
+      "path": "sources[2].extraction",
+      "message": "network acquisition requires curator licence approval first"
+    },
+    {
+      "path": "sources[3].extraction",
+      "message": "network acquisition requires curator licence approval first"
+    }
+  ],
+  "duplicates": [],
+  "source_count": 4,
+  "note": "No network request or download was made. All acquisition gates are denied by design.",
+  "acquisition_gates": {
+    "PILOT-24-OSM-WATER-PARK": {
+      "allowed": false,
+      "reasons": [
+        "licence ODbL-1.0 is unreviewed, not approved",
+        "no authorised automatic download is configured"
+      ]
+    },
+    "K25-OSM-KHULNA-DISTRICT-PLANNED": {
+      "allowed": false,
+      "reasons": [
+        "licence ODbL-1.0 is unreviewed, not approved",
+        "no authorised automatic download is configured",
+        "expected SHA-256 is not recorded before acquisition",
+        "expected byte size is not recorded before acquisition"
+      ]
+    },
+    "K25-HDX-COD-AB-BGD": {
+      "allowed": false,
+      "reasons": [
+        "licence CC-BY-3.0-IGO is unreviewed, not approved",
+        "no authorised automatic download is configured",
+        "expected SHA-256 is not recorded before acquisition",
+        "expected byte size is not recorded before acquisition"
+      ]
+    },
+    "K25-GEOBOUNDARIES-BGD": {
+      "allowed": false,
+      "reasons": [
+        "licence CC-BY-3.0-IGO is unreviewed, not approved",
+        "no authorised automatic download is configured",
+        "expected SHA-256 is not recorded before acquisition",
+        "expected byte size is not recorded before acquisition"
+      ]
+    }
+  },
+  "generated_at": "2026-12-20T17:11:32.232312+00:00",
+  "python": "3.14.5"
+}

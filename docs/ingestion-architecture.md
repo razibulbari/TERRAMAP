@@ -398,3 +398,32 @@ admission was created in Mission 024; the Khulna OSM candidate remains a pending
 qualification package under `docs/quality/mission-024-khulna-*.md/json`.
 
 See ADR-024 and `docs/quality/mission-024-khulna-ingestion-report.md`.
+
+## 14. Mission 025 candidate binding, provenance and acquisition gate
+
+Migration `0021` adds `licence_review_evidence`, `pilot_candidate`,
+`pilot_admission.candidate_id` and `dataset_version.pilot_admission_id`.
+Structured licence evidence records citations only and never changes review
+state or permissions.
+
+A `pilot_candidate` stores exact package fields and TERRAMAP-recomputed
+technical evidence (nine checks: hash format, size, feature count, geometry
+validity, CRS, bbox, feature IDs, snapshot hash, observation fields). A
+qualified candidate can request a pending admission bound to `candidate_id`;
+approval still needs an approved licence with all requested actions allowed.
+The HTTP ingestion route accepts a non-`SYNTH-` licence only with
+`pilot_admission_id`, and refuses a `SYNTH-` licence that passes one.
+
+`pipeline._pilot_checks` rechecks admission `approved` status, candidate
+binding, exact target dataset/version/licence, allowed actions, SHA-256, byte
+size and artifact bbox inside the admitted bbox before registration. On
+success, `dataset_version.pilot_admission_id`, `quality_summary` (snapshot
+checksum, source checksum, attribution, feature IDs, decision provenance) and
+`asset.source_reference = pilot-admission:{id}:{filename}` retain the binding.
+Failures roll back and leave no catalogue rows.
+
+Acquisition is manifest-driven and offline: `app/modules/acquisition/manifest.py`
+validates manifest structure, detects duplicates, estimates storage and refuses
+automatic downloads until a human approves the licence and an authorised
+download is configured. No new network fetch is performed by the module or by
+Mission 025; see ADR-025 and `docs/quality/mission-025-khulna-acquisition.md`.

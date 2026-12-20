@@ -1,0 +1,429 @@
+{
+  "mission": "025",
+  "generated_at": "2026-12-20T17:08:27.288111+00:00",
+  "generated_by": "backend/scripts/mission025_khulna_verify.py",
+  "python": "3.14.5",
+  "status": "technically_qualified_pending_curator_approval",
+  "governance": {
+    "curator_approval_granted": false,
+    "licence_review_approved": false,
+    "real_candidate_registered_in_db": false,
+    "real_ingestion_executed": false,
+    "real_analysis_executed": false,
+    "publication_approved": false,
+    "note": "Preparation and verification only. No curator approval, permission, registration or ingestion was created by this script."
+  },
+  "artifact_integrity": {
+    "candidate_filename": "terramap-m024-khulna-osm-water-parks.geojson",
+    "candidate_size_bytes": 3395,
+    "candidate_sha256": "ce41a02a91af77b3f5d76b4e8acce21fcdb5ff8d571a6ee3f34b8b704df33d04",
+    "snapshot_size_bytes": 7830995,
+    "snapshot_sha256": "e7ef1f182c4ab6f38bd6b811f39b35814ac419b52b54cbd7542b510a385dd7c1",
+    "snapshot_element_counts": {
+      "nodes": 30802,
+      "ways": 6848,
+      "relations": 7
+    },
+    "snapshot_element_timestamp_min": "2009-05-14T16:21:35Z",
+    "snapshot_element_timestamp_max": "2026-09-25T09:07:17Z",
+    "snapshot_bounds": {
+      "minlat": 22.81,
+      "minlon": 89.55,
+      "maxlat": 22.82,
+      "maxlon": 89.565
+    },
+    "osm_root_license_url": "http://opendatacommons.org/licenses/odbl/1-0/",
+    "osm_root_attribution_url": "http://www.openstreetmap.org/copyright",
+    "candidate_metadata": {
+      "access_date": "2026-12-19",
+      "attribution": "© OpenStreetMap contributors",
+      "copyright_url": "https://www.openstreetmap.org/copyright",
+      "crs": "EPSG:4326",
+      "internal_analysis_only": true,
+      "license": "Open Database License 1.0 (ODbL)",
+      "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "observation_date": null,
+      "observation_date_note": "OpenStreetMap elements in this snapshot carry no survey observation date. The access date is a retrieval date, not an observation date.",
+      "selection": "closed ways tagged natural=water or leisure=park inside the requested bbox",
+      "source_snapshot_sha256": "e7ef1f182c4ab6f38bd6b811f39b35814ac419b52b54cbd7542b510a385dd7c1",
+      "source_url": "https://api.openstreetmap.org/api/0.6/map?bbox=89.550,22.810,89.565,22.820",
+      "synthetic": false
+    },
+    "metadata_note": "Element timestamps are edit timestamps, not observation dates."
+  },
+  "qualification": {
+    "artifact_kind": "OSM-derived vector extract (GeoJSON FeatureCollection of 5 closed OSM ways)",
+    "legal_artifact_classification": "A derived extract of the OpenStreetMap database. It is not a standalone third-party layer: OSM attribution and ODbL obligations (including share-alike for adapted databases / derived databases) require a human curator decision before public use or redistribution. Internal storage and internal processing do not by themselves publish the database.",
+    "source_attribution": "© OpenStreetMap contributors",
+    "acquisition_method_evidence": "OpenStreetMap API 0.6 map call for the recorded bbox, processed by the committed Mission 024 extraction script backend/scripts/mission024_khulna_pilot.py; every candidate feature was recomputed from the raw XML in this verification.",
+    "reproducibility": "Exact raw snapshot SHA-256 and candidate SHA-256 are recorded; extraction selection rule is recorded. A rerun against the API would return a newer snapshot, not these exact bytes.",
+    "geographic_extent_bbox_wgs84": [
+      89.550509,
+      22.8112312,
+      89.5638559,
+      22.8173958
+    ],
+    "crs": "EPSG:4326 (GeoJSON coordinate order longitude, latitude; axis order lon,lat)",
+    "feature_ids": [
+      "way/330213323",
+      "way/330220930",
+      "way/355383838",
+      "way/432054802",
+      "way/551854386"
+    ],
+    "category_counts": {
+      "park": 2,
+      "water": 3
+    },
+    "artifact_metrics": [
+      {
+        "feature_id": "way/330213323",
+        "feature_group": "park",
+        "geometry_type": "Polygon",
+        "vertex_count": 5,
+        "geometry_valid": true,
+        "validity_reason": "Valid Geometry",
+        "bbox": [
+          89.5609488,
+          22.8112312,
+          89.5615494,
+          22.8119211
+        ],
+        "geodesic_area_m2": 3226.6316,
+        "geodesic_perimeter_m": 242.9509,
+        "osm_node_count": 5,
+        "osm_tags": {
+          "leisure": "park",
+          "name": "United Nation Park"
+        },
+        "osm_element_timestamp": "2018-01-09T05:40:28Z",
+        "matches_raw_osm_nodes_and_tags": true,
+        "name": "United Nation Park"
+      },
+      {
+        "feature_id": "way/330220930",
+        "feature_group": "park",
+        "geometry_type": "Polygon",
+        "vertex_count": 5,
+        "geometry_valid": true,
+        "validity_reason": "Valid Geometry",
+        "bbox": [
+          89.5634949,
+          22.8148038,
+          89.5638559,
+          22.8150273
+        ],
+        "geodesic_area_m2": 787.8152,
+        "geodesic_perimeter_m": 116.4813,
+        "osm_node_count": 5,
+        "osm_tags": {
+          "leisure": "park"
+        },
+        "osm_element_timestamp": "2017-03-13T06:33:46Z",
+        "matches_raw_osm_nodes_and_tags": true,
+        "name": null
+      },
+      {
+        "feature_id": "way/355383838",
+        "feature_group": "water",
+        "geometry_type": "Polygon",
+        "vertex_count": 13,
+        "geometry_valid": true,
+        "validity_reason": "Valid Geometry",
+        "bbox": [
+          89.550509,
+          22.8169772,
+          89.5508229,
+          22.8173958
+        ],
+        "geodesic_area_m2": 1207.3114,
+        "geodesic_perimeter_m": 132.5868,
+        "osm_node_count": 13,
+        "osm_tags": {
+          "natural": "water"
+        },
+        "osm_element_timestamp": "2018-01-08T03:37:22Z",
+        "matches_raw_osm_nodes_and_tags": true,
+        "name": null
+      },
+      {
+        "feature_id": "way/432054802",
+        "feature_group": "water",
+        "geometry_type": "Polygon",
+        "vertex_count": 13,
+        "geometry_valid": true,
+        "validity_reason": "Valid Geometry",
+        "bbox": [
+          89.559386,
+          22.8115194,
+          89.5597156,
+          22.8119361
+        ],
+        "geodesic_area_m2": 1233.2493,
+        "geodesic_perimeter_m": 131.7957,
+        "osm_node_count": 13,
+        "osm_tags": {
+          "natural": "water",
+          "water": "pond"
+        },
+        "osm_element_timestamp": "2018-01-09T07:42:02Z",
+        "matches_raw_osm_nodes_and_tags": true,
+        "name": null
+      },
+      {
+        "feature_id": "way/551854386",
+        "feature_group": "water",
+        "geometry_type": "Polygon",
+        "vertex_count": 5,
+        "geometry_valid": true,
+        "validity_reason": "Valid Geometry",
+        "bbox": [
+          89.5620248,
+          22.8126271,
+          89.5622192,
+          22.8128706
+        ],
+        "geodesic_area_m2": 313.3492,
+        "geodesic_perimeter_m": 73.9609,
+        "osm_node_count": 5,
+        "osm_tags": {
+          "natural": "water"
+        },
+        "osm_element_timestamp": "2018-01-09T09:46:33Z",
+        "matches_raw_osm_nodes_and_tags": true,
+        "name": null
+      }
+    ],
+    "missing_metadata": [
+      "acquisition_timestamp",
+      "observation_date",
+      "feature_survey_dates"
+    ],
+    "deficiencies": [
+      {
+        "id": "K25-D1",
+        "deficiency": "Original acquisition timestamp is not recorded in the package or raw XML.",
+        "detail": "The metadata records an access date (2026-12-19) but no acquisition time or HTTP Date header. File mtime is not used as evidence.",
+        "impact": "Retrieval is reproducible by source URL and raw snapshot checksum, but the exact retrieval instant is unknown; observation date remains unknown.",
+        "resolution": "A curator may accept the checksum-bound snapshot with documented unknown acquisition time, or request re-extraction with a recorded timestamp."
+      },
+      {
+        "id": "K25-D2",
+        "deficiency": "OpenStreetMap elements carry no survey observation date.",
+        "detail": "OSM element timestamps record edits, not ground observation. metadata.observation_date is null and observation_precision is unknown.",
+        "impact": "The package is a single snapshot, not a time series; no temporal change analysis is valid.",
+        "resolution": "Keep temporal analysis disabled for this pilot; do not treat access date or changeset dates as observation dates."
+      },
+      {
+        "id": "K25-D3",
+        "deficiency": "Licence review is pending a human curator.",
+        "detail": "ODbL-1.0 is unreviewed and all five licence permissions are false.",
+        "impact": "Real ingestion, analysis and publication remain denied by governance.",
+        "resolution": "Curator reviews docs/quality/mission-025-odbl-licence-review.md, records structured evidence, decides the licence and permissions explicitly."
+      }
+    ],
+    "single_snapshot_not_time_series": true,
+    "real_world_significance": "Five features are a technical pilot only and are not a representative sample of Khulna District."
+  },
+  "checks": [
+    {
+      "name": "candidate_size_matches_expected",
+      "passed": true,
+      "detail": {
+        "actual": 3395,
+        "expected": 3395
+      }
+    },
+    {
+      "name": "candidate_sha256_matches_expected",
+      "passed": true,
+      "detail": {
+        "actual": "ce41a02a91af77b3f5d76b4e8acce21fcdb5ff8d571a6ee3f34b8b704df33d04",
+        "expected": "ce41a02a91af77b3f5d76b4e8acce21fcdb5ff8d571a6ee3f34b8b704df33d04"
+      }
+    },
+    {
+      "name": "snapshot_size_matches_expected",
+      "passed": true,
+      "detail": {
+        "actual": 7830995,
+        "expected": 7830995
+      }
+    },
+    {
+      "name": "snapshot_sha256_matches_expected",
+      "passed": true,
+      "detail": {
+        "actual": "e7ef1f182c4ab6f38bd6b811f39b35814ac419b52b54cbd7542b510a385dd7c1",
+        "expected": "e7ef1f182c4ab6f38bd6b811f39b35814ac419b52b54cbd7542b510a385dd7c1"
+      }
+    },
+    {
+      "name": "metadata_snapshot_checksum_matches_raw",
+      "passed": true,
+      "detail": {
+        "metadata": "e7ef1f182c4ab6f38bd6b811f39b35814ac419b52b54cbd7542b510a385dd7c1",
+        "actual": "e7ef1f182c4ab6f38bd6b811f39b35814ac419b52b54cbd7542b510a385dd7c1"
+      }
+    },
+    {
+      "name": "root_osm_license_is_odbl",
+      "passed": true,
+      "detail": "http://opendatacommons.org/licenses/odbl/1-0/"
+    },
+    {
+      "name": "metadata_license_is_odbl",
+      "passed": true,
+      "detail": "https://opendatacommons.org/licenses/odbl/1-0/"
+    },
+    {
+      "name": "metadata_attribution_present",
+      "passed": true,
+      "detail": "© OpenStreetMap contributors"
+    },
+    {
+      "name": "metadata_synthetic_false",
+      "passed": true,
+      "detail": false
+    },
+    {
+      "name": "metadata_crs_epsg_4326",
+      "passed": true,
+      "detail": "EPSG:4326"
+    },
+    {
+      "name": "metadata_observation_date_unknown",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "source_url_matches_snapshot_bounds",
+      "passed": true,
+      "detail": {
+        "source_url": "https://api.openstreetmap.org/api/0.6/map?bbox=89.550,22.810,89.565,22.820",
+        "bounds": {
+          "minlat": 22.81,
+          "minlon": 89.55,
+          "maxlat": 22.82,
+          "maxlon": 89.565
+        }
+      }
+    },
+    {
+      "name": "feature_count_is_five",
+      "passed": true,
+      "detail": 5
+    },
+    {
+      "name": "category_counts_three_water_two_park",
+      "passed": true,
+      "detail": {
+        "park": 2,
+        "water": 3
+      }
+    },
+    {
+      "name": "every_feature_recomputed_from_raw_xml",
+      "passed": true,
+      "detail": {
+        "feature_ids": [
+          "way/330213323",
+          "way/330220930",
+          "way/355383838",
+          "way/432054802",
+          "way/551854386"
+        ]
+      }
+    },
+    {
+      "name": "all_geometries_valid",
+      "passed": true,
+      "detail": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "all_geometry_is_polygon",
+      "passed": true,
+      "detail": [
+        "Polygon"
+      ]
+    },
+    {
+      "name": "all_feature_ids_present",
+      "passed": true,
+      "detail": [
+        "way/330213323",
+        "way/330220930",
+        "way/355383838",
+        "way/432054802",
+        "way/551854386"
+      ]
+    },
+    {
+      "name": "feature_bbox_within_snapshot_bounds",
+      "passed": true,
+      "detail": {
+        "feature_bbox": [
+          89.550509,
+          22.8112312,
+          89.5638559,
+          22.8173958
+        ],
+        "snapshot_bounds": {
+          "minlat": 22.81,
+          "minlon": 89.55,
+          "maxlat": 22.82,
+          "maxlon": 89.565
+        }
+      }
+    },
+    {
+      "name": "coordinate_order_longitude_latitude",
+      "passed": true,
+      "detail": {
+        "bbox": [
+          89.550509,
+          22.8112312,
+          89.5638559,
+          22.8173958
+        ]
+      }
+    },
+    {
+      "name": "metadata_selection_rule_present",
+      "passed": true,
+      "detail": "closed ways tagged natural=water or leisure=park inside the requested bbox"
+    }
+  ],
+  "checks_passed": 21,
+  "checks_total": 21,
+  "failed_checks": [],
+  "advisory_checks": [
+    {
+      "name": "acquisition_timestamp_present",
+      "passed": false,
+      "detail": {
+        "acquisition_timestamp": null,
+        "access_date": "2026-12-19"
+      }
+    }
+  ],
+  "preserved_original_package": true,
+  "candidate_api_preflight": {
+    "api_payload_valid": true,
+    "technical_status": "qualified",
+    "note": "Computed in memory with the API's candidate check; no database row was created."
+  },
+  "readiness": {
+    "technical_qualification": "technically_qualified_pending_curator_approval",
+    "ready_for_curator_registration": true,
+    "ready_for_human_licence_review": true,
+    "ready_for_admission_request_after_registration": true,
+    "blocked_reasons": [
+      "No human curator has reviewed ODbL-1.0 (unreviewed, all permissions false).",
+      "No candidate has been registered and no admission has been requested or approved.",
+      "Real ingestion, real analysis and publication remain blocked."
+    ]
+  }
+}

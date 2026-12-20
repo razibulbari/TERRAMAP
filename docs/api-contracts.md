@@ -194,3 +194,27 @@ All paths are under `/api/v1`. Additive changes only; existing fields and codes 
 | POST | `/temporal/pilot-admissions/{id}/decision` | `PERMISSION_DECIDE` + CSRF | Body `decision: approved\|rejected\|revoked` and optional note. Approval requires pending status, approved licence with default permissions covering `internal_view`, `internal_analysis` and all requested actions, and qualification evidence (`LICENCE_NOT_APPROVED`, `OVERRIDE_WIDENS_LICENCE`, `VALIDATION_FAILED` otherwise); writes audit `pilot.admission_decided`. |
 
 Job types and derived kinds: `job.type = 'temporal_process'` and `derived_product.kind = 'temporal_table'` for statistics; raster temporal jobs write an unpublished draft raster GeoTIFF plus a stored structured JSON result (`result_storage_key`, `result_sha256`, `result_size_bytes`). Inputs are checked for identical native grids; mismatch raises stable codes: `TEMPORAL_INPUT_INVALID`, `TEMPORAL_OPERATION_UNKNOWN`, `TEMPORAL_CRS_MISMATCH`, `TEMPORAL_GRID_MISMATCH`, `TEMPORAL_RESOLUTION_MISMATCH`, `TEMPORAL_ORIGIN_MISMATCH`, `TEMPORAL_BANDS_MISMATCH`, `TEMPORAL_DTYPE_INCOMPATIBLE`, `TEMPORAL_CATEGORICAL_MISMATCH`, `TEMPORAL_CLASS_SCHEMA_INVALID`, `TEMPORAL_OBSERVATION_TIME_MISSING`, `TEMPORAL_ALIGNMENT_REQUIRED`, `TEMPORAL_RESULT_LIMIT`, `PILOT_ADMISSION_DENIED`. Ingestion adds rule codes `PILOT_ADMISSION_REQUIRED`, `PILOT_ADMISSION_MATCH`, `PILOT_ADMISSION_APPROVED`, `PILOT_SUBSET_APPROVED` alongside the retained `INGEST_SYNTHETIC_ONLY`; a non-synthetic source is blocked unless an approved admission matches exact bytes, target, actions and bbox subset.
+
+---
+
+## 14. Mission 025 controlled pilot workflow and layer creation
+
+Additive changes only; existing fields and codes are unchanged. All paths are
+under `/api/v1`.
+
+| Method | Path | Auth | Notes |
+|---|---|---|---|
+| POST | `/curation/licences/{code}/evidence` | `PERMISSION_DECIDE` + CSRF | Body `LicenceEvidenceIn`: `topic` (1–64), `title` (1–200), `source_url`, `accessed_on` date, `finding` (10–4000), optional `supports` action list. Returns the updated licence with `evidence`; **never changes `review_status` or grants a permission**. |
+| GET | `/curation/licences` | `VERSION_WRITE` (curator/admin) | Licence rows now include `evidence` (newest first) and permission/decision fields; unchanged review semantics. |
+| GET | `/temporal/pilot-candidates` | `VERSION_WRITE` (curator/admin) | Lists registered candidates with recomputed `technical_status` (`qualified`/`failed`), `evidence` (9 technical checks), admission id/status. |
+| POST | `/temporal/pilot-candidates` | `VERSION_WRITE` + CSRF | 201. Body `PilotCandidateCreateIn` = exact package fields (`source_id`, `provider`, `dataset_slug`, `version_label`, `licence_code`, `expected_sha256`, `file_size_bytes`, `source_url`, observation fields, bbox, `allowed_actions`, `qualification_evidence`) plus `evidence: {artifact, source, ...}`. TERRAMAP recomputes nine technical checks from submitted evidence; mismatched hash/bbox/feature IDs/geometry fail qualification. Creates no admission, dataset, asset or approval. Duplicate candidate target → 409. |
+| GET | `/temporal/pilot-candidates/{candidate_id}/readiness` | `VERSION_WRITE` | Returns six stages `technical_qualification`, `licence_review`, `permission_selection`, `curator_approval`, `ingestion_readiness`, `publication_readiness`, each `complete`/`pending`/`blocked`/`not_started`; plus `blockers`, `ready_for_approval`, `ready_for_ingestion`, `ready_for_publication`. Technical qualification never implies licence permission. |
+| POST | `/temporal/pilot-candidates/{candidate_id}/request-admission` | `VERSION_WRITE` + CSRF | 201. Creates a pending admission bound to the qualified candidate (`candidate_id`); refuses unqualified candidates (`VALIDATION_FAILED`) and duplicate targets. Does not approve or ingest. |
+| POST | `/temporal/pilot-admissions/{id}/decision` | `PERMISSION_DECIDE` + CSRF | Existing endpoint; `approved` still requires approved licence with all requested actions allowed and copies candidate-bound exact fields; `rejected`/`revoked` remain audited and block ingestion. |
+| POST | `/curation/datasets/{slug}/versions/{label}/layers` | `VERSION_WRITE` + CSRF | 201. Body `LayerCreateIn`: title, optional display order and legend entries `[{label, color}]`. Only for a **published** EPSG:4326 vector version; creates style + published layer, stages the version's asset through the existing vector staging path, returns on-demand `mvt` layer with `staged: true`, `asset_id`, `asset_sha256`, `source_layer`. Draft versions refused; no draft exposure. |
+| POST | `/curation/ingestions` | `VERSION_WRITE` + CSRF | Query now accepts optional `pilot_admission_id`. Non-`SYNTH-` licences require an approved matching admission; `SYNTH-` licences must not pass one (`VALIDATION_FAILED`). Pipeline rechecks admission/candidate binding, target, licence, permissions, SHA-256/size and bbox subset, and records `pilot_admission_id`, `quality_summary` provenance and asset `source_reference` (`pilot-admission:{id}:{filename}`). |
+
+Publication of a version linked to a pilot admission refuses when the linked
+admission is missing or not `approved`. Readiness `publication_readiness`
+becomes complete only after ingestion, validation/publication and layer
+creation. No new error codes were added in Mission 025.

@@ -16,7 +16,10 @@ from app.modules.temporal.schemas import (
     ObservationDateQueryOut,
     PilotAdmissionCreateIn,
     PilotAdmissionOut,
+    PilotCandidateCreateIn,
+    PilotCandidateOut,
     PilotDecisionIn,
+    PilotReadinessOut,
     TemporalDatasetDetailOut,
     TemporalDatasetSummaryOut,
     TemporalJobCreateIn,
@@ -210,6 +213,71 @@ def decide_pilot_admission(
 ) -> PilotAdmissionOut:
     result = service.decide_pilot_admission(
         session, actor=actor, admission_id=admission_id, payload=payload, ip=_ip(request)
+    )
+    session.commit()
+    return result
+
+
+@router.get(
+    "/pilot-candidates",
+    response_model=list[PilotCandidateOut],
+    summary="List registered real-data pilot candidates (curator/admin)",
+)
+def list_pilot_candidates(
+    actor: Actor = Depends(get_actor),
+    session: Session = Depends(get_session),
+) -> list[PilotCandidateOut]:
+    return service.list_pilot_candidates(session, actor)
+
+
+@router.post(
+    "/pilot-candidates",
+    response_model=PilotCandidateOut,
+    status_code=http_status.HTTP_201_CREATED,
+    summary="Register a candidate package and evaluate its technical evidence",
+    dependencies=[Depends(require_csrf)],
+)
+def register_pilot_candidate(
+    payload: PilotCandidateCreateIn,
+    request: Request,
+    actor: Actor = Depends(get_actor),
+    session: Session = Depends(get_session),
+) -> PilotCandidateOut:
+    result = service.register_pilot_candidate(
+        session, actor=actor, payload=payload, ip=_ip(request)
+    )
+    session.commit()
+    return result
+
+
+@router.get(
+    "/pilot-candidates/{candidate_id}/readiness",
+    response_model=PilotReadinessOut,
+    summary="Show technical, licence, approval, ingestion and publication readiness stages",
+)
+def get_pilot_candidate_readiness(
+    candidate_id: uuid.UUID,
+    actor: Actor = Depends(get_actor),
+    session: Session = Depends(get_session),
+) -> PilotReadinessOut:
+    return service.pilot_candidate_readiness(session, actor=actor, candidate_id=candidate_id)
+
+
+@router.post(
+    "/pilot-candidates/{candidate_id}/request-admission",
+    response_model=PilotAdmissionOut,
+    status_code=http_status.HTTP_201_CREATED,
+    summary="Request an exact-binding pilot admission from a qualified candidate",
+    dependencies=[Depends(require_csrf)],
+)
+def request_admission_from_candidate(
+    candidate_id: uuid.UUID,
+    request: Request,
+    actor: Actor = Depends(get_actor),
+    session: Session = Depends(get_session),
+) -> PilotAdmissionOut:
+    result = service.request_admission_from_candidate(
+        session, actor=actor, candidate_id=candidate_id, ip=_ip(request)
     )
     session.commit()
     return result

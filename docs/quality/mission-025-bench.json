@@ -1,0 +1,75 @@
+{
+  "mission": "025",
+  "generated_at": "2026-12-20T17:14:51.063857+00:00",
+  "generated_by": "backend/scripts/mission025_benchmark.py",
+  "synthetic": true,
+  "warning": "Synthetic fixtures only; these figures do not describe Khulna geography or any real dataset.",
+  "environment": {
+    "python": "3.14.5",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "mode": "ingestion pipeline dry run, local temporary storage, no catalogue writes"
+  },
+  "results": [
+    {
+      "case": "small_pilot",
+      "features": 5,
+      "input_bytes": 1440,
+      "input_sha256": "85e17c494101859f909a563e0fc89447994b4fc3b5af86c9755f31eff9d65109",
+      "duration_seconds": 0.1516,
+      "features_per_second": 33.0,
+      "peak_python_alloc_bytes": 1226148,
+      "checks_passed": 28,
+      "checks_total": 28,
+      "blocking_failed": 0,
+      "status": "passed",
+      "registration_plan_created": true,
+      "catalogue_rows_written": 0,
+      "database_growth_bytes": 0,
+      "note": "Dry run: bronze bytes went to a temporary storage root; no catalogue row or persistent object was written."
+    },
+    {
+      "case": "medium_district",
+      "features": 2000,
+      "input_bytes": 528393,
+      "input_sha256": "72e8a444f711633ffe3f9e47f86b6e954109d0328192e28325574e695da57b9c",
+      "duration_seconds": 2.2667,
+      "features_per_second": 882.3,
+      "peak_python_alloc_bytes": 4932869,
+      "checks_passed": 28,
+      "checks_total": 28,
+      "blocking_failed": 0,
+      "status": "passed",
+      "registration_plan_created": true,
+      "catalogue_rows_written": 0,
+      "database_growth_bytes": 0,
+      "note": "Dry run: bronze bytes went to a temporary storage root; no catalogue row or persistent object was written."
+    },
+    {
+      "case": "large_stress",
+      "features": 20000,
+      "input_bytes": 5307853,
+      "input_sha256": "900864d6d3907c14744c81042c6c9908c18677f9af4598736f9b376a733053c6",
+      "duration_seconds": 24.4571,
+      "features_per_second": 817.8,
+      "peak_python_alloc_bytes": 49469288,
+      "checks_passed": 28,
+      "checks_total": 28,
+      "blocking_failed": 0,
+      "status": "passed",
+      "registration_plan_created": true,
+      "catalogue_rows_written": 0,
+      "database_growth_bytes": 0,
+      "note": "Dry run: bronze bytes went to a temporary storage root; no catalogue row or persistent object was written."
+    }
+  ],
+  "failure_behavior": "Any blocking check stops the run before registration. In the HTTP/service path the session is rolled back, so no dataset, version, asset, permission or audit row is left by a blocked or failed request.",
+  "transaction_recovery_evidence": [
+    "tests/integration/test_mission025_pilot.py::test_candidate_approval_ingestion_publication_map_and_vector_path (pending admission, tampered bytes, wrong target, withdrawn permission, duplicate ingestion all leave zero rows or one row)",
+    "tests/integration/test_mission025_pilot.py::test_revocation_and_candidate_binding_block_ingestion (revoked admission leaves zero catalogue rows)"
+  ],
+  "limits": [
+    "Dry-run benchmark measures Python ingestion validation/normalisation, not PostGIS staging or vector tile rendering.",
+    "Large stress case is bounded at 20,000 features to stay within local memory/time limits; it is not a capacity guarantee.",
+    "Persistent database growth is zero by design; district storage estimates are in docs/quality/mission-025-acquisition-manifest.json."
+  ]
+}

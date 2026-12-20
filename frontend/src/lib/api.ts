@@ -311,6 +311,17 @@ export type CuratorPermission = {
   decided_at: string | null;
 };
 
+export type LicenceEvidence = {
+  id: string;
+  topic: string;
+  title: string;
+  source_url: string;
+  accessed_on: string;
+  finding: string;
+  supports: string[];
+  created_at: string;
+};
+
 export type CuratorLicence = {
   code: string;
   name: string;
@@ -322,6 +333,7 @@ export type CuratorLicence = {
   review_note?: string | null;
   review_evidence_reference?: string | null;
   permissions: CuratorPermission[];
+  evidence?: LicenceEvidence[];
   datasets: number;
 };
 
@@ -370,6 +382,103 @@ export type PublishResult = {
   status: string;
   publication_date: string | null;
   visible_to: Record<string, boolean>;
+  note: string;
+};
+
+export type PilotTechnicalCheck = {
+  name: string;
+  passed: boolean;
+  detail?: unknown;
+};
+
+export type PilotCandidate = {
+  id: string;
+  source_id: string;
+  provider: string;
+  dataset_slug: string;
+  version_label: string;
+  licence_code: string;
+  expected_sha256: string;
+  file_size_bytes: number;
+  source_url: string;
+  observation_start: string | null;
+  observation_end: string | null;
+  observation_precision: string;
+  bbox: number[];
+  allowed_actions: string[];
+  qualification_evidence: string | null;
+  evidence: {
+    artifact?: Record<string, unknown>;
+    source?: Record<string, unknown>;
+    technical_checks?: PilotTechnicalCheck[];
+    [key: string]: unknown;
+  };
+  technical_status: string;
+  technical_checked_at: string | null;
+  admission_id: string | null;
+  admission_status: string | null;
+  created_by: string | null;
+  created_at: string;
+};
+
+export type PilotReadinessStage = {
+  name: string;
+  label: string;
+  status: "complete" | "blocked" | "pending" | "not_started";
+  detail: string;
+};
+
+export type PilotReadiness = {
+  candidate_id: string;
+  dataset_slug: string;
+  version_label: string;
+  technical_status: string;
+  admission_status: string | null;
+  stages: PilotReadinessStage[];
+  blockers: string[];
+  ready_for_approval: boolean;
+  ready_for_ingestion: boolean;
+  ready_for_publication: boolean;
+};
+
+export type PilotAdmission = {
+  id: string;
+  candidate_id: string | null;
+  source_id: string;
+  provider: string;
+  dataset_slug: string;
+  version_label: string;
+  licence_code: string;
+  expected_sha256: string;
+  file_size_bytes: number;
+  source_url: string;
+  bbox: number[];
+  allowed_actions: string[];
+  status: string;
+  requested_by: string | null;
+  requested_at: string;
+  decided_by: string | null;
+  decided_at: string | null;
+  decision_note: string | null;
+  qualification_evidence: string | null;
+  created_at: string;
+};
+
+export type LayerCreateResult = {
+  slug: string;
+  title: string;
+  dataset: string;
+  version: string;
+  status: string;
+  kind: string;
+  tile_mode: string;
+  tile_format: string;
+  asset_id: string;
+  asset_sha256: string;
+  source_layer: string;
+  geometry_type: string | null;
+  staged: boolean;
+  legend: Record<string, unknown>;
   note: string;
 };
 
@@ -842,6 +951,21 @@ export const api = {
         evidence_reference: evidenceReference,
       }),
     }),
+  recordLicenceEvidence: (
+    code: string,
+    payload: {
+      topic: string;
+      title: string;
+      source_url: string;
+      accessed_on: string;
+      finding: string;
+      supports: string[];
+    },
+  ) =>
+    request<CuratorLicence>(`/curation/licences/${code}/evidence`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
   curatorDatasets: () => request<CuratorDataset[]>("/curation/datasets"),
   createVersion: (
     slug: string,
@@ -877,6 +1001,29 @@ export const api = {
   publishVersion: (slug: string, label: string) =>
     request<PublishResult>(`/curation/datasets/${slug}/versions/${label}/publish`, {
       method: "POST",
+    }),
+  createVersionLayer: (slug: string, label: string, title?: string) =>
+    request<LayerCreateResult>(`/curation/datasets/${slug}/versions/${label}/layers`, {
+      method: "POST",
+      body: JSON.stringify({ title: title ?? null, display_order: 0, legend: [] }),
+    }),
+  pilotCandidates: () => request<PilotCandidate[]>("/temporal/pilot-candidates"),
+  registerPilotCandidate: (payload: Record<string, unknown>) =>
+    request<PilotCandidate>("/temporal/pilot-candidates", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  pilotReadiness: (candidateId: string) =>
+    request<PilotReadiness>(`/temporal/pilot-candidates/${candidateId}/readiness`),
+  requestPilotAdmission: (candidateId: string) =>
+    request<PilotAdmission>(`/temporal/pilot-candidates/${candidateId}/request-admission`, {
+      method: "POST",
+    }),
+  pilotAdmissions: () => request<PilotAdmission[]>("/temporal/pilot-admissions"),
+  decidePilotAdmission: (admissionId: string, decision: "approved" | "rejected" | "revoked", note: string) =>
+    request<PilotAdmission>(`/temporal/pilot-admissions/${admissionId}/decision`, {
+      method: "POST",
+      body: JSON.stringify({ decision, note }),
     }),
 };
 
