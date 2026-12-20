@@ -1,0 +1,351 @@
+{
+  "algorithm_version": "1.0.0",
+  "categorical_transition": [
+    {
+      "area_method": "projected_crs_pixel_area",
+      "matrix_matches_whole_array": true,
+      "passed": true,
+      "pixels": 262144,
+      "reconciliation": {
+        "area_conservation": true,
+        "area_difference_m2": 0.0,
+        "area_tolerance_m2": 235.4688,
+        "excluded_pixels": 512,
+        "pixel_conservation": true,
+        "total_pixels": 262144,
+        "valid_pixels": 261632
+      },
+      "size": [
+        512,
+        512
+      ],
+      "strip_rows": 64,
+      "whole_array": {
+        "duration_ms": 24.458,
+        "peak_python_memory_mb": 11.734
+      },
+      "window_count": 8,
+      "windowed": {
+        "changed_area_m2": 3686400.0,
+        "changed_pixels": 4096,
+        "duration_ms": 21.004,
+        "excluded_pixels": 512,
+        "peak_python_memory_mb": 1.471,
+        "valid_area_m2": 235468800.0,
+        "valid_pixels": 261632
+      }
+    },
+    {
+      "area_method": "projected_crs_pixel_area",
+      "matrix_matches_whole_array": true,
+      "passed": true,
+      "pixels": 1048576,
+      "reconciliation": {
+        "area_conservation": true,
+        "area_difference_m2": 0.0,
+        "area_tolerance_m2": 942.7968,
+        "excluded_pixels": 1024,
+        "pixel_conservation": true,
+        "total_pixels": 1048576,
+        "valid_pixels": 1047552
+      },
+      "size": [
+        1024,
+        1024
+      ],
+      "strip_rows": 64,
+      "whole_array": {
+        "duration_ms": 128.818,
+        "peak_python_memory_mb": 46.961
+      },
+      "window_count": 16,
+      "windowed": {
+        "changed_area_m2": 14745600.0,
+        "changed_pixels": 16384,
+        "duration_ms": 131.861,
+        "excluded_pixels": 1024,
+        "peak_python_memory_mb": 2.94,
+        "valid_area_m2": 942796800.0,
+        "valid_pixels": 1047552
+      }
+    },
+    {
+      "area_method": "projected_crs_pixel_area",
+      "matrix_matches_whole_array": true,
+      "passed": true,
+      "pixels": 4194304,
+      "reconciliation": {
+        "area_conservation": true,
+        "area_difference_m2": 0.0,
+        "area_tolerance_m2": 3773.0303999999996,
+        "excluded_pixels": 2048,
+        "pixel_conservation": true,
+        "total_pixels": 4194304,
+        "valid_pixels": 4192256
+      },
+      "size": [
+        2048,
+        2048
+      ],
+      "strip_rows": 64,
+      "whole_array": {
+        "duration_ms": 404.161,
+        "peak_python_memory_mb": 187.92
+      },
+      "window_count": 32,
+      "windowed": {
+        "changed_area_m2": 58982400.0,
+        "changed_pixels": 65536,
+        "duration_ms": 409.996,
+        "excluded_pixels": 2048,
+        "peak_python_memory_mb": 5.877,
+        "valid_area_m2": 3773030400.0,
+        "valid_pixels": 4192256
+      }
+    },
+    {
+      "area_method": "projected_crs_pixel_area",
+      "matrix_matches_whole_array": true,
+      "passed": true,
+      "pixels": 16777216,
+      "reconciliation": {
+        "area_conservation": true,
+        "area_difference_m2": 0.0,
+        "area_tolerance_m2": 15095.807999999999,
+        "excluded_pixels": 4096,
+        "pixel_conservation": true,
+        "total_pixels": 16777216,
+        "valid_pixels": 16773120
+      },
+      "size": [
+        4096,
+        4096
+      ],
+      "strip_rows": 64,
+      "whole_array": {
+        "duration_ms": 1662.948,
+        "peak_python_memory_mb": 751.838
+      },
+      "window_count": 64,
+      "windowed": {
+        "changed_area_m2": 235929600.0,
+        "changed_pixels": 262144,
+        "duration_ms": 1680.827,
+        "excluded_pixels": 4096,
+        "peak_python_memory_mb": 11.752,
+        "valid_area_m2": 15095808000.0,
+        "valid_pixels": 16773120
+      }
+    }
+  ],
+  "continuous_difference": [
+    {
+      "excluded_counts_match": true,
+      "passed": true,
+      "pixels": 262144,
+      "size": [
+        512,
+        512
+      ],
+      "strip_rows": 64,
+      "sums_match": true,
+      "valid_counts_match": true,
+      "whole_array": {
+        "duration_ms": 5.638,
+        "excluded_pixels": 512,
+        "peak_python_memory_mb": 9.247,
+        "sum": 605184.0000009537,
+        "valid_pixels": 261632
+      },
+      "window_count": 8,
+      "windowed": {
+        "duration_ms": 3.554,
+        "excluded_pixels": 512,
+        "mean": 2.3131115459919034,
+        "peak_python_memory_mb": 1.439,
+        "sum": 605184.0000009537,
+        "valid_pixels": 261632
+      }
+    },
+    {
+      "excluded_counts_match": true,
+      "passed": true,
+      "pixels": 1048576,
+      "size": [
+        1024,
+        1024
+      ],
+      "strip_rows": 64,
+      "sums_match": true,
+      "valid_counts_match": true,
+      "whole_array": {
+        "duration_ms": 16.956,
+        "excluded_pixels": 1024,
+        "peak_python_memory_mb": 36.993,
+        "sum": 2422783.9999990463,
+        "valid_pixels": 1047552
+      },
+      "window_count": 16,
+      "windowed": {
+        "duration_ms": 25.373,
+        "excluded_pixels": 1024,
+        "mean": 2.3128054740948865,
+        "peak_python_memory_mb": 2.876,
+        "sum": 2422783.9999990463,
+        "valid_pixels": 1047552
+      }
+    },
+    {
+      "excluded_counts_match": true,
+      "passed": true,
+      "pixels": 4194304,
+      "size": [
+        2048,
+        2048
+      ],
+      "strip_rows": 64,
+      "sums_match": true,
+      "valid_counts_match": true,
+      "whole_array": {
+        "duration_ms": 69.978,
+        "excluded_pixels": 2048,
+        "peak_python_memory_mb": 147.985,
+        "sum": 9695231.996948242,
+        "valid_pixels": 4192256
+      },
+      "window_count": 32,
+      "windowed": {
+        "duration_ms": 123.766,
+        "excluded_pixels": 2048,
+        "mean": 2.3126526617048775,
+        "peak_python_memory_mb": 5.751,
+        "sum": 9695231.996948242,
+        "valid_pixels": 4192256
+      }
+    },
+    {
+      "excluded_counts_match": true,
+      "passed": true,
+      "pixels": 16777216,
+      "size": [
+        4096,
+        4096
+      ],
+      "strip_rows": 64,
+      "sums_match": true,
+      "valid_counts_match": true,
+      "whole_array": {
+        "duration_ms": 280.544,
+        "excluded_pixels": 4096,
+        "peak_python_memory_mb": 591.97,
+        "sum": 38789120.00034332,
+        "valid_pixels": 16773120
+      },
+      "window_count": 64,
+      "windowed": {
+        "duration_ms": 446.992,
+        "excluded_pixels": 4096,
+        "mean": 2.3125763125967813,
+        "peak_python_memory_mb": 11.501,
+        "sum": 38789120.00034332,
+        "valid_pixels": 16773120
+      }
+    }
+  ],
+  "date": "2026-12-19",
+  "environment": {
+    "numpy": "2.5.5",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 165 Stepping 3, GenuineIntel",
+    "python": "3.14.5"
+  },
+  "mission": "024",
+  "note": "Deterministic synthetic projections near 20 E, 60 N (not real geography). Peak memory is tracemalloc Python allocation peak, not process RSS. Times are single-host wall-clock measurements on this environment.",
+  "passed": true,
+  "result_budget_limits": {
+    "cases": {
+      "impossible_width10million": {
+        "budget_mb": 1,
+        "code": "TEMPORAL_RESULT_LIMIT",
+        "detail": {
+          "budget_bytes": 1048576,
+          "width": 10000000
+        },
+        "message": "one raster row plus its working copies exceeds the memory budget; the raster is too wide for bounded strip processing",
+        "refused": true,
+        "width": 10000000
+      },
+      "normal_64mb_width2048": {
+        "budget_mb": 64,
+        "bytes_per_strip_input_estimate": 33554432,
+        "refused": false,
+        "strip_rows": 512,
+        "width": 2048
+      },
+      "tight_1mb_width2048": {
+        "budget_mb": 1,
+        "bytes_per_strip_input_estimate": 1048576,
+        "refused": false,
+        "strip_rows": 16,
+        "width": 2048
+      }
+    },
+    "passed": true
+  },
+  "statistics": [
+    {
+      "duration_ms": 2.856,
+      "mean": 107.66999986773602,
+      "median": 107.66999816894531,
+      "median_available": true,
+      "median_budget_samples": 1000000,
+      "passed": true,
+      "peak_python_memory_mb": 2.498,
+      "pixels": 262144,
+      "population_stddev": 3.303649462278394,
+      "size": [
+        512,
+        512
+      ],
+      "strip_rows": 64,
+      "valid_pixels": 261632,
+      "window_count": 8
+    },
+    {
+      "duration_ms": 18.428,
+      "mean": 115.34999971420942,
+      "median": null,
+      "median_available": false,
+      "median_budget_samples": 1000000,
+      "passed": true,
+      "peak_python_memory_mb": 8.995,
+      "pixels": 1048576,
+      "population_stddev": 6.6085977941351794,
+      "size": [
+        1024,
+        1024
+      ],
+      "strip_rows": 64,
+      "valid_pixels": 1047552,
+      "window_count": 16
+    },
+    {
+      "duration_ms": 104.667,
+      "mean": 130.70999936164733,
+      "median": null,
+      "median_available": false,
+      "median_budget_samples": 1000000,
+      "passed": true,
+      "peak_python_memory_mb": 9.986,
+      "pixels": 4194304,
+      "population_stddev": 13.218490544474928,
+      "size": [
+        2048,
+        2048
+      ],
+      "strip_rows": 64,
+      "valid_pixels": 4192256,
+      "window_count": 32
+    }
+  ]
+}

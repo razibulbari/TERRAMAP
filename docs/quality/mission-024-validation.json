@@ -1,0 +1,730 @@
+{
+  "algorithm_version": "1.0.0",
+  "categorical": {
+    "class_schema": [
+      {
+        "code": 1,
+        "label": "Water"
+      },
+      {
+        "code": 2,
+        "label": "Vegetation"
+      },
+      {
+        "code": 3,
+        "label": "Cropland"
+      },
+      {
+        "code": 4,
+        "label": "Built-up land"
+      }
+    ],
+    "file_roundtrip_matches": true,
+    "known_transitions": {
+      "2021-2022": "64 px Water -> Cropland (1 -> 3)",
+      "2021-2025": "64 px Water -> Built-up (1 -> 4); reversion cancels",
+      "2022-2024": "64 px Cropland -> Built-up (3 -> 4); 16 px Vegetation -> Water (2 -> 1)",
+      "2024-2025": "16 px Water -> Vegetation (1 -> 2) reversion"
+    },
+    "missing_year": 2023,
+    "no_data_pixels_persistent": 144,
+    "no_data_pixels_transient_2022": 16,
+    "pairs": {
+      "2021-2022": {
+        "alignment": {
+          "crs": "EPSG:32646",
+          "decision": "native_grid_identical",
+          "height": 64,
+          "origin": [
+            500000.0,
+            2400000.0
+          ],
+          "pixel_size": [
+            30.0,
+            -30.0
+          ],
+          "resampling": "none",
+          "why": "CRS, origin, pixel size and shape match exactly; no shift, warp or resampling was applied",
+          "width": 64
+        },
+        "changed_area_m2": 57600.0,
+        "changed_pixels_match": true,
+        "class_areas_match": true,
+        "matrix_counts": [
+          [
+            892,
+            0,
+            64,
+            0
+          ],
+          [
+            0,
+            956,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1004,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1020
+          ]
+        ],
+        "matrix_matches_truth": true,
+        "max_class_area_difference_m2": 0.0,
+        "passed": true,
+        "pixel_area_m2": 900.0,
+        "production_changed_pixels": 64,
+        "production_excluded_pixels": 160,
+        "production_valid_pixels": 3936,
+        "reconciliation": {
+          "area_conservation": true,
+          "area_difference_m2": 0.0,
+          "area_tolerance_m2": 3.5423999999999998,
+          "excluded_pixels": 160,
+          "pixel_conservation": true,
+          "total_pixels": 4096,
+          "valid_pixels": 3936
+        },
+        "reference_changed_pixels": 64,
+        "reference_excluded_pixels": 160,
+        "reference_valid_pixels": 3936,
+        "transition_raster_matches_truth": true,
+        "valid_area_m2": 3542400.0,
+        "valid_pixels_match": true
+      },
+      "2021-2025": {
+        "alignment": {
+          "crs": "EPSG:32646",
+          "decision": "native_grid_identical",
+          "height": 64,
+          "origin": [
+            500000.0,
+            2400000.0
+          ],
+          "pixel_size": [
+            30.0,
+            -30.0
+          ],
+          "resampling": "none",
+          "why": "CRS, origin, pixel size and shape match exactly; no shift, warp or resampling was applied",
+          "width": 64
+        },
+        "changed_area_m2": 57600.0,
+        "changed_pixels_match": true,
+        "class_areas_match": true,
+        "matrix_counts": [
+          [
+            892,
+            0,
+            0,
+            64
+          ],
+          [
+            0,
+            956,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1020,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1020
+          ]
+        ],
+        "matrix_matches_truth": true,
+        "max_class_area_difference_m2": 0.0,
+        "passed": true,
+        "pixel_area_m2": 900.0,
+        "production_changed_pixels": 64,
+        "production_excluded_pixels": 144,
+        "production_valid_pixels": 3952,
+        "reconciliation": {
+          "area_conservation": true,
+          "area_difference_m2": 0.0,
+          "area_tolerance_m2": 3.5568,
+          "excluded_pixels": 144,
+          "pixel_conservation": true,
+          "total_pixels": 4096,
+          "valid_pixels": 3952
+        },
+        "reference_changed_pixels": 64,
+        "reference_excluded_pixels": 144,
+        "reference_valid_pixels": 3952,
+        "transition_raster_matches_truth": true,
+        "valid_area_m2": 3556800.0,
+        "valid_pixels_match": true
+      },
+      "2022-2024": {
+        "alignment": {
+          "crs": "EPSG:32646",
+          "decision": "native_grid_identical",
+          "height": 64,
+          "origin": [
+            500000.0,
+            2400000.0
+          ],
+          "pixel_size": [
+            30.0,
+            -30.0
+          ],
+          "resampling": "none",
+          "why": "CRS, origin, pixel size and shape match exactly; no shift, warp or resampling was applied",
+          "width": 64
+        },
+        "changed_area_m2": 72000.0,
+        "changed_pixels_match": true,
+        "class_areas_match": true,
+        "matrix_counts": [
+          [
+            892,
+            0,
+            0,
+            0
+          ],
+          [
+            16,
+            940,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1004,
+            64
+          ],
+          [
+            0,
+            0,
+            0,
+            1020
+          ]
+        ],
+        "matrix_matches_truth": true,
+        "max_class_area_difference_m2": 0.0,
+        "passed": true,
+        "pixel_area_m2": 900.0,
+        "production_changed_pixels": 80,
+        "production_excluded_pixels": 160,
+        "production_valid_pixels": 3936,
+        "reconciliation": {
+          "area_conservation": true,
+          "area_difference_m2": 0.0,
+          "area_tolerance_m2": 3.5423999999999998,
+          "excluded_pixels": 160,
+          "pixel_conservation": true,
+          "total_pixels": 4096,
+          "valid_pixels": 3936
+        },
+        "reference_changed_pixels": 80,
+        "reference_excluded_pixels": 160,
+        "reference_valid_pixels": 3936,
+        "transition_raster_matches_truth": true,
+        "valid_area_m2": 3542400.0,
+        "valid_pixels_match": true
+      },
+      "2024-2025": {
+        "alignment": {
+          "crs": "EPSG:32646",
+          "decision": "native_grid_identical",
+          "height": 64,
+          "origin": [
+            500000.0,
+            2400000.0
+          ],
+          "pixel_size": [
+            30.0,
+            -30.0
+          ],
+          "resampling": "none",
+          "why": "CRS, origin, pixel size and shape match exactly; no shift, warp or resampling was applied",
+          "width": 64
+        },
+        "changed_area_m2": 14400.0,
+        "changed_pixels_match": true,
+        "class_areas_match": true,
+        "matrix_counts": [
+          [
+            892,
+            16,
+            0,
+            0
+          ],
+          [
+            0,
+            940,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1020,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1084
+          ]
+        ],
+        "matrix_matches_truth": true,
+        "max_class_area_difference_m2": 0.0,
+        "passed": true,
+        "pixel_area_m2": 900.0,
+        "production_changed_pixels": 16,
+        "production_excluded_pixels": 144,
+        "production_valid_pixels": 3952,
+        "reconciliation": {
+          "area_conservation": true,
+          "area_difference_m2": 0.0,
+          "area_tolerance_m2": 3.5568,
+          "excluded_pixels": 144,
+          "pixel_conservation": true,
+          "total_pixels": 4096,
+          "valid_pixels": 3952
+        },
+        "reference_changed_pixels": 16,
+        "reference_excluded_pixels": 144,
+        "reference_valid_pixels": 3952,
+        "transition_raster_matches_truth": true,
+        "valid_area_m2": 3556800.0,
+        "valid_pixels_match": true
+      }
+    },
+    "passed": true,
+    "shape": [
+      64,
+      64
+    ],
+    "transition_geotiff": {
+      "matches_independent_encoding": true,
+      "raster_metadata": {
+        "crs": "EPSG:32646",
+        "dtype": "int32",
+        "height": 64,
+        "nodata": 0.0,
+        "transform": [
+          30.0,
+          0.0,
+          500000.0,
+          0.0,
+          -30.0,
+          2400000.0
+        ],
+        "width": 64
+      }
+    },
+    "years": [
+      2021,
+      2022,
+      2024,
+      2025
+    ]
+  },
+  "continuous": {
+    "difference_geotiff": {
+      "matches_independent_values": true,
+      "raster_metadata": {
+        "crs": "EPSG:32646",
+        "dtype": "float32",
+        "height": 64,
+        "nodata": -9999.0,
+        "transform": [
+          30.0,
+          0.0,
+          500000.0,
+          0.0,
+          -30.0,
+          2400000.0
+        ],
+        "width": 64
+      }
+    },
+    "file_roundtrip_matches": true,
+    "modes_2021_2025": {
+      "absolute_difference": {
+        "changed_pixels": null,
+        "excluded_pixels": 80,
+        "max_absolute_difference": 0.0,
+        "passed": true,
+        "reference_excluded_pixels": 80,
+        "reference_valid_pixels": 4016,
+        "valid_pixels": 4016,
+        "values_match_reference": true
+      },
+      "difference": {
+        "changed_pixels": null,
+        "excluded_pixels": 80,
+        "max_absolute_difference": 0.0,
+        "passed": true,
+        "reference_excluded_pixels": 80,
+        "reference_valid_pixels": 4016,
+        "valid_pixels": 4016,
+        "values_match_reference": true
+      },
+      "percentage_change": {
+        "changed_pixels": null,
+        "excluded_pixels": 80,
+        "max_absolute_difference": 0.0,
+        "passed": true,
+        "reference_excluded_pixels": 80,
+        "reference_valid_pixels": 4016,
+        "valid_pixels": 4016,
+        "values_match_reference": true
+      },
+      "threshold_change": {
+        "changed_pixels": 256,
+        "excluded_pixels": 80,
+        "max_absolute_difference": 0.0,
+        "passed": true,
+        "reference_excluded_pixels": 80,
+        "reference_valid_pixels": 4016,
+        "valid_pixels": 4016,
+        "values_match_reference": true
+      }
+    },
+    "passed": true,
+    "percentage_zero_denominator": {
+      "excluded_pixels": 1,
+      "expected": [
+        [
+          -9999.0,
+          100.0,
+          100.0,
+          -50.0
+        ]
+      ],
+      "output": [
+        [
+          -9999.0,
+          100.0,
+          100.0,
+          -50.0
+        ]
+      ],
+      "passed": true,
+      "valid_pixels": 3
+    },
+    "statistics": {
+      "observations": {
+        "2021": {
+          "matches_independent_numpy": true,
+          "production": {
+            "count": 4016,
+            "maximum": 14.40999984741211,
+            "mean": 12.235677291672543,
+            "median": 12.239999771118164,
+            "minimum": 10.050000190734863,
+            "population_stddev": 0.979217632727236
+          },
+          "reference": {
+            "count": 4016,
+            "maximum": 14.40999984741211,
+            "mean": 12.235677291672543,
+            "median": 12.239999771118164,
+            "minimum": 10.050000190734863,
+            "population_stddev": 0.9792176327272358
+          }
+        },
+        "2022": {
+          "matches_independent_numpy": true,
+          "production": {
+            "count": 4000,
+            "maximum": 16.40999984741211,
+            "mean": 14.230200001239776,
+            "median": 14.229999542236328,
+            "minimum": 12.050000190734863,
+            "population_stddev": 0.9773218318620419
+          },
+          "reference": {
+            "count": 4000,
+            "maximum": 16.40999984741211,
+            "mean": 14.230200001239776,
+            "median": 14.229999542236328,
+            "minimum": 12.050000190734863,
+            "population_stddev": 0.9773218318620418
+          }
+        },
+        "2024": {
+          "matches_independent_numpy": true,
+          "production": {
+            "count": 4016,
+            "maximum": 22.649999618530273,
+            "mean": 18.49065737135382,
+            "median": 18.40999984741211,
+            "minimum": 16.049999237060547,
+            "population_stddev": 1.3628395502162838
+          },
+          "reference": {
+            "count": 4016,
+            "maximum": 22.649999618530273,
+            "mean": 18.49065737135382,
+            "median": 18.40999984741211,
+            "minimum": 16.049999237060547,
+            "population_stddev": 1.362839550216285
+          }
+        },
+        "2025": {
+          "matches_independent_numpy": true,
+          "production": {
+            "count": 4016,
+            "maximum": 24.649999618530273,
+            "mean": 20.49065737135382,
+            "median": 20.40999984741211,
+            "minimum": 18.049999237060547,
+            "population_stddev": 1.3628395502162838
+          },
+          "reference": {
+            "count": 4016,
+            "maximum": 24.649999618530273,
+            "mean": 20.49065737135382,
+            "median": 20.40999984741211,
+            "minimum": 18.049999237060547,
+            "population_stddev": 1.362839550216285
+          }
+        }
+      },
+      "trend": {
+        "independent_numeric_p_value": 8.549831928821359e-05,
+        "independent_numpy": {
+          "degrees_freedom": 2,
+          "intercept": 12.208582515307112,
+          "r_squared": 0.9998290106713289,
+          "slope": 2.0773186703685353,
+          "t_statistic": 108.14174201663843
+        },
+        "matches_independent_numpy": true,
+        "p_value_method": "independent Simpson integration of the two-sided Student t tail, compared with the production incomplete-beta p value",
+        "points": [
+          {
+            "date": "2021-07-02",
+            "mean": 12.235677291672543
+          },
+          {
+            "date": "2022-07-02",
+            "mean": 14.230200001239776
+          },
+          {
+            "date": "2024-07-01",
+            "mean": 18.49065737135382
+          },
+          {
+            "date": "2025-07-02",
+            "mean": 20.49065737135382
+          }
+        ],
+        "production": {
+          "alpha": 0.05,
+          "available": true,
+          "estimated": true,
+          "intercept": 12.208582515307123,
+          "minimum_observations": 3,
+          "note": "significance is reported only when the test is valid; it does not establish causation",
+          "observation_count": 4,
+          "p_value": 8.549831931687496e-05,
+          "r_squared": 0.9998290106713289,
+          "reason": null,
+          "slope_per_year": 2.077318670368533,
+          "statistically_significant": true,
+          "test": "two-sided t test on OLS slope, H0: slope = 0",
+          "x_axis": "actual observation date in decimal years"
+        }
+      },
+      "trend_guards": {
+        "constant_series_p_value_none": true,
+        "constant_series_significance_none": true,
+        "passed": true,
+        "two_observations_slope_none": true,
+        "two_observations_unavailable": true
+      }
+    },
+    "years": [
+      2021,
+      2022,
+      2024,
+      2025
+    ]
+  },
+  "date": "2026-12-19",
+  "environment": {
+    "gdal": "3.12.2",
+    "numpy": "2.5.5",
+    "pyproj": "3.8.0",
+    "python": "3.14.5",
+    "rasterio": "1.5.2"
+  },
+  "geodesic_area": {
+    "area_method": "geodesic_cell_area",
+    "crs": "EPSG:4326",
+    "grid": {
+      "cols": 24,
+      "origin": [
+        20.0,
+        60.1
+      ],
+      "pixel_deg": 0.01,
+      "rows": 24
+    },
+    "max_matrix_area_difference_vs_pyproj_m2": 0.0,
+    "max_row_area_difference_vs_pyproj_m2": 0.0,
+    "passed": true,
+    "pixel_area_not_degrees_squared": true,
+    "reconciliation": {
+      "area_conservation": true,
+      "area_difference_m2": 0.0,
+      "area_tolerance_m2": 343.4250064940872,
+      "excluded_pixels": 24,
+      "pixel_conservation": true,
+      "total_pixels": 576,
+      "valid_pixels": 552
+    },
+    "row_area_max_m2": 624198.7967634201,
+    "row_area_min_m2": 619906.3186893463,
+    "valid_area_m2": 343425006.4940872
+  },
+  "mission": "024",
+  "note": "Deterministic synthetic fixtures only (not real geography, not Khulna). rasterio/GDAL and pyproj are reference tools; production reads only NumPy and its own GeoTIFF reader/writer.",
+  "passed": true,
+  "purpose": "Synthetic multi-year validation and independent scientific comparison of TERRAMAP temporal change detection, area balances and statistics",
+  "refusals_and_gaps": {
+    "all_refusals_passed": true,
+    "cases": [
+      {
+        "case": "crs_mismatch",
+        "code": "TEMPORAL_CRS_MISMATCH",
+        "expected_code": "TEMPORAL_CRS_MISMATCH",
+        "passed": true,
+        "refused": true
+      },
+      {
+        "case": "resolution_mismatch",
+        "code": "TEMPORAL_RESOLUTION_MISMATCH",
+        "expected_code": "TEMPORAL_RESOLUTION_MISMATCH",
+        "passed": true,
+        "refused": true
+      },
+      {
+        "case": "partial_overlap_origin_mismatch",
+        "code": "TEMPORAL_ORIGIN_MISMATCH",
+        "expected_code": "TEMPORAL_ORIGIN_MISMATCH",
+        "passed": true,
+        "refused": true
+      },
+      {
+        "case": "shape_mismatch_requires_alignment",
+        "code": "TEMPORAL_ALIGNMENT_REQUIRED",
+        "expected_code": "TEMPORAL_ALIGNMENT_REQUIRED",
+        "passed": true,
+        "refused": true
+      },
+      {
+        "case": "categorical_float_dtype",
+        "code": "TEMPORAL_CATEGORICAL_MISMATCH",
+        "expected_code": "TEMPORAL_CATEGORICAL_MISMATCH",
+        "passed": true,
+        "refused": true
+      },
+      {
+        "case": "nodata_equals_class_code",
+        "code": "TEMPORAL_CLASS_SCHEMA_INVALID",
+        "expected_code": "TEMPORAL_CLASS_SCHEMA_INVALID",
+        "passed": true,
+        "refused": true
+      },
+      {
+        "case": "missing_class_schema",
+        "code": "TEMPORAL_CLASS_SCHEMA_INVALID",
+        "expected_code": "TEMPORAL_CLASS_SCHEMA_INVALID",
+        "passed": true,
+        "refused": true
+      },
+      {
+        "case": "duplicate_class_code",
+        "code": "TEMPORAL_CLASS_SCHEMA_INVALID",
+        "expected_code": "TEMPORAL_CLASS_SCHEMA_INVALID",
+        "passed": true,
+        "refused": true
+      },
+      {
+        "case": "non_integer_class_code",
+        "code": "TEMPORAL_CLASS_SCHEMA_INVALID",
+        "expected_code": "TEMPORAL_CLASS_SCHEMA_INVALID",
+        "passed": true,
+        "refused": true
+      },
+      {
+        "case": "band_out_of_range",
+        "code": "TEMPORAL_INPUT_INVALID",
+        "expected_code": "TEMPORAL_INPUT_INVALID",
+        "passed": true,
+        "refused": true
+      },
+      {
+        "case": "unknown_difference_mode",
+        "code": "TEMPORAL_INPUT_INVALID",
+        "expected_code": "TEMPORAL_INPUT_INVALID",
+        "passed": true,
+        "refused": true
+      },
+      {
+        "case": "threshold_change_without_threshold",
+        "code": "TEMPORAL_INPUT_INVALID",
+        "expected_code": "TEMPORAL_INPUT_INVALID",
+        "passed": true,
+        "refused": true
+      },
+      {
+        "case": "undeclared_raster_class",
+        "code": "TEMPORAL_CLASS_SCHEMA_INVALID",
+        "expected_code": "TEMPORAL_CLASS_SCHEMA_INVALID",
+        "passed": true,
+        "refused": true
+      }
+    ],
+    "gaps": {
+      "gaps": [
+        {
+          "after": "2022-12-31",
+          "before": "2024-01-01",
+          "days": 366,
+          "missing_months": [],
+          "missing_years": [
+            2023
+          ],
+          "note": "No observation is recorded between these periods. Missing periods are not interpolated and no synthetic observation is created."
+        }
+      ],
+      "missing_years_expected": [
+        2023
+      ],
+      "missing_years_match": true,
+      "observation_match_2022_06_01": true,
+      "observation_match_2023_06_01": false,
+      "passed": true,
+      "periods": [
+        2021,
+        2022,
+        2024,
+        2025
+      ]
+    },
+    "passed": true
+  },
+  "synthetic_only": true
+}

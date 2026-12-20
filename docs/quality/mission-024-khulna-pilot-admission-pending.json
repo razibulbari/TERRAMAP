@@ -1,0 +1,43 @@
+{
+  "blocked_reasons": [
+    "No explicit curator approval exists.",
+    "Licence ODbL-1.0 remains unreviewed with all permissions false.",
+    "INGEST_SYNTHETIC_ONLY stays active and real source permissions remain false.",
+    "ODbL share-alike compatibility for adapted databases/derived products needs a human licence decision.",
+    "OpenStreetMap has no fixed observation date or completeness guarantee; no temporal comparison is claimed from this single snapshot."
+  ],
+  "governance": {
+    "approval_record_created": false,
+    "curator_approval_granted": false,
+    "ingest_synthetic_only_active": true,
+    "licence_review_approved": false,
+    "note": "This is a prepared qualification and approval package only. No real OSM row, asset, dataset version, layer or permission was created. No curator approval was impersonated. The candidate GeoJSON is kept outside the repository until a human curator reviews the exact checksum and ODbL terms.",
+    "real_data_ingestion_authorized": false,
+    "source_permissions_granted": false
+  },
+  "mission": "024",
+  "payload": {
+    "allowed_actions": [
+      "internal_view",
+      "internal_analysis"
+    ],
+    "bbox_east": 89.5638559,
+    "bbox_north": 22.8173958,
+    "bbox_south": 22.8112312,
+    "bbox_west": 89.550509,
+    "dataset_slug": "khulna-osm-water-parks-snapshot",
+    "expected_sha256": "ce41a02a91af77b3f5d76b4e8acce21fcdb5ff8d571a6ee3f34b8b704df33d04",
+    "file_size_bytes": 3395,
+    "licence_code": "ODbL-1.0",
+    "observation_end": null,
+    "observation_precision": "unknown",
+    "observation_start": null,
+    "provider": "OpenStreetMap contributors (OpenStreetMap API 0.6 map snapshot)",
+    "qualification_evidence": "docs/quality/mission-024-khulna-pilot-qualification.json; snapshot sha256 e7ef1f182c4ab6f38bd6b811f39b35814ac419b52b54cbd7542b510a385dd7c1; candidate sha256 ce41a02a91af77b3f5d76b4e8acce21fcdb5ff8d571a6ee3f34b8b704df33d04",
+    "source_id": "PILOT-24-OSM-WATER-PARK",
+    "source_url": "https://api.openstreetmap.org/api/0.6/map?bbox=89.550,22.810,89.565,22.820",
+    "version_label": "snapshot-2026-12-19"
+  },
+  "qualification_evidence_path": "docs\\quality\\mission-024-khulna-pilot-qualification.json",
+  "status": "pending_curator_approval_not_submitted"
+}

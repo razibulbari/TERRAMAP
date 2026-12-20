@@ -23,11 +23,13 @@ Statuses reflect recorded evidence, not implementation intent. See
 | Synthetic-only curator HTTP ingestion (raw body, `SYNTH-` prefix, size limit, rollback, audit) | Mission 021; `test_multi_asset_version.py`; `docs/quality/mission-021-ingestion-readiness.md`; **no real data accepted** |
 | Multi-tile raster manifest consistency, windowed mosaic, horizontal reprojection/resampling, exact windowed statistics, and COG writer with internal overviews | Mission 022; `test_mosaic.py` (10), `test_resample.py` (7), `test_cog.py` (7, one rasterio skip on host), `test_raster_statistics.py` (4), `test_asset_manifest.py` (6), raster manifest/mosaic/reproject integration tests; independent validation `docs/quality/mission-022-validation.json` (rasterio 1.5.2 / GDAL 3.12.2, rio-cogeo strict); benchmark `mission-022-bench.json`; Docker smoke `mission-022-docker.json`; **synthetic fixtures only** |
 | Secure on-demand raster delivery to MapLibre, versioned rendering config, MapLibre raster layer controls and metadata | Mission 023; `backend/app/modules/rendering/`, `GET /layers/{slug}/tiles/{z}/{x}/{y}.png`, `PUT /layers/{slug}/render`; 35 targeted backend tests (unit + integration) and 39 frontend tests pass; independent validation `mission-023-validation.json` (rasterio/GDAL/analytic, categorical 4326/32634, ramp bilinear, RGB); benchmarks `mission-023-bench.json`; disposable-DB smoke `mission-023-docker-smoke.json`; Docker browser check `mission-023-browser.json` (0 axe violations, 0 unexpected console errors); fresh frontend image build `mission-023-docker-build.json`; **synthetic only** |
+| Temporal GIS discovery, reproducible change/statistics/trend jobs, shared MapLibre comparison UI and Khulna OSM pilot qualification package | Mission 024; migration `0020`; `/api/v1/temporal` dataset/observation/job/pilot admission endpoints; NumPy strip analysis (continuous modes, transition matrix/area reconciliation, OLS trend); synthetic validation `mission-024-validation.json` (rasterio/GDAL/pyproj independent checks), benchmark `mission-024-bench.json`; demo host/Docker, disposable smoke `mission-024-docker-smoke.json`, Docker browser check `mission-024-browser.json` (axe 0, 0 unexpected console errors); migration `0020` upgrade→0019→0020 verified; **synthetic/demo and prepared pilot package only; no real ingestion or approval** |
 
 ## Implemented but partially verified
 
 | Capability | Gap |
 |---|---|
+| Temporal analysis performance, median budget and real-world validation | Synthetic host benchmarks only (windowed 512²–4096², median 1M-sample budget, `TEMPORAL_RESULT_LIMIT` on impossible row); identical grids only, no auto-alignment/reprojection/vertical support; no real time series; Khulna OSM snapshot is single-epoch and unapproved (V-292, V-301) |
 | Raster tile performance and source-window ceilings | Synthetic host benchmarks only (cold tile 17–49 ms, warm sub-ms, 4-worker 9-tile concurrency); synchronous in-process rendering, bounded LRU cache, over-budget windows refused by `RASTER_TILE_SOURCE_LIMIT`; no real-data or unlimited-raster claim (V-278) |
 | Raster public caching and external cache tier | Public response path exists only for anonymous `is_public` + `public_immutable` layers with ETag/304; no real public layer exists; in-process cache only, no Redis/distributed cache (V-276) |
 | Attribute filters at 500 000 features | 733 ms p95, scan over JSONB (V-203) |
@@ -60,11 +62,13 @@ Statuses reflect recorded evidence, not implementation intent. See
 | PMTiles raster delivery | Vector PMTiles deferred (ADR-018); raster PMTiles not implemented |
 | Distributed raster tile cache, CDN and streaming COG | In-process bounded LRU only; no measured need for Redis; streaming COG/BigTIFF remain deferred |
 | Vertical or compound CRS raster delivery | V-02: no verified vertical grids; transforms refused (horizontal only) |
+| Temporal alignment/reprojection inside change analysis, real-data temporal validation and larger median budgets | Deferred by ADR-024; identical-grid precondition and explicit `median_available: false` preserved (V-301) |
 
 ## Unsupported
 
 | Capability | Reason |
 |---|---|
+| Real Khulna OSM pilot ingestion/publication | Blocked by governance: no explicit curator approval, ODbL-1.0 unreviewed/all permissions false, `INGEST_SYNTHETIC_ONLY` active, pending payload only; no real row/asset/layer exists (V-296, V-301) |
 | Real datasets and licence approval | V-01 to V-08 open; no source approved or ingested; Mission 020 status: 34 assessed, 2 technically qualified (ENV-02 narrow geographic context; TER-01 horizontal only), 16 licence-reviewed, 1 metadata-reviewed, 12 quarantined, 3 rejected; all permissions false |
 | Real Khulna boundary, terrain or hydrology data | Mission 020 inspected HDX, geoBoundaries and World Bank boundary files and Copernicus DEM tiles; no boundary qualified (V-242 file checks closed; 9+1 vs 9+5 model, V-03/V-04, R1 and vintage blockers open); DEM horizontally valid only and vertical reference not encoded (V-02); hydrology remains metadata-only |
 | Public download and redistribution | Default deny; no licence grants them |

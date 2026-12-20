@@ -244,3 +244,57 @@ returns so immediate authenticated reads see it (Mission 023 fix).
   (`TERRAMAP_RASTER_TILE_SIZE`, `TERRAMAP_RASTER_TILE_CACHE_MB`,
   `TERRAMAP_RASTER_TILE_MEMORY_BUDGET_MB`); see ADR-023 and the Mission 023
   report for measured synthetic ceilings and blocked real-data gates.
+
+## 9. Mission 024 Docker build and temporal verification
+
+- **Migration head:** `0020` (temporal metadata, `pilot_admission`,
+  `temporal_process` job type, `temporal_table` derived kind). Upgrade,
+  downgrade to `0019` and re-upgrade were verified on a disposable database
+  (`terramap_m024_migrate`); run `alembic upgrade head` before starting the
+  rebuilt stack.
+- **Build and start:** `docker compose build backend worker migrate frontend`
+  and `docker compose up -d --no-build`. Rebuild all four images after temporal
+  changes: the worker imports all ORM model modules at startup so derived-product
+  foreign keys resolve; the frontend image contains the temporal panel and
+  accessibility/shared-rendering fixes. Final image IDs and health/HTTP records
+  are in `docs/quality/mission-024-docker-build.json`.
+- **Health checks:** `docker compose ps`; `http://127.0.0.1:5173/`,
+  `http://127.0.0.1:5173/api/v1/health` and
+  `http://127.0.0.1:8000/api/v1/ready` should answer 200. The worker has no
+  Compose healthcheck; confirm it processed a temporal job or inspect its logs.
+- **Synthetic demo seed/reset (local only):**
+  `docker compose exec -T backend python -m scripts.mission024_demo --reset --report /tmp/mission-024-demo.json`
+  (or from host `backend`: `.venv/Scripts/python.exe backend/scripts/mission024_demo.py`).
+  It creates only synthetic `syn-24-land-cover` and `syn-24-continuous`
+  versions/years 2021, 2022, 2024, 2025 (missing 2023), 8 layers under
+  `SYNTH-M024-DEMO`; rerun cleans up (`removed_objects: 8`). Never point it at a
+  database with real data you need. Demo password comes from
+  `TERRAMAP_DEMO_PASSWORD` in `.env` and is never printed or committed.
+- **Docker smoke (disposable database):**
+  `docker compose exec -T backend python /app/scripts/mission024_docker_smoke.py --report /tmp/mission-024-docker-smoke.json`
+  (use `MSYS2_ARG_CONV_EXCL='*'` in Git Bash for container paths starting `/`).
+  It drops/recreates `terramap_m024_smoke`, migrates/seeds, runs the demo,
+  discovery/date/gap checks, private tile headers, shared rendering, four
+  temporal jobs, draft-only state, synthetic-only guard, ODbL unreviewed state
+  and role permission checks. Never point it at a database with data you need.
+  Copy the report out with `docker compose cp backend:/tmp/mission-024-docker-smoke.json docs/quality/`.
+- **Browser check against Compose:** with the demo seeded and the stack healthy,
+  run `node scripts/check-temporal.mjs` from `frontend/` (Playwright host
+  dependencies and `.env` present). It signs in as the synthetic curator and
+  checks timeline/gap display, explicit A/B comparison, shared rendering apply,
+  UI job through worker, statistics/trend, viewer read-only, axe, external
+  requests and console; it writes `docs/quality/mission-024-browser.json` and
+  four screenshots. Expected tile-boundary 404s and the anonymous `/auth/me`
+  401 probe are classified separately from unexpected console errors.
+- **Governance settings:** `INGEST_SYNTHETIC_ONLY` stays active. Real-data
+  pilot admission endpoints require curator/admin roles, CSRF and an approved
+  licence/permission set; do not enable real ingestion without the explicit
+  human approval process in `docs/quality/mission-024-khulna-ingestion-report.md`
+  and ADR-024. Temporal analysis memory/result limits use the existing
+  processing memory budget (`TERRAMAP_PROCESSING_MEMORY_BUDGET_MB`) and fixed
+  median sample budget; impossible row widths are refused with
+  `TEMPORAL_RESULT_LIMIT`.
+- **Evidence:** `docs/quality/mission-024-{validation,bench,demo,demo-docker,docker-smoke,docker-build,browser}.json`
+  and `docs/quality/mission-024-report.md`. The Khulna candidate and raw OSM
+  snapshot stay outside the repository; only qualification/pending JSON records
+  are committed.

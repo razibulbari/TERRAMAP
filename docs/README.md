@@ -37,6 +37,11 @@
 | `quality/mission-023-report.md` | Mission 023 secure raster delivery, rendering config, MapLibre integration, bilinear investigation, independent validation, benchmarks, Docker/browser checks and A–Q verdicts |
 | `quality/mission-023-data-readiness.md` | Mission 023 synthetic delivery readiness, blocked real-data gates and deferred delivery options |
 | `adr/ADR-023-raster-delivery.md` | On-demand XYZ PNG raster delivery, versioned rendering config, cache/auth model, CRS limits and revisit triggers |
+| `quality/mission-024-report.md` | Mission 024 temporal GIS, reproducible change detection/statistics/trend, synthetic validation, benchmarks, Khulna pilot qualification/blocked ingestion, Docker/browser/regression results and A–T matrix |
+| `quality/mission-024-change-methodology.md` | Temporal change-detection equations, grid/NoData/categorical/area/statistics/trend methods, validation and limits |
+| `quality/mission-024-khulna-qualification.md` | Khulna OSM non-boundary water/park candidate qualification, source/candidate hashes, ODbL and governance gates |
+| `quality/mission-024-khulna-ingestion-report.md` | Default-deny pilot admission readiness and blocked real-ingestion status; no approval or ingestion |
+| `adr/ADR-024-temporal-gis.md` | Temporal metadata, reproducible analysis jobs, shared comparison UI and default-deny pilot admission decisions |
 | `ingestion-architecture.md` | Pipeline stages, CRS service, vector and raster pathways, register of limitations and performance (Mission 009) |
 | `interoperability.md` | External GeoTIFF and COG validation, vector format matrix, dependency weights, recommended production formats (Mission 010) |
 | `raster-processing.md` | Pixel decoding, windowed reads, operations, COG access, format matrix and benchmarks (Mission 011) |
@@ -46,7 +51,7 @@
 | `vector-processing.md` | Staging, PostGIS schema, validation and repair, operations, CRS rules, queries, joins, jobs, provenance, map delivery, join-plan evidence, benchmarks, vector tiles, feature inspection and cache behaviour (Missions 015 and 016) |
 | `mission-016-report` and benchmark records | `quality/mission-016-report.md`, `quality/mission-016-bench.json`, `quality/mission-016-bench-report.md`, `quality/mission-016-plans.json`, `quality/mission-016-browser.json` |
 | `licence-review.md` | How a licence is reviewed and decided |
-| `adr/` | ADR-001 to ADR-023 |
+| `adr/` | ADR-001 to ADR-024 |
 
 ## ADR index
 
@@ -75,6 +80,7 @@
 | ADR-021 | Multi-asset version manifests, approval evidence and guarded synthetic HTTP ingestion |
 | ADR-022 | Raster infrastructure: manifest consistency, windowed mosaic, horizontal reprojection, exact statistics and COG writer; NumPy stays default, GDAL/Rasterio test-only, raster delivery deferred |
 | ADR-023 | Secure on-demand XYZ PNG raster delivery for MapLibre: immutable asset/version resolution, versioned rendering style, version-aware cache, default-deny permissions and horizontal-only EPSG:3857 display |
+| ADR-024 | Temporal GIS metadata, exact-grid reproducible change/statistics/trend jobs, shared MapLibre A/B comparison and default-deny pilot admission; synthetic-only governance preserved |
 
 ## Reading order for a new development agent
 

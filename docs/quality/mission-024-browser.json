@@ -1,0 +1,980 @@
+{
+  "mission": "024",
+  "date": "2026-12-19",
+  "application": "http://127.0.0.1:5173",
+  "synthetic_only": true,
+  "checks": {
+    "canvasPresent": {
+      "passed": true
+    },
+    "syntheticWarning": {
+      "passed": true
+    },
+    "timelineFourPeriodsAndGap": {
+      "passed": true,
+      "detail": "{\"buttons\":4,\"labels\":[\"2021-01-01 to 2021-12-31 version 2021\",\"2022-01-01 to 2022-12-31 version 2022\",\"2024-01-01 to 2024-12-31 version 2024\",\"2025-01-01 to 2025-12-31 version 2025\"],\"gapText\":\"Missing observations\\nNo observation for 2023. No observation is recorded between these periods. Missing periods are not interpolated and no synthetic observation is created.\"}"
+    },
+    "syntheticIdentityAndDates": {
+      "passed": true,
+      "detail": "Synthetic fixture — not real Khulna observations\n\nThis dataset is explicitly synthetic and does not represent actual places or historical observations.\n\nDataset\nSYNTHETIC Mission 024 land-cover series | dates present=true"
+    },
+    "timelineSwitchesSingleObservation": {
+      "passed": true,
+      "detail": "{\"2021\":false,\"2022\":false,\"2024\":true,\"2025\":false}"
+    },
+    "comparisonExplicitVersionsSharedRendering": {
+      "passed": true,
+      "detail": "{\"text\":\"Observation comparison\\nCompare two observation versions\\nEARLIER OBSERVATION (A)\\n2021-01-01 to 2021-12-31 — 2021\\n2022-01-01 to 2022-12-31 — 2022\\n2024-01-01 to 2024-12-31 — 2024\\n2025-01-01 to 2025-12-31 — 2025\\nLATER OBSERVATION (B)\\n2021-01-01 to 2021-12-31 — 2021\\n2022-01-01 to 2022-12-31 — 2022\\n2024-01-01 to 2024-12-31 — 2024\\n2025-01-01 to 2025-12-31 — 2025\\n\\nComparing A: 2021 (2021-01-01 to 2021-12-31) with B: 2025 (2025-01-01 to 2025-12-31).\\n\\nOne synchronized MapLibre workspace is used; panning, zooming, bearing and extent are shared between before and after views.\\n\\nShared rendering: yes — categorical (5 classes), config key 9fc818df1627336a\\n\\nShow earlier (A)\\nShow later (B)\\nShow both\",\"sharedInitially\":true,\"canvases\":1}"
+    },
+    "comparisonShowsBothObservations": {
+      "passed": true,
+      "detail": "{\"2021\":true,\"2022\":false,\"2024\":false,\"2025\":true}"
+    },
+    "temporalPrivateTilesDelivered": {
+      "passed": true,
+      "detail": "{\"syn-m024-land-cover-2021\":6,\"syn-m024-land-cover-2022\":0,\"syn-m024-land-cover-2024\":0,\"syn-m024-land-cover-2025\":1}"
+    },
+    "changedLaterRenderingForApplyTest": {
+      "passed": true,
+      "detail": "200"
+    },
+    "sharedRenderingWarningShown": {
+      "passed": true,
+      "detail": "Observation comparison\nCompare two observation versions\nEARLIER OBSERVATION (A)\n2021-01-01 to 2021-12-31 — 2021\n2022-01-01 to 2022-12-31 — 2022\n2024-01-01 to 2024-12-31 — 2024\n2025-01-01 to 2025-12-31 — 2025\nLATER OBSERVATION (B)\n2021-01-01 to 2021-12-31 — 2021\n2022-01-01 to 2022-12-31 — 2022\n2024-0"
+    },
+    "sharedRenderingAppliedAndMatched": {
+      "passed": true,
+      "detail": "Observation comparison\nCompare two observation versions\nEARLIER OBSERVATION (A)\n2021-01-01 to 2021-12-31 — 2021\n2022-01-01 to 2022-12-31 — 2022\n2024-01-01 to 2024-12-31 — 2024\n2025-01-01 to 2025-12-31 — 2025\nLATER OBSERVATION (B)\n2021-01-01 to 2021-12-31 — 2021\n2022-01-01 to 2022-12-31 — 2022\n2024-0"
+    },
+    "temporalJobThroughUi": {
+      "passed": true,
+      "detail": "{\"succeeded\":true,\"matrix\":true,\"area\":true,\"reconciliation\":true,\"download\":true}"
+    },
+    "temporalStatisticsThroughUi": {
+      "passed": true,
+      "detail": "{\"succeeded\":true,\"observedValues\":true,\"trend\":true}"
+    },
+    "axeViolations": {
+      "passed": true,
+      "detail": "[]"
+    },
+    "viewerReadOnlyTemporal": {
+      "passed": true,
+      "detail": "{\"timelineButtons\":4,\"compareVisible\":true,\"readOnlyJobNote\":true,\"runButton\":0,\"applyButton\":0}"
+    },
+    "noExternalRequests": {
+      "passed": true,
+      "detail": "[]"
+    },
+    "onlyExpectedTileBoundary404": {
+      "passed": true,
+      "detail": "[]"
+    },
+    "consoleErrors": {
+      "passed": true,
+      "detail": "[]"
+    }
+  },
+  "failures": [],
+  "consoleErrors": [],
+  "consoleMessages": [
+    "error: Failed to load resource: the server responded with a status of 401 (Unauthorized) http://127.0.0.1:5173/api/v1/auth/me",
+    "warning: [.WebGL-0x412c0060be00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels http://127.0.0.1:5173/#demo",
+    "warning: [.WebGL-0x412c0060be00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels http://127.0.0.1:5173/#demo",
+    "warning: [.WebGL-0x412c0060be00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels http://127.0.0.1:5173/#demo",
+    "warning: [.WebGL-0x412c0060be00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat) http://127.0.0.1:5173/#demo",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-categorical-range-mask/tiles/14/9101/4755.png?v=1dc1389744767952",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-categorical-range-mask/tiles/14/9101/4756.png?v=1dc1389744767952",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-continuous-ramp/tiles/14/9101/4756.png?v=92d09e70e1fee064",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-continuous-ramp/tiles/14/9101/4755.png?v=92d09e70e1fee064",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-rgb-composite/tiles/14/9101/4756.png?v=85f22962b39d8e28",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-rgb-composite/tiles/14/9101/4755.png?v=85f22962b39d8e28",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9103/4756.png?v=f653ae25c4fff1dd",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9102/4756.png?v=f653ae25c4fff1dd",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9104/4755.png?v=f653ae25c4fff1dd",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9102/4755.png?v=f653ae25c4fff1dd",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9103/4755.png?v=f653ae25c4fff1dd",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9101/4756.png?v=f653ae25c4fff1dd",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9101/4755.png?v=f653ae25c4fff1dd",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9104/4756.png?v=f653ae25c4fff1dd",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2021/tiles/14/9101/4756.png?v=9fc818df1627336a",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2021/tiles/14/9101/4755.png?v=9fc818df1627336a",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2025/tiles/14/9101/4756.png?v=bb458ccf6d5a9f23",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2025/tiles/14/9101/4755.png?v=bb458ccf6d5a9f23",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2021/tiles/14/9101/4756.png?v=7971f1123db356da",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2021/tiles/14/9101/4755.png?v=7971f1123db356da",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2022/tiles/14/9101/4755.png?v=329b573b2128cc8f",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2022/tiles/14/9101/4756.png?v=329b573b2128cc8f",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2024/tiles/14/9101/4755.png?v=218e43dfe2961633",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2024/tiles/14/9101/4756.png?v=218e43dfe2961633",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2025/tiles/14/9101/4756.png?v=b6ad7c76951c0c4c",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2025/tiles/14/9101/4755.png?v=b6ad7c76951c0c4c",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-categorical-range-mask/tiles/13/4550/2377.png?v=1dc1389744767952",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-rgb-composite/tiles/13/4550/2378.png?v=85f22962b39d8e28",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-categorical-range-mask/tiles/13/4550/2378.png?v=1dc1389744767952",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-continuous-ramp/tiles/13/4550/2377.png?v=92d09e70e1fee064",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-continuous-ramp/tiles/13/4550/2378.png?v=92d09e70e1fee064",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-rgb-composite/tiles/13/4550/2377.png?v=85f22962b39d8e28",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/13/4551/2378.png?v=f653ae25c4fff1dd",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/13/4550/2377.png?v=f653ae25c4fff1dd",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/13/4552/2378.png?v=f653ae25c4fff1dd",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/13/4550/2378.png?v=f653ae25c4fff1dd",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2021/tiles/13/4550/2378.png?v=9fc818df1627336a",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2021/tiles/13/4550/2377.png?v=9fc818df1627336a",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2025/tiles/13/4550/2377.png?v=bb458ccf6d5a9f23",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2021/tiles/13/4550/2378.png?v=7971f1123db356da",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2025/tiles/13/4550/2378.png?v=bb458ccf6d5a9f23",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2021/tiles/13/4550/2377.png?v=7971f1123db356da",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2022/tiles/13/4550/2377.png?v=329b573b2128cc8f",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2022/tiles/13/4550/2378.png?v=329b573b2128cc8f",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2024/tiles/13/4550/2377.png?v=218e43dfe2961633",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2024/tiles/13/4550/2378.png?v=218e43dfe2961633",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2025/tiles/13/4550/2378.png?v=b6ad7c76951c0c4c",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2025/tiles/13/4550/2377.png?v=b6ad7c76951c0c4c",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/12/2275/1189.png?v=f653ae25c4fff1dd",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/12/2276/1189.png?v=f653ae25c4fff1dd",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-categorical-range-mask/tiles/14/9101/4756.png?v=1dc1389744767952",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-categorical-range-mask/tiles/14/9101/4755.png?v=1dc1389744767952",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-continuous-ramp/tiles/14/9101/4756.png?v=92d09e70e1fee064",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-continuous-ramp/tiles/14/9101/4755.png?v=92d09e70e1fee064",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-rgb-composite/tiles/14/9101/4756.png?v=85f22962b39d8e28",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9103/4756.png?v=f653ae25c4fff1dd",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9103/4755.png?v=f653ae25c4fff1dd",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-rgb-composite/tiles/14/9101/4755.png?v=85f22962b39d8e28",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9102/4756.png?v=f653ae25c4fff1dd",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9102/4755.png?v=f653ae25c4fff1dd",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9104/4756.png?v=f653ae25c4fff1dd",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9104/4755.png?v=f653ae25c4fff1dd",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9101/4755.png?v=f653ae25c4fff1dd",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9101/4756.png?v=f653ae25c4fff1dd",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2021/tiles/14/9101/4755.png?v=9fc818df1627336a",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2021/tiles/14/9101/4756.png?v=9fc818df1627336a",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2022/tiles/14/9101/4756.png?v=f4161f4832dccdb3",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2022/tiles/14/9101/4755.png?v=f4161f4832dccdb3",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2024/tiles/14/9101/4756.png?v=ab52c462cd24acf0",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2024/tiles/14/9101/4755.png?v=ab52c462cd24acf0",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2025/tiles/14/9101/4756.png?v=61e8072124e15591",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2025/tiles/14/9101/4755.png?v=61e8072124e15591",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2021/tiles/14/9101/4756.png?v=7971f1123db356da",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2021/tiles/14/9101/4755.png?v=7971f1123db356da",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2022/tiles/14/9101/4756.png?v=329b573b2128cc8f"
+  ],
+  "externalRequests": [],
+  "failedResponses": [
+    {
+      "url": "http://127.0.0.1:5173/api/v1/auth/me",
+      "status": 401
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-aster-density/tiles/13/4551/2377.mvt",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-aster-density/tiles/13/4550/2378.mvt",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-aster-density/tiles/13/4552/2377.mvt",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-aster-density/tiles/13/4550/2377.mvt",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-aster-contours/tiles/13/4550/2378.mvt",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-aster-contours/tiles/13/4550/2377.mvt",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-aster-reaches/tiles/13/4550/2378.mvt",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-categorical-range-mask/tiles/14/9101/4755.png?v=1dc1389744767952",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-categorical-range-mask/tiles/14/9101/4756.png?v=1dc1389744767952",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-aster-reaches/tiles/13/4550/2377.mvt",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-continuous-ramp/tiles/14/9101/4756.png?v=92d09e70e1fee064",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-continuous-ramp/tiles/14/9101/4755.png?v=92d09e70e1fee064",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-rgb-composite/tiles/14/9101/4756.png?v=85f22962b39d8e28",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-rgb-composite/tiles/14/9101/4755.png?v=85f22962b39d8e28",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9103/4756.png?v=f653ae25c4fff1dd",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9102/4756.png?v=f653ae25c4fff1dd",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9104/4755.png?v=f653ae25c4fff1dd",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9102/4755.png?v=f653ae25c4fff1dd",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9103/4755.png?v=f653ae25c4fff1dd",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9101/4756.png?v=f653ae25c4fff1dd",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9101/4755.png?v=f653ae25c4fff1dd",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9104/4756.png?v=f653ae25c4fff1dd",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2021/tiles/14/9101/4756.png?v=9fc818df1627336a",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2021/tiles/14/9101/4755.png?v=9fc818df1627336a",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2025/tiles/14/9101/4756.png?v=bb458ccf6d5a9f23",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2025/tiles/14/9101/4755.png?v=bb458ccf6d5a9f23",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2021/tiles/14/9101/4756.png?v=7971f1123db356da",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2021/tiles/14/9101/4755.png?v=7971f1123db356da",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2022/tiles/14/9101/4755.png?v=329b573b2128cc8f",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2022/tiles/14/9101/4756.png?v=329b573b2128cc8f",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2024/tiles/14/9101/4755.png?v=218e43dfe2961633",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2024/tiles/14/9101/4756.png?v=218e43dfe2961633",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2025/tiles/14/9101/4756.png?v=b6ad7c76951c0c4c",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2025/tiles/14/9101/4755.png?v=b6ad7c76951c0c4c",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-categorical-range-mask/tiles/13/4550/2377.png?v=1dc1389744767952",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-rgb-composite/tiles/13/4550/2378.png?v=85f22962b39d8e28",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-categorical-range-mask/tiles/13/4550/2378.png?v=1dc1389744767952",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-continuous-ramp/tiles/13/4550/2377.png?v=92d09e70e1fee064",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-continuous-ramp/tiles/13/4550/2378.png?v=92d09e70e1fee064",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-rgb-composite/tiles/13/4550/2377.png?v=85f22962b39d8e28",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/13/4551/2378.png?v=f653ae25c4fff1dd",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/13/4550/2377.png?v=f653ae25c4fff1dd",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/13/4552/2378.png?v=f653ae25c4fff1dd",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/13/4550/2378.png?v=f653ae25c4fff1dd",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2021/tiles/13/4550/2378.png?v=9fc818df1627336a",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2021/tiles/13/4550/2377.png?v=9fc818df1627336a",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2025/tiles/13/4550/2377.png?v=bb458ccf6d5a9f23",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2021/tiles/13/4550/2378.png?v=7971f1123db356da",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2025/tiles/13/4550/2378.png?v=bb458ccf6d5a9f23",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2021/tiles/13/4550/2377.png?v=7971f1123db356da",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2022/tiles/13/4550/2377.png?v=329b573b2128cc8f",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2022/tiles/13/4550/2378.png?v=329b573b2128cc8f",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2024/tiles/13/4550/2377.png?v=218e43dfe2961633",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2024/tiles/13/4550/2378.png?v=218e43dfe2961633",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2025/tiles/13/4550/2378.png?v=b6ad7c76951c0c4c",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2025/tiles/13/4550/2377.png?v=b6ad7c76951c0c4c",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/12/2275/1189.png?v=f653ae25c4fff1dd",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/12/2276/1189.png?v=f653ae25c4fff1dd",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-categorical-range-mask/tiles/14/9101/4756.png?v=1dc1389744767952",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-categorical-range-mask/tiles/14/9101/4755.png?v=1dc1389744767952",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-continuous-ramp/tiles/14/9101/4756.png?v=92d09e70e1fee064",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-continuous-ramp/tiles/14/9101/4755.png?v=92d09e70e1fee064",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-aster-density/tiles/13/4551/2377.mvt",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-aster-density/tiles/13/4552/2377.mvt",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-aster-density/tiles/13/4550/2377.mvt",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-aster-density/tiles/13/4550/2378.mvt",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-aster-contours/tiles/13/4550/2378.mvt",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-aster-contours/tiles/13/4550/2377.mvt",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-rgb-composite/tiles/14/9101/4756.png?v=85f22962b39d8e28",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-aster-reaches/tiles/13/4550/2378.mvt",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-aster-reaches/tiles/13/4550/2377.mvt",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9103/4756.png?v=f653ae25c4fff1dd",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9103/4755.png?v=f653ae25c4fff1dd",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-rgb-composite/tiles/14/9101/4755.png?v=85f22962b39d8e28",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9102/4756.png?v=f653ae25c4fff1dd",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9102/4755.png?v=f653ae25c4fff1dd",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9104/4756.png?v=f653ae25c4fff1dd",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9104/4755.png?v=f653ae25c4fff1dd",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9101/4755.png?v=f653ae25c4fff1dd",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9101/4756.png?v=f653ae25c4fff1dd",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2021/tiles/14/9101/4755.png?v=9fc818df1627336a",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2021/tiles/14/9101/4756.png?v=9fc818df1627336a",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2022/tiles/14/9101/4756.png?v=f4161f4832dccdb3",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2022/tiles/14/9101/4755.png?v=f4161f4832dccdb3",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2024/tiles/14/9101/4756.png?v=ab52c462cd24acf0",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2024/tiles/14/9101/4755.png?v=ab52c462cd24acf0",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2025/tiles/14/9101/4756.png?v=61e8072124e15591",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2025/tiles/14/9101/4755.png?v=61e8072124e15591",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2021/tiles/14/9101/4756.png?v=7971f1123db356da",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2021/tiles/14/9101/4755.png?v=7971f1123db356da",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2022/tiles/14/9101/4756.png?v=329b573b2128cc8f",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2022/tiles/14/9101/4755.png?v=329b573b2128cc8f",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2024/tiles/14/9101/4755.png?v=218e43dfe2961633",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2024/tiles/14/9101/4756.png?v=218e43dfe2961633",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2025/tiles/14/9101/4756.png?v=b6ad7c76951c0c4c",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2025/tiles/14/9101/4755.png?v=b6ad7c76951c0c4c",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-categorical-range-mask/tiles/13/4550/2378.png?v=1dc1389744767952",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-categorical-range-mask/tiles/13/4550/2377.png?v=1dc1389744767952",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-continuous-ramp/tiles/13/4550/2378.png?v=92d09e70e1fee064",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-continuous-ramp/tiles/13/4550/2377.png?v=92d09e70e1fee064",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-rgb-composite/tiles/13/4550/2378.png?v=85f22962b39d8e28",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/13/4551/2378.png?v=f653ae25c4fff1dd",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-rgb-composite/tiles/13/4550/2377.png?v=85f22962b39d8e28",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/13/4552/2378.png?v=f653ae25c4fff1dd",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/13/4550/2377.png?v=f653ae25c4fff1dd",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2022/tiles/13/4550/2378.png?v=f4161f4832dccdb3",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2021/tiles/13/4550/2378.png?v=9fc818df1627336a",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2021/tiles/13/4550/2377.png?v=9fc818df1627336a",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/13/4550/2378.png?v=f653ae25c4fff1dd",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2022/tiles/13/4550/2377.png?v=f4161f4832dccdb3",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2024/tiles/13/4550/2378.png?v=ab52c462cd24acf0",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2025/tiles/13/4550/2378.png?v=61e8072124e15591",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2024/tiles/13/4550/2377.png?v=ab52c462cd24acf0",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2021/tiles/13/4550/2378.png?v=7971f1123db356da",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2025/tiles/13/4550/2377.png?v=61e8072124e15591",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2022/tiles/13/4550/2378.png?v=329b573b2128cc8f",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2022/tiles/13/4550/2377.png?v=329b573b2128cc8f",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2024/tiles/13/4550/2378.png?v=218e43dfe2961633",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2024/tiles/13/4550/2377.png?v=218e43dfe2961633",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2021/tiles/13/4550/2377.png?v=7971f1123db356da",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2025/tiles/13/4550/2378.png?v=b6ad7c76951c0c4c",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2025/tiles/13/4550/2377.png?v=b6ad7c76951c0c4c",
+      "status": 404
+    }
+  ],
+  "screenshots": {
+    "timeline": true,
+    "result": true,
+    "map": true,
+    "viewer": true
+  },
+  "timeline": {
+    "buttons": 4,
+    "labels": [
+      "2021-01-01 to 2021-12-31 version 2021",
+      "2022-01-01 to 2022-12-31 version 2022",
+      "2024-01-01 to 2024-12-31 version 2024",
+      "2025-01-01 to 2025-12-31 version 2025"
+    ],
+    "gapText": "Missing observations\nNo observation for 2023. No observation is recorded between these periods. Missing periods are not interpolated and no synthetic observation is created."
+  },
+  "timelineVisibility": {
+    "2021": false,
+    "2022": false,
+    "2024": true,
+    "2025": false
+  },
+  "comparison": {
+    "text": "Observation comparison\nCompare two observation versions\nEARLIER OBSERVATION (A)\n2021-01-01 to 2021-12-31 — 2021\n2022-01-01 to 2022-12-31 — 2022\n2024-01-01 to 2024-12-31 — 2024\n2025-01-01 to 2025-12-31 — 2025\nLATER OBSERVATION (B)\n2021-01-01 to 2021-12-31 — 2021\n2022-01-01 to 2022-12-31 — 2022\n2024-01-01 to 2024-12-31 — 2024\n2025-01-01 to 2025-12-31 — 2025\n\nComparing A: 2021 (2021-01-01 to 2021-12-31) with B: 2025 (2025-01-01 to 2025-12-31).\n\nOne synchronized MapLibre workspace is used; panning, zooming, bearing and extent are shared between before and after views.\n\nShared rendering: yes — categorical (5 classes), config key 9fc818df1627336a\n\nShow earlier (A)\nShow later (B)\nShow both",
+    "sharedInitially": true,
+    "canvases": 1,
+    "bothVisibility": {
+      "2021": true,
+      "2022": false,
+      "2024": false,
+      "2025": true
+    }
+  },
+  "tileDelivery": {
+    "sampled": 41,
+    "okBySlug": {
+      "syn-m024-land-cover-2021": 6,
+      "syn-m024-land-cover-2022": 0,
+      "syn-m024-land-cover-2024": 0,
+      "syn-m024-land-cover-2025": 1
+    },
+    "sample": [
+      {
+        "slug": "syn-m023-categorical-range-mask",
+        "z": 14,
+        "x": 9102,
+        "y": 4756,
+        "renderKey": "1dc1389744767952",
+        "status": 200,
+        "contentType": "image/png",
+        "cacheControl": "private, no-store",
+        "etag": null,
+        "vary": "Cookie, Origin"
+      },
+      {
+        "slug": "syn-m023-categorical-range-mask",
+        "z": 14,
+        "x": 9103,
+        "y": 4755,
+        "renderKey": "1dc1389744767952",
+        "status": 200,
+        "contentType": "image/png",
+        "cacheControl": "private, no-store",
+        "etag": null,
+        "vary": "Cookie, Origin"
+      },
+      {
+        "slug": "syn-m023-categorical-range-mask",
+        "z": 14,
+        "x": 9103,
+        "y": 4756,
+        "renderKey": "1dc1389744767952",
+        "status": 200,
+        "contentType": "image/png",
+        "cacheControl": "private, no-store",
+        "etag": null,
+        "vary": "Cookie, Origin"
+      },
+      {
+        "slug": "syn-m023-categorical-range-mask",
+        "z": 14,
+        "x": 9102,
+        "y": 4755,
+        "renderKey": "1dc1389744767952",
+        "status": 200,
+        "contentType": "image/png",
+        "cacheControl": "private, no-store",
+        "etag": null,
+        "vary": "Cookie, Origin"
+      },
+      {
+        "slug": "syn-m023-continuous-ramp",
+        "z": 14,
+        "x": 9103,
+        "y": 4755,
+        "renderKey": "92d09e70e1fee064",
+        "status": 200,
+        "contentType": "image/png",
+        "cacheControl": "private, no-store",
+        "etag": null,
+        "vary": "Cookie, Origin"
+      },
+      {
+        "slug": "syn-m023-categorical-range-mask",
+        "z": 14,
+        "x": 9104,
+        "y": 4756,
+        "renderKey": "1dc1389744767952",
+        "status": 200,
+        "contentType": "image/png",
+        "cacheControl": "private, no-store",
+        "etag": null,
+        "vary": "Cookie, Origin"
+      },
+      {
+        "slug": "syn-m023-continuous-ramp",
+        "z": 14,
+        "x": 9103,
+        "y": 4756,
+        "renderKey": "92d09e70e1fee064",
+        "status": 200,
+        "contentType": "image/png",
+        "cacheControl": "private, no-store",
+        "etag": null,
+        "vary": "Cookie, Origin"
+      },
+      {
+        "slug": "syn-m023-categorical-range-mask",
+        "z": 14,
+        "x": 9104,
+        "y": 4755,
+        "renderKey": "1dc1389744767952",
+        "status": 200,
+        "contentType": "image/png",
+        "cacheControl": "private, no-store",
+        "etag": null,
+        "vary": "Cookie, Origin"
+      },
+      {
+        "slug": "syn-m023-continuous-ramp",
+        "z": 14,
+        "x": 9102,
+        "y": 4756,
+        "renderKey": "92d09e70e1fee064",
+        "status": 200,
+        "contentType": "image/png",
+        "cacheControl": "private, no-store",
+        "etag": null,
+        "vary": "Cookie, Origin"
+      },
+      {
+        "slug": "syn-m023-continuous-ramp",
+        "z": 14,
+        "x": 9104,
+        "y": 4756,
+        "renderKey": "92d09e70e1fee064",
+        "status": 200,
+        "contentType": "image/png",
+        "cacheControl": "private, no-store",
+        "etag": null,
+        "vary": "Cookie, Origin"
+      },
+      {
+        "slug": "syn-m023-continuous-ramp",
+        "z": 14,
+        "x": 9102,
+        "y": 4755,
+        "renderKey": "92d09e70e1fee064",
+        "status": 200,
+        "contentType": "image/png",
+        "cacheControl": "private, no-store",
+        "etag": null,
+        "vary": "Cookie, Origin"
+      },
+      {
+        "slug": "syn-m023-continuous-ramp",
+        "z": 14,
+        "x": 9104,
+        "y": 4755,
+        "renderKey": "92d09e70e1fee064",
+        "status": 200,
+        "contentType": "image/png",
+        "cacheControl": "private, no-store",
+        "etag": null,
+        "vary": "Cookie, Origin"
+      }
+    ]
+  },
+  "sharedRendering": {
+    "changeStatus": 200,
+    "differsText": "Observation comparison\nCompare two observation versions\nEARLIER OBSERVATION (A)\n2021-01-01 to 2021-12-31 — 2021\n2022-01-01 to 2022-12-31 — 2022\n2024-01-01 to 2024-12-31 — 2024\n2025-01-01 to 2025-12-31 — 2025\nLATER OBSERVATION (B)\n2021-01-01 to 2021-12-31 — 2021\n2022-01-01 to 2022-12-31 — 2022\n2024-01-01 to 2024-12-31 — 2024\n2025-01-01 to 2025-12-31 — 2025\n\nComparing A: 2024 (2024-01-01 to 2024-12-31) with B: 2025 (2025-01-01 to 2025-12-31).\n\nOne synchronized MapLibre workspace is used; panning, zooming, bearing and extent are shared between before and after views.\n\nShared rendering: no — the two observations currently use different display configurations.\n\nShow earlier (A)\nShow later (B)\nSho",
+    "afterApplyText": "Observation comparison\nCompare two observation versions\nEARLIER OBSERVATION (A)\n2021-01-01 to 2021-12-31 — 2021\n2022-01-01 to 2022-12-31 — 2022\n2024-01-01 to 2024-12-31 — 2024\n2025-01-01 to 2025-12-31 — 2025\nLATER OBSERVATION (B)\n2021-01-01 to 2021-12-31 — 2021\n2022-01-01 to 2022-12-31 — 2022\n2024-01-01 to 2024-12-31 — 2024\n2025-01-01 to 2025-12-31 — 2025\n\nComparing A: 2024 (2024-01-01 to 2024-12-31) with B: 2025 (2025-01-01 to 2025-12-31).\n\nOne synchronized MapLibre workspace is used; panning, zooming, bearing and extent are shared between before and after views.\n\nShared rendering: yes — categorical (5 classes), config key ab52c462cd24acf0\n\nShow earlier (A)\nShow later (B)\nShow both\n\nApplied"
+  },
+  "jobResult": {
+    "text": "Temporal job\nJob\n484e9527-bd21-486e-aa6b-7eedcdd07c53\nOperation\nLand-cover transition and area balance\nStatus\nsucceeded\nProgress\n100%\nBackend\nnumpy\nDerived product\nraster · GEOTIFF · unpublished draft\nOutput SHA-256\n6623b3a1b6c531daf1d9bc91b60e22559c67b828e65764f77315797c00f79b22\nRESULT: LAND-COVER TRANSITION AND AREA BALANCE\n\nAlgorithm 1.0.0 · CRS EPSG:4326 · resampling none · NoData policy: a pixel is excluded when either input is NoData/NaN; NoData codes are not classes\n\nInputs and observation dates\nPosition\tVersion\tObservation date\tAsset SHA-256\nEarlier / first\t2024\t2024-01-01 to 2024-12-31\t97d3229ffab43e1ec3ffbd754169575eff1a8a35af981919c443211bacae4a82\nLater / second\t2025\t2025-01-01 to 2025-12-31\tbf520c307f7be0d52800034d9de5ea296de1210ce69173b3323b0fdb9b14d732\nCalculated transition summary\nValid pixels\n8,989\nChanged pixels\n296\nUnchanged pixels\n8,693\nExcluded NoData pixels\n227\n\nArea method: geodesic_cell_area; valid area 60,546,684.05 m²; changed area 1,994,573.01 m².\n\nClass areas, persistence and net change (m²)\nClass\tArea at A\tArea at B\tPersistent\tGross gain\tGross loss\tNet change\nWater (1)\t2,310,274.03 m²\t2,310,274.03 m²\t2,310,274.03 m²\t0 m²\t0 m²\t0 m²\nVegetation (2)\t34,493,695.74 m²\t34,547,561.49 m²\t33,739,094.54 m²\t808,466.95 m²\t754,601.2 m²\t53,865.75 m²\nCropland (3)\t12,697,641.76 m²\t11,889,174.81 m²\t11,889,174.81 m²\t0 m²\t808,466.95 m²\t-808,466.95 m²\nBuilt-up land (4)\t5,043,805.09 m²\t6,229,911.15 m²\t5,043,805.09 m²\t1,186,106.06 m²\t0 m²\t1,186,106.06 m²\nBare ground (5)\t6,001,267.44 m²\t5,569,762.58 m²\t5,569,762.58 m²\t0 m²\t431,504.87 m²\t-431,504.87 m²\nClass-to-class transition matrix (pixels; rows = earlier, columns = later)\nFrom \\ To\tWater\tVegetation\tCropland\tBuilt-up land\tBare ground\nWater\t343\t0\t0\t0\t0\nVegetation\t0\t5,010\t0\t112\t0\nCropland\t0\t120\t1,765\t0\t0\nBuilt-up land\t0\t0\t0\t749\t0\nBare ground\t0\t0\t0\t64\t826\n\nReconciliation: area_conservation passed, pixel_conservation passed\n\nDownload result JSON",
+    "succeeded": true,
+    "matrix": true,
+    "area": true,
+    "reconciliation": true,
+    "download": true
+  },
+  "statsResult": {
+    "text": "Temporal job\nJob\n523d96e2-84bc-452c-a97c-bc5fad31e40f\nOperation\nTemporal statistics and trend\nStatus\nsucceeded\nProgress\n100%\nBackend\nnumpy\nDerived product\ntemporal_table · JSON · unpublished draft\nOutput SHA-256\nbb16ed47c2e42ef12f79851a290db721ab6cab99418de2ec61f86fd084e4bc6a\nRESULT: TEMPORAL STATISTICS AND TREND\n\nAlgorithm 1.0.0 · CRS EPSG:4326 · resampling none · NoData policy: NoData and NaN are excluded from every statistic; excluded counts are reported per observation\n\nInputs and observation dates\nPosition\tVersion\tObservation date\tAsset SHA-256\nEarlier / first\t2021\t2021-01-01 to 2021-12-31\tb4f7080eac427e834a867bca29e7636435124495eacc6a53ab160bb94e5f0b7a\nLater / second\t2022\t2022-01-01 to 2022-12-31\t553f4a5d9e852d99dde5b80dfe8c1ae8081e406b48b020c40fef22fa0581eb85\n3\t2024\t2024-01-01 to 2024-12-31\t97d3229ffab43e1ec3ffbd754169575eff1a8a35af981919c443211bacae4a82\n4\t2025\t2025-01-01 to 2025-12-31\tbf520c307f7be0d52800034d9de5ea296de1210ce69173b3323b0fdb9b14d732\nObserved values and calculated statistics\nPer-observation statistics (observed inputs, calculated statistics)\nObservation\tValid pixels\tMin\tMax\tMean\tMedian\tPopulation stddev\n2021-01-01 — 2021\t8,989\t1\t5\t2.55\t2\t0.9798\n2022-01-01 — 2022\t8,989\t1\t5\t2.549\t2\t0.9581\n2024-01-01 — 2024\t8,989\t1\t5\t2.6352\t2\t1.0338\n2025-01-01 — 2025\t8,989\t1\t5\t2.6397\t2\t1.0315\nEstimated trend (ordinary least squares on actual observation dates)\nSlope\n0.026556 per year\nR²\n0.9104\nTwo-sided p-value\n0.045826\nStatistically significant (α = 0.05)\nyes\nObservations\n4\nDownload result JSON",
+    "observedValues": true,
+    "trend": true,
+    "succeeded": true
+  },
+  "violations": [],
+  "viewer": {
+    "timelineButtons": 4,
+    "compareVisible": true,
+    "readOnlyJobNote": true,
+    "runButton": 0,
+    "applyButton": 0
+  },
+  "console": {
+    "expectedAnonAuthProbe401": 1,
+    "expectedTileBoundary404": 122,
+    "unexpectedErrors": [],
+    "all": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-categorical-range-mask/tiles/14/9101/4755.png?v=1dc1389744767952",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-categorical-range-mask/tiles/14/9101/4756.png?v=1dc1389744767952",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-continuous-ramp/tiles/14/9101/4756.png?v=92d09e70e1fee064",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-continuous-ramp/tiles/14/9101/4755.png?v=92d09e70e1fee064",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-rgb-composite/tiles/14/9101/4756.png?v=85f22962b39d8e28",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-rgb-composite/tiles/14/9101/4755.png?v=85f22962b39d8e28",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9103/4756.png?v=f653ae25c4fff1dd",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9102/4756.png?v=f653ae25c4fff1dd",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9104/4755.png?v=f653ae25c4fff1dd",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9102/4755.png?v=f653ae25c4fff1dd",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9103/4755.png?v=f653ae25c4fff1dd",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9101/4756.png?v=f653ae25c4fff1dd",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9101/4755.png?v=f653ae25c4fff1dd",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9104/4756.png?v=f653ae25c4fff1dd",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2021/tiles/14/9101/4756.png?v=9fc818df1627336a",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2021/tiles/14/9101/4755.png?v=9fc818df1627336a",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2025/tiles/14/9101/4756.png?v=bb458ccf6d5a9f23",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2025/tiles/14/9101/4755.png?v=bb458ccf6d5a9f23",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2021/tiles/14/9101/4756.png?v=7971f1123db356da",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2021/tiles/14/9101/4755.png?v=7971f1123db356da",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2022/tiles/14/9101/4755.png?v=329b573b2128cc8f",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2022/tiles/14/9101/4756.png?v=329b573b2128cc8f",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2024/tiles/14/9101/4755.png?v=218e43dfe2961633",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2024/tiles/14/9101/4756.png?v=218e43dfe2961633",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2025/tiles/14/9101/4756.png?v=b6ad7c76951c0c4c",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2025/tiles/14/9101/4755.png?v=b6ad7c76951c0c4c",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-categorical-range-mask/tiles/13/4550/2377.png?v=1dc1389744767952",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-rgb-composite/tiles/13/4550/2378.png?v=85f22962b39d8e28",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-categorical-range-mask/tiles/13/4550/2378.png?v=1dc1389744767952",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-continuous-ramp/tiles/13/4550/2377.png?v=92d09e70e1fee064",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-continuous-ramp/tiles/13/4550/2378.png?v=92d09e70e1fee064",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-rgb-composite/tiles/13/4550/2377.png?v=85f22962b39d8e28",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/13/4551/2378.png?v=f653ae25c4fff1dd",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/13/4550/2377.png?v=f653ae25c4fff1dd",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/13/4552/2378.png?v=f653ae25c4fff1dd",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/13/4550/2378.png?v=f653ae25c4fff1dd",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2021/tiles/13/4550/2378.png?v=9fc818df1627336a",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2021/tiles/13/4550/2377.png?v=9fc818df1627336a",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2025/tiles/13/4550/2377.png?v=bb458ccf6d5a9f23",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2021/tiles/13/4550/2378.png?v=7971f1123db356da",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2025/tiles/13/4550/2378.png?v=bb458ccf6d5a9f23",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2021/tiles/13/4550/2377.png?v=7971f1123db356da",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2022/tiles/13/4550/2377.png?v=329b573b2128cc8f",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2022/tiles/13/4550/2378.png?v=329b573b2128cc8f",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2024/tiles/13/4550/2377.png?v=218e43dfe2961633",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2024/tiles/13/4550/2378.png?v=218e43dfe2961633",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2025/tiles/13/4550/2378.png?v=b6ad7c76951c0c4c",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2025/tiles/13/4550/2377.png?v=b6ad7c76951c0c4c",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/12/2275/1189.png?v=f653ae25c4fff1dd",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/12/2276/1189.png?v=f653ae25c4fff1dd",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-categorical-range-mask/tiles/14/9101/4756.png?v=1dc1389744767952",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-categorical-range-mask/tiles/14/9101/4755.png?v=1dc1389744767952",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-continuous-ramp/tiles/14/9101/4756.png?v=92d09e70e1fee064",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-continuous-ramp/tiles/14/9101/4755.png?v=92d09e70e1fee064",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-rgb-composite/tiles/14/9101/4756.png?v=85f22962b39d8e28",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9103/4756.png?v=f653ae25c4fff1dd",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9103/4755.png?v=f653ae25c4fff1dd",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-rgb-composite/tiles/14/9101/4755.png?v=85f22962b39d8e28",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9102/4756.png?v=f653ae25c4fff1dd",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9102/4755.png?v=f653ae25c4fff1dd",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9104/4756.png?v=f653ae25c4fff1dd",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9104/4755.png?v=f653ae25c4fff1dd",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9101/4755.png?v=f653ae25c4fff1dd",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/14/9101/4756.png?v=f653ae25c4fff1dd",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2021/tiles/14/9101/4755.png?v=9fc818df1627336a",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2021/tiles/14/9101/4756.png?v=9fc818df1627336a",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2022/tiles/14/9101/4756.png?v=f4161f4832dccdb3",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2022/tiles/14/9101/4755.png?v=f4161f4832dccdb3",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2024/tiles/14/9101/4756.png?v=ab52c462cd24acf0",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2024/tiles/14/9101/4755.png?v=ab52c462cd24acf0",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2025/tiles/14/9101/4756.png?v=61e8072124e15591",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2025/tiles/14/9101/4755.png?v=61e8072124e15591",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2021/tiles/14/9101/4756.png?v=7971f1123db356da",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2021/tiles/14/9101/4755.png?v=7971f1123db356da",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2022/tiles/14/9101/4756.png?v=329b573b2128cc8f",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2022/tiles/14/9101/4755.png?v=329b573b2128cc8f",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2024/tiles/14/9101/4755.png?v=218e43dfe2961633",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2024/tiles/14/9101/4756.png?v=218e43dfe2961633",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2025/tiles/14/9101/4756.png?v=b6ad7c76951c0c4c",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2025/tiles/14/9101/4755.png?v=b6ad7c76951c0c4c",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-categorical-range-mask/tiles/13/4550/2378.png?v=1dc1389744767952",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-categorical-range-mask/tiles/13/4550/2377.png?v=1dc1389744767952",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-continuous-ramp/tiles/13/4550/2378.png?v=92d09e70e1fee064",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-continuous-ramp/tiles/13/4550/2377.png?v=92d09e70e1fee064",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-rgb-composite/tiles/13/4550/2378.png?v=85f22962b39d8e28",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/13/4551/2378.png?v=f653ae25c4fff1dd",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-rgb-composite/tiles/13/4550/2377.png?v=85f22962b39d8e28",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/13/4552/2378.png?v=f653ae25c4fff1dd",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/13/4550/2377.png?v=f653ae25c4fff1dd",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2022/tiles/13/4550/2378.png?v=f4161f4832dccdb3",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2021/tiles/13/4550/2378.png?v=9fc818df1627336a",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2021/tiles/13/4550/2377.png?v=9fc818df1627336a",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m023-projected-categorical/tiles/13/4550/2378.png?v=f653ae25c4fff1dd",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2022/tiles/13/4550/2377.png?v=f4161f4832dccdb3",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2024/tiles/13/4550/2378.png?v=ab52c462cd24acf0",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2025/tiles/13/4550/2378.png?v=61e8072124e15591",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2024/tiles/13/4550/2377.png?v=ab52c462cd24acf0",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2021/tiles/13/4550/2378.png?v=7971f1123db356da",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-land-cover-2025/tiles/13/4550/2377.png?v=61e8072124e15591",
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/api/v1/layers/syn-m024-continuous-2022/tiles/13/4550/2378.png?v=329b573b2128cc8f"
+    ]
+  },
+  "passed": true
+}

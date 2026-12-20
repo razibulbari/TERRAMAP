@@ -1,0 +1,1518 @@
+{
+  "database": {
+    "alembic_version": "0020",
+    "name": "terramap_m024_smoke",
+    "server_version": "16.4 (Debian 16.4-1.pgdg110+2)"
+  },
+  "date": "2026-12-19",
+  "delivery": {
+    "continuous_detail": {
+      "gaps": [
+        {
+          "after": "2022-12-31",
+          "before": "2024-01-01",
+          "days": 366,
+          "missing_months": [],
+          "missing_years": [
+            2023
+          ],
+          "note": "No observation is recorded between these periods. Missing periods are not interpolated and no synthetic observation is created."
+        }
+      ],
+      "observation_count": 4,
+      "starts": [
+        "2021-01-01",
+        "2022-01-01",
+        "2024-01-01",
+        "2025-01-01"
+      ],
+      "status": 200,
+      "synthetic": true
+    },
+    "continuous_version_ids": [
+      "2021",
+      "2022",
+      "2024",
+      "2025"
+    ],
+    "curator_dataset_slugs": [
+      "syn-24-continuous",
+      "syn-24-land-cover"
+    ],
+    "datasets_status": 200,
+    "date_queries": {
+      "missing_2023_matches": 0,
+      "missing_2023_status": 200,
+      "present_2024_status": 200,
+      "present_2024_versions": [
+        "2024"
+      ]
+    },
+    "land_cover_detail": {
+      "gaps": [
+        {
+          "after": "2022-12-31",
+          "before": "2024-01-01",
+          "days": 366,
+          "missing_months": [],
+          "missing_years": [
+            2023
+          ],
+          "note": "No observation is recorded between these periods. Missing periods are not interpolated and no synthetic observation is created."
+        }
+      ],
+      "layers": [
+        [
+          "syn-m024-land-cover-2021"
+        ],
+        [
+          "syn-m024-land-cover-2022"
+        ],
+        [
+          "syn-m024-land-cover-2024"
+        ],
+        [
+          "syn-m024-land-cover-2025"
+        ]
+      ],
+      "observation_count": 4,
+      "starts": [
+        "2021-01-01",
+        "2022-01-01",
+        "2024-01-01",
+        "2025-01-01"
+      ],
+      "status": 200,
+      "synthetic": true,
+      "versions": [
+        "2021",
+        "2022",
+        "2024",
+        "2025"
+      ]
+    },
+    "layer": {
+      "cache_control": "private, no-store",
+      "has_etag": false,
+      "kind": "raster",
+      "render_config": {
+        "band": 0,
+        "categories": [
+          {
+            "color": "#2f7fb8",
+            "label": "Water",
+            "value": 1.0
+          },
+          {
+            "color": "#3c9a5f",
+            "label": "Vegetation",
+            "value": 2.0
+          },
+          {
+            "color": "#d8b74a",
+            "label": "Cropland",
+            "value": 3.0
+          },
+          {
+            "color": "#b35c44",
+            "label": "Built-up land",
+            "value": 4.0
+          },
+          {
+            "color": "#a89f91",
+            "label": "Bare ground",
+            "value": 5.0
+          }
+        ],
+        "mode": "categorical",
+        "ramp": "greys",
+        "resampling": "nearest"
+      },
+      "render_key": "4e1dc0bf3ea31cb2",
+      "renderable": true,
+      "status": 200,
+      "synthetic": true,
+      "tile_opaque_pixels": 62835,
+      "tile_png_bytes": 1912,
+      "tile_png_decoded": true,
+      "tile_status": 200,
+      "vary": "Cookie, Origin"
+    },
+    "observation_version_ids": [
+      "2021",
+      "2022",
+      "2024",
+      "2025"
+    ]
+  },
+  "demo_lifecycle": {
+    "dataset": {
+      "continuous": {
+        "layers": [
+          "syn-m024-continuous-2021",
+          "syn-m024-continuous-2022",
+          "syn-m024-continuous-2024",
+          "syn-m024-continuous-2025"
+        ],
+        "slug": "syn-24-continuous",
+        "versions": 4,
+        "years": [
+          2021,
+          2022,
+          2024,
+          2025
+        ]
+      },
+      "land_cover": {
+        "layers": [
+          "syn-m024-land-cover-2021",
+          "syn-m024-land-cover-2022",
+          "syn-m024-land-cover-2024",
+          "syn-m024-land-cover-2025"
+        ],
+        "slug": "syn-24-land-cover",
+        "versions": 4,
+        "years": [
+          2021,
+          2022,
+          2024,
+          2025
+        ]
+      }
+    },
+    "gaps": {
+      "continuous": [
+        {
+          "after": "2022-12-31",
+          "before": "2024-01-01",
+          "days": 366,
+          "missing_months": [],
+          "missing_years": [
+            2023
+          ]
+        }
+      ],
+      "land_cover": [
+        {
+          "after": "2022-12-31",
+          "before": "2024-01-01",
+          "days": 366,
+          "missing_months": [],
+          "missing_years": [
+            2023
+          ]
+        }
+      ]
+    },
+    "licence": {
+      "code": "SYNTH-M024-DEMO",
+      "name": "TERRAMAP Mission 024 synthetic temporal demonstration licence (not a real licence)"
+    },
+    "removed_objects": 0
+  },
+  "governance_check": {
+    "all_licences_synthetic": true,
+    "assets_by_licence": {
+      "SYNTH-M024-DEMO": 8
+    },
+    "ingest_synthetic_only_present": true,
+    "non_synthetic_bronze_assets": [],
+    "odbl_allowed_permission_count": 0,
+    "odbl_licence_present": true,
+    "odbl_permissions": [
+      {
+        "action": "internal_analysis",
+        "allowed": false
+      },
+      {
+        "action": "internal_view",
+        "allowed": false
+      },
+      {
+        "action": "public_download",
+        "allowed": false
+      },
+      {
+        "action": "public_view",
+        "allowed": false
+      },
+      {
+        "action": "redistribution",
+        "allowed": false
+      }
+    ],
+    "odbl_review_status": "unreviewed",
+    "pilot_admission_count": 0,
+    "worldcover_or_copernicus_assets": 0
+  },
+  "jobs": {
+    "continuous_difference": {
+      "checks": {
+        "counts_match": true,
+        "excluded_pixels": 227,
+        "maximum": 8.0,
+        "mean": 4.138381710597811,
+        "mean_positive": true,
+        "minimum": 3.999998092651367,
+        "valid_pixels": 8989
+      },
+      "create_status": 201,
+      "derived": {
+        "backend": "numpy",
+        "bands": 1,
+        "created_at": "2026-12-19T13:22:54.717766Z",
+        "crs": "EPSG:4326",
+        "dtype": "float32",
+        "format": "GEOTIFF",
+        "height": 96,
+        "id": "65f5b423-61a9-484c-a306-7f1926ff3aba",
+        "kind": "raster",
+        "nodata": null,
+        "operation": "continuous_difference",
+        "operation_version": "1.0.0",
+        "result_sha256": "84ede70f7c3186a01464c4a6af1e93cd5a05eaef8e2bbd386cd36233717c6d7a",
+        "result_size_bytes": 3385,
+        "sha256": "be100e302887aa69207525bf7e0e4f7f1aada929e87c5ab107e3208441a6b01d",
+        "size_bytes": 37170,
+        "status": "draft",
+        "unpublished": true,
+        "validation_passed": true,
+        "width": 96
+      },
+      "detail_status": 200,
+      "id": "a5cdb470-b315-475e-b05b-885cc81082c8",
+      "job_status_db": "succeeded",
+      "operation": "continuous_difference",
+      "product_kind": "raster",
+      "product_result_storage_key_present": true,
+      "product_status": "draft",
+      "result": {
+        "algorithm_version": "1.0.0",
+        "alignment": {
+          "crs": "EPSG:4326",
+          "decision": "native_grid_identical",
+          "height": 96,
+          "origin": [
+            20.0,
+            60.1
+          ],
+          "pixel_size": [
+            0.0010416666666666667,
+            -0.0010416666666666667
+          ],
+          "resampling": "none",
+          "why": "CRS, origin, pixel size and shape match exactly; no shift, warp or resampling was applied",
+          "width": 96
+        },
+        "crs": "EPSG:4326",
+        "inputs": [
+          {
+            "asset_id": "8c1abb18-a36e-4fb3-97d5-9150ff96229a",
+            "band": 0,
+            "dataset": "syn-24-continuous",
+            "observation_end": "2024-12-31",
+            "observation_precision": "year",
+            "observation_start": "2024-01-01",
+            "publication_date": "2025-03-01",
+            "raster": {
+              "asset_id": "8c1abb18-a36e-4fb3-97d5-9150ff96229a",
+              "bands": 1,
+              "crs": "EPSG:4326",
+              "dtype": "float32",
+              "height": 96,
+              "nodata": -9999.0,
+              "origin": [
+                20.0,
+                60.1
+              ],
+              "pixel_size": [
+                0.0010416666666666667,
+                -0.0010416666666666667
+              ],
+              "version_id": "2693cc41-4850-4853-aa06-6d68913fcc8c",
+              "width": 96
+            },
+            "sha256": "0e33353c346e50ce5788cd04d901fd02620535e4f1a07144e09a65c04ef54c50",
+            "version_id": "2693cc41-4850-4853-aa06-6d68913fcc8c",
+            "version_label": "2024"
+          },
+          {
+            "asset_id": "26dc1554-837b-466c-bcc3-3aa79a9aa5a8",
+            "band": 0,
+            "dataset": "syn-24-continuous",
+            "observation_end": "2025-12-31",
+            "observation_precision": "year",
+            "observation_start": "2025-01-01",
+            "publication_date": "2026-03-01",
+            "raster": {
+              "asset_id": "26dc1554-837b-466c-bcc3-3aa79a9aa5a8",
+              "bands": 1,
+              "crs": "EPSG:4326",
+              "dtype": "float32",
+              "height": 96,
+              "nodata": -9999.0,
+              "origin": [
+                20.0,
+                60.1
+              ],
+              "pixel_size": [
+                0.0010416666666666667,
+                -0.0010416666666666667
+              ],
+              "version_id": "2bd72934-3d53-4bbe-9283-271f8eaeb696",
+              "width": 96
+            },
+            "sha256": "2da5cc06cf92f45fc515ef87f0f9de490dd8cf072c0e5c316372ec99df8bd63c",
+            "version_id": "2bd72934-3d53-4bbe-9283-271f8eaeb696",
+            "version_label": "2025"
+          }
+        ],
+        "job": {
+          "algorithm_version": "1.0.0",
+          "backend": "numpy",
+          "id": "a5cdb470-b315-475e-b05b-885cc81082c8",
+          "operation": "continuous_difference",
+          "operation_version": "1.0.0",
+          "random_seed": null
+        },
+        "nodata_policy": "a pixel is excluded when either input is NoData/NaN; no other exclusion is applied",
+        "operation": "continuous_difference",
+        "operation_version": "1.0.0",
+        "output": {
+          "bands": 1,
+          "dtype": "float32",
+          "format": "GEOTIFF",
+          "height": 96,
+          "nodata": "NaN",
+          "sha256": "be100e302887aa69207525bf7e0e4f7f1aada929e87c5ab107e3208441a6b01d",
+          "size_bytes": 37170,
+          "unpublished": true,
+          "width": 96
+        },
+        "parameters": {
+          "band_earlier": 0,
+          "band_later": 0,
+          "mode": "difference",
+          "output_nodata": "NaN",
+          "threshold": null
+        },
+        "summary": {
+          "excluded_pixels": 227,
+          "maximum": 8.0,
+          "mean": 4.138381710597811,
+          "minimum": 3.999998092651367,
+          "mode": "difference",
+          "stddev_population": 0.50759119981134,
+          "total_pixels": 9216,
+          "units": "source units",
+          "valid_pixels": 8989
+        }
+      },
+      "result_read_status": 200,
+      "result_sha256": "84ede70f7c3186a01464c4a6af1e93cd5a05eaef8e2bbd386cd36233717c6d7a",
+      "status": "succeeded",
+      "worker_outcome": "succeeded"
+    },
+    "continuous_threshold": {
+      "checks": {
+        "changed_pixels": 139,
+        "counts_match": true,
+        "mode": "threshold_change",
+        "threshold": 20.0,
+        "unchanged_pixels": 8850,
+        "valid_pixels": 8989
+      },
+      "create_status": 201,
+      "derived": {
+        "backend": "numpy",
+        "bands": 1,
+        "created_at": "2026-12-19T13:22:55.026226Z",
+        "crs": "EPSG:4326",
+        "dtype": "uint8",
+        "format": "GEOTIFF",
+        "height": 96,
+        "id": "037c2d75-6a97-44ed-9afc-2cd6f21ab138",
+        "kind": "raster",
+        "nodata": 255.0,
+        "operation": "continuous_difference",
+        "operation_version": "1.0.0",
+        "result_sha256": "5f525fccc1c42f73017e82fcbec1bb38a98b7d52231e0c56240aaf18327db24c",
+        "result_size_bytes": 3370,
+        "sha256": "7bfecbd797627f4ca5938442b87f9e82d5cfe3af7798f3c81473b833e4ec3918",
+        "size_bytes": 9528,
+        "status": "draft",
+        "unpublished": true,
+        "validation_passed": true,
+        "width": 96
+      },
+      "detail_status": 200,
+      "id": "73a11bc1-bce4-4d6b-94c6-d4cd04be0c7b",
+      "job_status_db": "succeeded",
+      "operation": "continuous_difference",
+      "product_kind": "raster",
+      "product_result_storage_key_present": true,
+      "product_status": "draft",
+      "result": {
+        "algorithm_version": "1.0.0",
+        "alignment": {
+          "crs": "EPSG:4326",
+          "decision": "native_grid_identical",
+          "height": 96,
+          "origin": [
+            20.0,
+            60.1
+          ],
+          "pixel_size": [
+            0.0010416666666666667,
+            -0.0010416666666666667
+          ],
+          "resampling": "none",
+          "why": "CRS, origin, pixel size and shape match exactly; no shift, warp or resampling was applied",
+          "width": 96
+        },
+        "crs": "EPSG:4326",
+        "inputs": [
+          {
+            "asset_id": "40037e02-aeb7-4052-9bd3-789663671f78",
+            "band": 0,
+            "dataset": "syn-24-continuous",
+            "observation_end": "2021-12-31",
+            "observation_precision": "year",
+            "observation_start": "2021-01-01",
+            "publication_date": "2022-03-01",
+            "raster": {
+              "asset_id": "40037e02-aeb7-4052-9bd3-789663671f78",
+              "bands": 1,
+              "crs": "EPSG:4326",
+              "dtype": "float32",
+              "height": 96,
+              "nodata": -9999.0,
+              "origin": [
+                20.0,
+                60.1
+              ],
+              "pixel_size": [
+                0.0010416666666666667,
+                -0.0010416666666666667
+              ],
+              "version_id": "3e43c40f-f29b-40ea-9ee3-f43295ba7699",
+              "width": 96
+            },
+            "sha256": "55105f8a375ac29dbc6dd1f997c6d392014ff4b79d2a2da2217990c09d65b7cd",
+            "version_id": "3e43c40f-f29b-40ea-9ee3-f43295ba7699",
+            "version_label": "2021"
+          },
+          {
+            "asset_id": "26dc1554-837b-466c-bcc3-3aa79a9aa5a8",
+            "band": 0,
+            "dataset": "syn-24-continuous",
+            "observation_end": "2025-12-31",
+            "observation_precision": "year",
+            "observation_start": "2025-01-01",
+            "publication_date": "2026-03-01",
+            "raster": {
+              "asset_id": "26dc1554-837b-466c-bcc3-3aa79a9aa5a8",
+              "bands": 1,
+              "crs": "EPSG:4326",
+              "dtype": "float32",
+              "height": 96,
+              "nodata": -9999.0,
+              "origin": [
+                20.0,
+                60.1
+              ],
+              "pixel_size": [
+                0.0010416666666666667,
+                -0.0010416666666666667
+              ],
+              "version_id": "2bd72934-3d53-4bbe-9283-271f8eaeb696",
+              "width": 96
+            },
+            "sha256": "2da5cc06cf92f45fc515ef87f0f9de490dd8cf072c0e5c316372ec99df8bd63c",
+            "version_id": "2bd72934-3d53-4bbe-9283-271f8eaeb696",
+            "version_label": "2025"
+          }
+        ],
+        "job": {
+          "algorithm_version": "1.0.0",
+          "backend": "numpy",
+          "id": "73a11bc1-bce4-4d6b-94c6-d4cd04be0c7b",
+          "operation": "continuous_difference",
+          "operation_version": "1.0.0",
+          "random_seed": null
+        },
+        "nodata_policy": "a pixel is excluded when either input is NoData/NaN; no other exclusion is applied",
+        "operation": "continuous_difference",
+        "operation_version": "1.0.0",
+        "output": {
+          "bands": 1,
+          "dtype": "uint8",
+          "format": "GEOTIFF",
+          "height": 96,
+          "nodata": 255.0,
+          "sha256": "7bfecbd797627f4ca5938442b87f9e82d5cfe3af7798f3c81473b833e4ec3918",
+          "size_bytes": 9528,
+          "unpublished": true,
+          "width": 96
+        },
+        "parameters": {
+          "band_earlier": 0,
+          "band_later": 0,
+          "mode": "threshold_change",
+          "output_nodata": 255,
+          "threshold": 20.0
+        },
+        "summary": {
+          "changed_fraction_of_valid": 0.015463344087217711,
+          "changed_pixels": 139,
+          "excluded_pixels": 227,
+          "mode": "threshold_change",
+          "threshold": 20.0,
+          "total_pixels": 9216,
+          "unchanged_pixels": 8850,
+          "valid_pixels": 8989
+        }
+      },
+      "result_read_status": 200,
+      "result_sha256": "5f525fccc1c42f73017e82fcbec1bb38a98b7d52231e0c56240aaf18327db24c",
+      "status": "succeeded",
+      "worker_outcome": "succeeded"
+    },
+    "land_cover_transition": {
+      "checks": {
+        "area_method": "geodesic_cell_area",
+        "changed_area_m2": 1994573.0135064125,
+        "changed_pixels": 296,
+        "excluded_pixels": 227,
+        "matrix_total": 8989,
+        "pixel_conservation": true,
+        "reconciliation": {
+          "area_conservation": true,
+          "area_difference_m2": 0.0,
+          "area_tolerance_m2": 60.54668405209637,
+          "excluded_pixels": 227,
+          "pixel_conservation": true,
+          "total_pixels": 9216,
+          "valid_pixels": 8989
+        },
+        "reconciliation_all_true": true,
+        "unchanged_pixels": 8693,
+        "valid_area_m2": 60546684.05209637,
+        "valid_pixels": 8989
+      },
+      "create_status": 201,
+      "derived": {
+        "backend": "numpy",
+        "bands": 1,
+        "created_at": "2026-12-19T13:22:54.352441Z",
+        "crs": "EPSG:4326",
+        "dtype": "int32",
+        "format": "GEOTIFF",
+        "height": 96,
+        "id": "f767466e-06d8-478e-9e77-d35170cd08aa",
+        "kind": "raster",
+        "nodata": 0.0,
+        "operation": "land_cover_transition",
+        "operation_version": "1.0.0",
+        "result_sha256": "c08ddbe8eeaf9788c268fa2eca2a48fd4fe8b901e61be6fab96013b8fa2dcca1",
+        "result_size_bytes": 9685,
+        "sha256": "6623b3a1b6c531daf1d9bc91b60e22559c67b828e65764f77315797c00f79b22",
+        "size_bytes": 37170,
+        "status": "draft",
+        "unpublished": true,
+        "validation_passed": true,
+        "width": 96
+      },
+      "detail_status": 200,
+      "id": "304c5d8b-2374-4bd0-9103-3d95244d924e",
+      "job_status_db": "succeeded",
+      "operation": "land_cover_transition",
+      "product_kind": "raster",
+      "product_result_storage_key_present": true,
+      "product_status": "draft",
+      "result": {
+        "algorithm_version": "1.0.0",
+        "alignment": {
+          "crs": "EPSG:4326",
+          "decision": "native_grid_identical",
+          "height": 96,
+          "origin": [
+            20.0,
+            60.1
+          ],
+          "pixel_size": [
+            0.0010416666666666667,
+            -0.0010416666666666667
+          ],
+          "resampling": "none",
+          "why": "CRS, origin, pixel size and shape match exactly; no shift, warp or resampling was applied",
+          "width": 96
+        },
+        "area_method": "geodesic_cell_area",
+        "area_provider": {
+          "axis_unit": "degree",
+          "crs": "EPSG:4326",
+          "ellipsoid": {
+            "inverse_flattening": 298.257223563,
+            "semi_major_axis": 6378137.0
+          },
+          "method": "geodesic"
+        },
+        "changed_pixels": 296,
+        "class_count": 5,
+        "classes": [
+          {
+            "code": 1,
+            "index": 0,
+            "label": "Water"
+          },
+          {
+            "code": 2,
+            "index": 1,
+            "label": "Vegetation"
+          },
+          {
+            "code": 3,
+            "index": 2,
+            "label": "Cropland"
+          },
+          {
+            "code": 4,
+            "index": 3,
+            "label": "Built-up land"
+          },
+          {
+            "code": 5,
+            "index": 4,
+            "label": "Bare ground"
+          }
+        ],
+        "crs": "EPSG:4326",
+        "excluded_pixels": 227,
+        "inputs": [
+          {
+            "asset_id": "77564e98-9409-4c21-80a7-2e2f7d51a72c",
+            "band": 0,
+            "dataset": "syn-24-land-cover",
+            "observation_end": "2024-12-31",
+            "observation_precision": "year",
+            "observation_start": "2024-01-01",
+            "publication_date": "2025-03-01",
+            "raster": {
+              "asset_id": "77564e98-9409-4c21-80a7-2e2f7d51a72c",
+              "bands": 1,
+              "crs": "EPSG:4326",
+              "dtype": "uint8",
+              "height": 96,
+              "nodata": 255.0,
+              "origin": [
+                20.0,
+                60.1
+              ],
+              "pixel_size": [
+                0.0010416666666666667,
+                -0.0010416666666666667
+              ],
+              "version_id": "2e4c2341-58d8-4bfa-adec-d422edc7fa1e",
+              "width": 96
+            },
+            "sha256": "97d3229ffab43e1ec3ffbd754169575eff1a8a35af981919c443211bacae4a82",
+            "version_id": "2e4c2341-58d8-4bfa-adec-d422edc7fa1e",
+            "version_label": "2024"
+          },
+          {
+            "asset_id": "0c5348dd-60f3-4850-9072-f8a6c0a27fa0",
+            "band": 0,
+            "dataset": "syn-24-land-cover",
+            "observation_end": "2025-12-31",
+            "observation_precision": "year",
+            "observation_start": "2025-01-01",
+            "publication_date": "2026-03-01",
+            "raster": {
+              "asset_id": "0c5348dd-60f3-4850-9072-f8a6c0a27fa0",
+              "bands": 1,
+              "crs": "EPSG:4326",
+              "dtype": "uint8",
+              "height": 96,
+              "nodata": 255.0,
+              "origin": [
+                20.0,
+                60.1
+              ],
+              "pixel_size": [
+                0.0010416666666666667,
+                -0.0010416666666666667
+              ],
+              "version_id": "0ff0f32c-f7e1-461f-8166-f9cc0fd47e42",
+              "width": 96
+            },
+            "sha256": "bf520c307f7be0d52800034d9de5ea296de1210ce69173b3323b0fdb9b14d732",
+            "version_id": "0ff0f32c-f7e1-461f-8166-f9cc0fd47e42",
+            "version_label": "2025"
+          }
+        ],
+        "job": {
+          "algorithm_version": "1.0.0",
+          "backend": "numpy",
+          "id": "304c5d8b-2374-4bd0-9103-3d95244d924e",
+          "operation": "land_cover_transition",
+          "operation_version": "1.0.0",
+          "random_seed": null
+        },
+        "matrix": {
+          "area_m2": [
+            [
+              2310274.025138259,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              33739094.538941264,
+              0.0,
+              754601.1975164413,
+              0.0
+            ],
+            [
+              0.0,
+              808466.9506716728,
+              11889174.806206942,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              5043805.090802193,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              431504.86531829834,
+              5569762.577501297
+            ]
+          ],
+          "column_axis": "later (to)",
+          "column_codes": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "column_labels": [
+            "Water",
+            "Vegetation",
+            "Cropland",
+            "Built-up land",
+            "Bare ground"
+          ],
+          "counts": [
+            [
+              343,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              5010,
+              0,
+              112,
+              0
+            ],
+            [
+              0,
+              120,
+              1765,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              749,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              64,
+              826
+            ]
+          ],
+          "row_axis": "earlier (from)",
+          "row_codes": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "row_labels": [
+            "Water",
+            "Vegetation",
+            "Cropland",
+            "Built-up land",
+            "Bare ground"
+          ]
+        },
+        "nodata_policy": "a pixel is excluded when either input is NoData/NaN; NoData codes are not classes",
+        "operation": "land_cover_transition",
+        "operation_version": "1.0.0",
+        "output": {
+          "bands": 1,
+          "dtype": "int32",
+          "format": "GEOTIFF",
+          "height": 96,
+          "nodata": 0,
+          "sha256": "6623b3a1b6c531daf1d9bc91b60e22559c67b828e65764f77315797c00f79b22",
+          "size_bytes": 37170,
+          "unpublished": true,
+          "width": 96
+        },
+        "parameters": {
+          "band_earlier": 0,
+          "band_later": 0,
+          "class_schema": [
+            {
+              "code": 1,
+              "index": 0,
+              "label": "Water"
+            },
+            {
+              "code": 2,
+              "index": 1,
+              "label": "Vegetation"
+            },
+            {
+              "code": 3,
+              "index": 2,
+              "label": "Cropland"
+            },
+            {
+              "code": 4,
+              "index": 3,
+              "label": "Built-up land"
+            },
+            {
+              "code": 5,
+              "index": 4,
+              "label": "Bare ground"
+            }
+          ],
+          "resampling": "nearest",
+          "transition_raster_encoding": "value = from_index * class_count + to_index + 1; 0 = NoData"
+        },
+        "reconciliation": {
+          "area_conservation": true,
+          "area_difference_m2": 0.0,
+          "area_tolerance_m2": 60.54668405209637,
+          "excluded_pixels": 227,
+          "pixel_conservation": true,
+          "total_pixels": 9216,
+          "valid_pixels": 8989
+        },
+        "summary": {
+          "area_method": "geodesic_cell_area",
+          "area_unit": "m2",
+          "changed_area_m2": 1994573.0135064125,
+          "changed_pixels": 296,
+          "classes": [
+            {
+              "area_a_m2": 2310274.025138259,
+              "area_b_m2": 2310274.025138259,
+              "code": 1,
+              "gross_gain_m2": 0.0,
+              "gross_loss_m2": 0.0,
+              "label": "Water",
+              "net_change_m2": 0.0,
+              "persistence_fraction_of_a": 1.0,
+              "persistence_m2": 2310274.025138259
+            },
+            {
+              "area_a_m2": 34493695.736457705,
+              "area_b_m2": 34547561.48961294,
+              "code": 2,
+              "gross_gain_m2": 808466.9506716728,
+              "gross_loss_m2": 754601.1975164413,
+              "label": "Vegetation",
+              "net_change_m2": 53865.753155231476,
+              "persistence_fraction_of_a": 0.9781235039793409,
+              "persistence_m2": 33739094.538941264
+            },
+            {
+              "area_a_m2": 12697641.756878614,
+              "area_b_m2": 11889174.806206942,
+              "code": 3,
+              "gross_gain_m2": 0.0,
+              "gross_loss_m2": 808466.9506716728,
+              "label": "Cropland",
+              "net_change_m2": -808466.9506716728,
+              "persistence_fraction_of_a": 0.9363293620853883,
+              "persistence_m2": 11889174.806206942
+            },
+            {
+              "area_a_m2": 5043805.090802193,
+              "area_b_m2": 6229911.153636932,
+              "code": 4,
+              "gross_gain_m2": 1186106.0628347397,
+              "gross_loss_m2": 0.0,
+              "label": "Built-up land",
+              "net_change_m2": 1186106.0628347397,
+              "persistence_fraction_of_a": 1.0,
+              "persistence_m2": 5043805.090802193
+            },
+            {
+              "area_a_m2": 6001267.442819595,
+              "area_b_m2": 5569762.577501297,
+              "code": 5,
+              "gross_gain_m2": 0.0,
+              "gross_loss_m2": 431504.86531829834,
+              "label": "Bare ground",
+              "net_change_m2": -431504.86531829834,
+              "persistence_fraction_of_a": 0.9280977111202424,
+              "persistence_m2": 5569762.577501297
+            }
+          ],
+          "excluded_pixels": 227,
+          "matrix_area_m2": [
+            [
+              2310274.025138259,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              33739094.538941264,
+              0.0,
+              754601.1975164413,
+              0.0
+            ],
+            [
+              0.0,
+              808466.9506716728,
+              11889174.806206942,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              5043805.090802193,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              431504.86531829834,
+              5569762.577501297
+            ]
+          ],
+          "matrix_pixels": [
+            [
+              343,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              5010,
+              0,
+              112,
+              0
+            ],
+            [
+              0,
+              120,
+              1765,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              749,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              64,
+              826
+            ]
+          ],
+          "pixel_area_m2": null,
+          "unchanged_area_m2": 58552111.038589954,
+          "valid_area_m2": 60546684.05209637,
+          "valid_pixels": 8989
+        },
+        "total_pixels": 9216,
+        "transitions": [
+          {
+            "area_m2": 754601.1975164413,
+            "from_code": 2,
+            "from_label": "Vegetation",
+            "pixels": 112,
+            "to_code": 4,
+            "to_label": "Built-up land"
+          },
+          {
+            "area_m2": 808466.9506716728,
+            "from_code": 3,
+            "from_label": "Cropland",
+            "pixels": 120,
+            "to_code": 2,
+            "to_label": "Vegetation"
+          },
+          {
+            "area_m2": 431504.86531829834,
+            "from_code": 5,
+            "from_label": "Bare ground",
+            "pixels": 64,
+            "to_code": 4,
+            "to_label": "Built-up land"
+          }
+        ],
+        "unchanged_pixels": 8693,
+        "valid_pixels": 8989
+      },
+      "result_read_status": 200,
+      "result_sha256": "c08ddbe8eeaf9788c268fa2eca2a48fd4fe8b901e61be6fab96013b8fa2dcca1",
+      "status": "succeeded",
+      "worker_outcome": "succeeded"
+    },
+    "temporal_statistics": {
+      "checks": {
+        "counts": [
+          8989,
+          8989,
+          8989,
+          8989
+        ],
+        "means": [
+          30.500639379163754,
+          33.56983024974012,
+          39.7428073893666,
+          43.88118909996441
+        ],
+        "medians_available": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "observation_count": 4,
+        "observation_starts": [
+          "2021-01-01",
+          "2022-01-01",
+          "2024-01-01",
+          "2025-01-01"
+        ],
+        "periods_match": true,
+        "statistics_ok": true,
+        "trend_available": true,
+        "trend_ok": true,
+        "trend_p_value": 0.0017753166415493693,
+        "trend_r_squared": 0.9964525184660791,
+        "trend_slope_per_year": 3.293959233966923
+      },
+      "create_status": 201,
+      "derived": {
+        "backend": "numpy",
+        "bands": null,
+        "created_at": "2026-12-19T13:22:55.309454Z",
+        "crs": "EPSG:4326",
+        "dtype": null,
+        "format": "JSON",
+        "height": null,
+        "id": "0b39c118-ea5a-42ba-bb6b-47b76729e591",
+        "kind": "temporal_table",
+        "nodata": null,
+        "operation": "temporal_statistics",
+        "operation_version": "1.0.0",
+        "result_sha256": "22894a9d5f84c8efbca944e4da554b877690cb5beddf8ac61dfea331e1176835",
+        "result_size_bytes": 9306,
+        "sha256": "22894a9d5f84c8efbca944e4da554b877690cb5beddf8ac61dfea331e1176835",
+        "size_bytes": 9306,
+        "status": "draft",
+        "unpublished": true,
+        "validation_passed": true,
+        "width": null
+      },
+      "detail_status": 200,
+      "id": "81a830b1-c62d-44cd-96a3-d9e36d3da663",
+      "job_status_db": "succeeded",
+      "operation": "temporal_statistics",
+      "product_kind": "temporal_table",
+      "product_result_storage_key_present": true,
+      "product_status": "draft",
+      "result": {
+        "algorithm_version": "1.0.0",
+        "alignment": {
+          "decision": "native_grid_identical",
+          "resampling": "none",
+          "why": "all observation rasters share CRS, origin, pixel size and shape; no pixel was resampled"
+        },
+        "crs": "EPSG:4326",
+        "definitions": {
+          "calculated_statistics": "count, min, max, mean, median and population standard deviation computed from the observed values",
+          "estimated_trend": "ordinary least-squares slope on observation mean values against actual observation dates, with a two-sided t-test when at least the minimum number of observations is available",
+          "missing_observations": "observation periods not supplied by the caller are not interpolated and do not appear in this result",
+          "observed_value": "source pixel values read from the immutable asset, with NoData/NaN excluded"
+        },
+        "inputs": [
+          {
+            "asset_id": "40037e02-aeb7-4052-9bd3-789663671f78",
+            "band": 0,
+            "dataset": "syn-24-continuous",
+            "observation_end": "2021-12-31",
+            "observation_precision": "year",
+            "observation_start": "2021-01-01",
+            "publication_date": "2022-03-01",
+            "raster": {
+              "asset_id": "40037e02-aeb7-4052-9bd3-789663671f78",
+              "bands": 1,
+              "crs": "EPSG:4326",
+              "dtype": "float32",
+              "height": 96,
+              "nodata": -9999.0,
+              "origin": [
+                20.0,
+                60.1
+              ],
+              "pixel_size": [
+                0.0010416666666666667,
+                -0.0010416666666666667
+              ],
+              "version_id": "3e43c40f-f29b-40ea-9ee3-f43295ba7699",
+              "width": 96
+            },
+            "sha256": "55105f8a375ac29dbc6dd1f997c6d392014ff4b79d2a2da2217990c09d65b7cd",
+            "version_id": "3e43c40f-f29b-40ea-9ee3-f43295ba7699",
+            "version_label": "2021"
+          },
+          {
+            "asset_id": "9c2ea851-f6ff-4f84-ad99-11129ef58b45",
+            "band": 0,
+            "dataset": "syn-24-continuous",
+            "observation_end": "2022-12-31",
+            "observation_precision": "year",
+            "observation_start": "2022-01-01",
+            "publication_date": "2023-03-01",
+            "raster": {
+              "asset_id": "9c2ea851-f6ff-4f84-ad99-11129ef58b45",
+              "bands": 1,
+              "crs": "EPSG:4326",
+              "dtype": "float32",
+              "height": 96,
+              "nodata": -9999.0,
+              "origin": [
+                20.0,
+                60.1
+              ],
+              "pixel_size": [
+                0.0010416666666666667,
+                -0.0010416666666666667
+              ],
+              "version_id": "c20dddbb-b291-42a4-be55-0d0e86ac086a",
+              "width": 96
+            },
+            "sha256": "77af98df5aaf52e7a4f24327bac04d81e0bea48092697f745c50da51542ec066",
+            "version_id": "c20dddbb-b291-42a4-be55-0d0e86ac086a",
+            "version_label": "2022"
+          },
+          {
+            "asset_id": "8c1abb18-a36e-4fb3-97d5-9150ff96229a",
+            "band": 0,
+            "dataset": "syn-24-continuous",
+            "observation_end": "2024-12-31",
+            "observation_precision": "year",
+            "observation_start": "2024-01-01",
+            "publication_date": "2025-03-01",
+            "raster": {
+              "asset_id": "8c1abb18-a36e-4fb3-97d5-9150ff96229a",
+              "bands": 1,
+              "crs": "EPSG:4326",
+              "dtype": "float32",
+              "height": 96,
+              "nodata": -9999.0,
+              "origin": [
+                20.0,
+                60.1
+              ],
+              "pixel_size": [
+                0.0010416666666666667,
+                -0.0010416666666666667
+              ],
+              "version_id": "2693cc41-4850-4853-aa06-6d68913fcc8c",
+              "width": 96
+            },
+            "sha256": "0e33353c346e50ce5788cd04d901fd02620535e4f1a07144e09a65c04ef54c50",
+            "version_id": "2693cc41-4850-4853-aa06-6d68913fcc8c",
+            "version_label": "2024"
+          },
+          {
+            "asset_id": "26dc1554-837b-466c-bcc3-3aa79a9aa5a8",
+            "band": 0,
+            "dataset": "syn-24-continuous",
+            "observation_end": "2025-12-31",
+            "observation_precision": "year",
+            "observation_start": "2025-01-01",
+            "publication_date": "2026-03-01",
+            "raster": {
+              "asset_id": "26dc1554-837b-466c-bcc3-3aa79a9aa5a8",
+              "bands": 1,
+              "crs": "EPSG:4326",
+              "dtype": "float32",
+              "height": 96,
+              "nodata": -9999.0,
+              "origin": [
+                20.0,
+                60.1
+              ],
+              "pixel_size": [
+                0.0010416666666666667,
+                -0.0010416666666666667
+              ],
+              "version_id": "2bd72934-3d53-4bbe-9283-271f8eaeb696",
+              "width": 96
+            },
+            "sha256": "2da5cc06cf92f45fc515ef87f0f9de490dd8cf072c0e5c316372ec99df8bd63c",
+            "version_id": "2bd72934-3d53-4bbe-9283-271f8eaeb696",
+            "version_label": "2025"
+          }
+        ],
+        "nodata_policy": "NoData and NaN are excluded from every statistic; excluded counts are reported per observation",
+        "observation_count": 4,
+        "observations": [
+          {
+            "asset_id": "40037e02-aeb7-4052-9bd3-789663671f78",
+            "band": 0,
+            "dataset": "syn-24-continuous",
+            "nodata": -9999.0,
+            "observation_end": "2021-12-31",
+            "observation_index": 0,
+            "observation_precision": "year",
+            "observation_start": "2021-01-01",
+            "publication_date": "2022-03-01",
+            "sha256": "55105f8a375ac29dbc6dd1f997c6d392014ff4b79d2a2da2217990c09d65b7cd",
+            "statistics": {
+              "count": 8989,
+              "excluded_pixels": 227,
+              "maximum": 39.33242416381836,
+              "mean": 30.500639379163754,
+              "median": 30.27259635925293,
+              "median_available": true,
+              "median_method": "exact median of all valid pixels",
+              "minimum": 22.16548728942871,
+              "population_stddev": 4.557943137884174,
+              "total_pixels": 9216
+            },
+            "version_id": "3e43c40f-f29b-40ea-9ee3-f43295ba7699",
+            "version_label": "2021"
+          },
+          {
+            "asset_id": "9c2ea851-f6ff-4f84-ad99-11129ef58b45",
+            "band": 0,
+            "dataset": "syn-24-continuous",
+            "nodata": -9999.0,
+            "observation_end": "2022-12-31",
+            "observation_index": 1,
+            "observation_precision": "year",
+            "observation_start": "2022-01-01",
+            "publication_date": "2023-03-01",
+            "sha256": "77af98df5aaf52e7a4f24327bac04d81e0bea48092697f745c50da51542ec066",
+            "statistics": {
+              "count": 8989,
+              "excluded_pixels": 227,
+              "maximum": 42.33369064331055,
+              "mean": 33.56983024974012,
+              "median": 33.33350372314453,
+              "median_available": true,
+              "median_method": "exact median of all valid pixels",
+              "minimum": 25.16548728942871,
+              "population_stddev": 4.5982085291266035,
+              "total_pixels": 9216
+            },
+            "version_id": "c20dddbb-b291-42a4-be55-0d0e86ac086a",
+            "version_label": "2022"
+          },
+          {
+            "asset_id": "8c1abb18-a36e-4fb3-97d5-9150ff96229a",
+            "band": 0,
+            "dataset": "syn-24-continuous",
+            "nodata": -9999.0,
+            "observation_end": "2024-12-31",
+            "observation_index": 2,
+            "observation_precision": "year",
+            "observation_start": "2024-01-01",
+            "publication_date": "2025-03-01",
+            "sha256": "0e33353c346e50ce5788cd04d901fd02620535e4f1a07144e09a65c04ef54c50",
+            "statistics": {
+              "count": 8989,
+              "excluded_pixels": 227,
+              "maximum": 49.56235122680664,
+              "mean": 39.7428073893666,
+              "median": 39.40756607055664,
+              "median_available": true,
+              "median_method": "exact median of all valid pixels",
+              "minimum": 31.16548728942871,
+              "population_stddev": 4.7569757183375145,
+              "total_pixels": 9216
+            },
+            "version_id": "2693cc41-4850-4853-aa06-6d68913fcc8c",
+            "version_label": "2024"
+          },
+          {
+            "asset_id": "26dc1554-837b-466c-bcc3-3aa79a9aa5a8",
+            "band": 0,
+            "dataset": "syn-24-continuous",
+            "nodata": -9999.0,
+            "observation_end": "2025-12-31",
+            "observation_index": 3,
+            "observation_precision": "year",
+            "observation_start": "2025-01-01",
+            "publication_date": "2026-03-01",
+            "sha256": "2da5cc06cf92f45fc515ef87f0f9de490dd8cf072c0e5c316372ec99df8bd63c",
+            "statistics": {
+              "count": 8989,
+              "excluded_pixels": 227,
+              "maximum": 57.342891693115234,
+              "mean": 43.88118909996441,
+              "median": 43.469093322753906,
+              "median_available": true,
+              "median_method": "exact median of all valid pixels",
+              "minimum": 35.165489196777344,
+              "population_stddev": 4.939308167500248,
+              "total_pixels": 9216
+            },
+            "version_id": "2bd72934-3d53-4bbe-9283-271f8eaeb696",
+            "version_label": "2025"
+          }
+        ],
+        "operation": "temporal_statistics",
+        "operation_version": "1.0.0",
+        "output": {
+          "format": "JSON",
+          "sha256": "22894a9d5f84c8efbca944e4da554b877690cb5beddf8ac61dfea331e1176835",
+          "size_bytes": 9306,
+          "unpublished": true
+        },
+        "parameters": {
+          "band": 0,
+          "band_selection": "same band index in every observation",
+          "median_sample_budget": 1000000,
+          "minimum_trend_observations": 3,
+          "statistics": [
+            "count",
+            "min",
+            "max",
+            "mean",
+            "median",
+            "population_stddev"
+          ]
+        },
+        "trend": {
+          "alpha": 0.05,
+          "available": true,
+          "estimated": true,
+          "intercept": 30.33795265384525,
+          "minimum_observations": 3,
+          "note": "significance is reported only when the test is valid; it does not establish causation",
+          "observation_count": 4,
+          "p_value": 0.0017753166415493693,
+          "r_squared": 0.9964525184660791,
+          "reason": null,
+          "slope_per_year": 3.293959233966923,
+          "statistically_significant": true,
+          "test": "two-sided t test on OLS slope, H0: slope = 0",
+          "x_axis": "actual observation date in decimal years"
+        }
+      },
+      "result_read_status": 200,
+      "result_sha256": "22894a9d5f84c8efbca944e4da554b877690cb5beddf8ac61dfea331e1176835",
+      "status": "succeeded",
+      "worker_outcome": "succeeded"
+    }
+  },
+  "layer_count_before_jobs": 8,
+  "migrations": {
+    "heads": {
+      "command": "-m alembic heads",
+      "returncode": 0,
+      "stderr_tail": "",
+      "stdout_tail": "0020 (head)\n"
+    },
+    "seed": {
+      "command": "-m app.seed",
+      "returncode": 0,
+      "stderr_tail": "",
+      "stdout_tail": "seed complete: crs=4, license=9, publisher=4, region=17, dataset=4, dataset_version=4, settings=4\n"
+    },
+    "upgrade": {
+      "command": "-m alembic upgrade head",
+      "returncode": 0,
+      "stderr_tail": "ration] Running upgrade 0015 -> 0016, Derived-product adoption and version integrity.\nINFO  [alembic.runtime.migration] Running upgrade 0016 -> 0017, Vector processing, staging and derived vector products.\nINFO  [alembic.runtime.migration] Running upgrade 0017 -> 0018, Vector provenance backend and the asset a map layer renders.\nINFO  [alembic.runtime.migration] Running upgrade 0018 -> 0019, Multi-asset dataset versions, asset provenance and approval evidence.\nINFO  [alembic.runtime.migration] Running upgrade 0019 -> 0020, Temporal GIS metadata, temporal jobs and default-deny pilot admission.\n",
+      "stdout_tail": ""
+    }
+  },
+  "mission": "024",
+  "passed": true,
+  "permissions": {
+    "analyst_datasets_status": 200,
+    "analyst_job_create_status": 403,
+    "anonymous_datasets_count": 0,
+    "anonymous_datasets_status": 200,
+    "anonymous_private_tile_status": 404,
+    "viewer_datasets_count": 2,
+    "viewer_datasets_status": 200,
+    "viewer_detail_status": 200,
+    "viewer_job_create_status": 403,
+    "viewer_tile_cache_control": "private, no-store",
+    "viewer_tile_status": 200
+  },
+  "post_job_state": {
+    "draft_derived_products": 4,
+    "layer_count_after": 8,
+    "layer_count_before": 8,
+    "no_auto_published_layers": true
+  },
+  "shared_rendering": {
+    "change_status": 200,
+    "config_differs_after_change": true,
+    "configs_equal_after_apply": true,
+    "configs_equal_initially": true,
+    "earlier_key": "a254060db0fa938b",
+    "key_changed_after_change": true,
+    "render_keys_are_layer_specific": true,
+    "restore_status": 200,
+    "restored_key": "50dcc6148940e3c3"
+  },
+  "synthetic_only": true,
+  "synthetic_only_guard": {
+    "blocked": true,
+    "ingest_synthetic_only_present": true,
+    "rule_codes": [
+      "PILOT_ADMISSION_REQUIRED",
+      "INGEST_SYNTHETIC_ONLY"
+    ],
+    "status": "blocked"
+  }
+}

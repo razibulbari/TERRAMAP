@@ -188,3 +188,29 @@ LayerPanel                        visibility, order, opacity, metadata, legend
 - No raster tile pipeline exists.
 - No reprojection: a version that is not in EPSG:4326 is refused.
 - No feature inspector, filter, print or export.
+
+## 8. Mission 024 temporal extension (synthetic and approved-pilot only)
+
+Temporal GIS extends the same publication/version chain rather than creating a
+second data store:
+
+- `dataset_version` remains the observation period record with separate
+  observation start/end, precision, temporal kind and publication/lifecycle
+  timestamps; discovery reports recorded periods and explicit gaps without
+  interpolation or latest-version fallback;
+- temporal jobs read exact immutable asset/version inputs, require identical
+  native grids, and write unpublished draft derived products (transition/
+  difference GeoTIFF and structured JSON, or a `temporal_table` result); no
+  derived product is automatically published as a layer;
+- the MapLibre workspace gains a temporal panel: one published layer per recorded
+  period can be selected, or explicit A/B layers can be compared in the same map
+  with a shared viewport. Shared display state is compared by render config
+  equality, not by layer-specific render keys, and can be applied from A to B;
+- viewers get read-only temporal controls; curators run jobs; licence gates on
+  datasets and tiles are unchanged;
+- Khulna OSM qualification is a preparation package only: no real geometry,
+  layer, boundary or time series is published. Boundary/vertical limits from
+  earlier sections still apply.
+
+See ADR-024 and `docs/quality/mission-024-report.md` for verification and
+limits.

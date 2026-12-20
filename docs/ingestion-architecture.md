@@ -380,3 +380,21 @@ the migration: a new rule is reviewed in code, and a typo still fails the suite.
 Registration also inserts a `crs` row when an EPSG code is not yet documented
 there, copied from PROJ metadata. That row is reference data, not a permission
 decision.
+
+## 13. Mission 024 pilot admission gate
+
+Migration `0020` adds the default-deny `pilot_admission` table and rule codes
+`PILOT_ADMISSION_REQUIRED`, `PILOT_ADMISSION_MATCH`, `PILOT_ADMISSION_APPROVED`
+and `PILOT_SUBSET_APPROVED`. The existing `INGEST_SYNTHETIC_ONLY` blocking rule
+remains for every ordinary source.
+
+A non-synthetic source passes discovery only with an approved admission matching
+dataset slug, version label, licence code, exact source SHA-256 and byte size,
+allowed actions (`internal_view`, `internal_analysis`) and, after extraction, a
+dataset extent inside the admitted bbox. Approval requires the licence to be
+approved and its default permissions to allow every requested action; ordinary
+licence review and publication rules are not bypassed. No approval or real
+admission was created in Mission 024; the Khulna OSM candidate remains a pending
+qualification package under `docs/quality/mission-024-khulna-*.md/json`.
+
+See ADR-024 and `docs/quality/mission-024-khulna-ingestion-report.md`.

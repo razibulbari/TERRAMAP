@@ -1,0 +1,78 @@
+{
+  "mission": "024",
+  "date": "2026-12-19",
+  "status": "passed",
+  "environment": {
+    "docker": "29.10.1",
+    "compose": "v5.8.1",
+    "platform": "win32 Docker Desktop",
+    "note": "Recorded after all Mission 024 backend worker and frontend fixes. Images are local development tags; no registry push was made."
+  },
+  "builds": [
+    {
+      "command": "docker compose build backend worker migrate",
+      "exit_code": 0,
+      "images": {
+        "terramap-backend:latest": {
+          "id": "sha256:a6ce0d86ca69d48d3e51d86cb806bb26530cc262eaddc270e2db80ad3c9a0896",
+          "created_at": "2026-12-19T13:12:39.106586384Z"
+        },
+        "terramap-worker:latest": {
+          "id": "sha256:d6e90c530785202868033a13b6fa6b87154c40c7de94a733cfa447adda192d6a",
+          "created_at": "2026-12-19T13:12:39.106586384Z"
+        },
+        "terramap-migrate:latest": {
+          "id": "sha256:196f433c269e270ca212f4b32dbf35e87a8fae21153f442ec61323d34d545e27",
+          "created_at": "2026-12-19T13:12:39.106586384Z"
+        }
+      }
+    },
+    {
+      "command": "docker compose build frontend",
+      "exit_code": 0,
+      "images": {
+        "terramap-frontend:latest": {
+          "id": "sha256:c568de2baffaedc6493aea092b010b4f4b22c2b87ef5e7a09b0d2c2bb07ea782",
+          "created_at": "2026-12-19T13:20:27.085955371Z"
+        }
+      }
+    }
+  ],
+  "stack_after_rebuild": {
+    "services": {
+      "db": {
+        "state": "running",
+        "health": "healthy"
+      },
+      "backend": {
+        "state": "running",
+        "health": "healthy"
+      },
+      "worker": {
+        "state": "running",
+        "health": null,
+        "note": "The worker Compose service has no healthcheck; the container stayed running and processed the Docker smoke and browser UI jobs."
+      },
+      "frontend": {
+        "state": "running",
+        "health": "healthy"
+      }
+    },
+    "http_checks": {
+      "http://127.0.0.1:5173/": 200,
+      "http://127.0.0.1:5173/api/v1/health": 200,
+      "http://127.0.0.1:8000/api/v1/ready": 200
+    }
+  },
+  "verification": {
+    "docker_smoke": "docs/quality/mission-024-docker-smoke.json",
+    "browser_check": "docs/quality/mission-024-browser.json",
+    "host_demo": "docs/quality/mission-024-demo.json",
+    "docker_demo": "docs/quality/mission-024-demo-docker.json"
+  },
+  "notes": [
+    "The worker image includes the ORM model registry startup import fix found during browser UI verification: without it, Mapper configuration failed on derived_product foreign keys to crs and asset.",
+    "The frontend image includes the temporal timeline accessibility fix and the shared rendering configuration-only comparison rule.",
+    "HTTP checks were re-observed on 2026-12-19 after the final rebuilds."
+  ]
+}

@@ -1,0 +1,441 @@
+{
+  "accounts": {
+    "analyst": "demo.analyst@terramap.local",
+    "curator": "demo.curator@terramap.local",
+    "viewer": "demo.viewer@terramap.local"
+  },
+  "dataset": {
+    "continuous": {
+      "layers": [
+        {
+          "asset_id": "cad04e36-9b6e-4699-87dd-1f6dd1cb666d",
+          "display_order": 130,
+          "slug": "syn-m024-continuous-2021",
+          "status": "published",
+          "title": "SYNTHETIC continuous 2021 (not real geography)",
+          "version_label": "2021"
+        },
+        {
+          "asset_id": "43eb6a85-d906-4424-95ce-85adbc5968f7",
+          "display_order": 131,
+          "slug": "syn-m024-continuous-2022",
+          "status": "published",
+          "title": "SYNTHETIC continuous 2022 (not real geography)",
+          "version_label": "2022"
+        },
+        {
+          "asset_id": "9d388ef7-c37a-4f8d-9f70-b4f8aededcf0",
+          "display_order": 132,
+          "slug": "syn-m024-continuous-2024",
+          "status": "published",
+          "title": "SYNTHETIC continuous 2024 (not real geography)",
+          "version_label": "2024"
+        },
+        {
+          "asset_id": "8355d95c-e36e-40fa-876d-f5e60c015b0f",
+          "display_order": 133,
+          "slug": "syn-m024-continuous-2025",
+          "status": "published",
+          "title": "SYNTHETIC continuous 2025 (not real geography)",
+          "version_label": "2025"
+        }
+      ],
+      "slug": "syn-24-continuous",
+      "versions": [
+        {
+          "asset_sha256": "55105f8a375ac29dbc6dd1f997c6d392014ff4b79d2a2da2217990c09d65b7cd",
+          "layer_slug": "syn-m024-continuous-2021",
+          "observation_end": "2021-12-31",
+          "observation_precision": "year",
+          "observation_start": "2021-01-01",
+          "publication_date": "2022-03-01",
+          "size_bytes": 37226,
+          "status": "published",
+          "version_id": "34093c6d-30cf-45ce-b4e1-48aeed5cdf4c",
+          "version_label": "2021",
+          "year": 2021
+        },
+        {
+          "asset_sha256": "77af98df5aaf52e7a4f24327bac04d81e0bea48092697f745c50da51542ec066",
+          "layer_slug": "syn-m024-continuous-2022",
+          "observation_end": "2022-12-31",
+          "observation_precision": "year",
+          "observation_start": "2022-01-01",
+          "publication_date": "2023-03-01",
+          "size_bytes": 37226,
+          "status": "published",
+          "version_id": "f7ae5feb-273e-416a-8870-83801d86f8ba",
+          "version_label": "2022",
+          "year": 2022
+        },
+        {
+          "asset_sha256": "0e33353c346e50ce5788cd04d901fd02620535e4f1a07144e09a65c04ef54c50",
+          "layer_slug": "syn-m024-continuous-2024",
+          "observation_end": "2024-12-31",
+          "observation_precision": "year",
+          "observation_start": "2024-01-01",
+          "publication_date": "2025-03-01",
+          "size_bytes": 37226,
+          "status": "published",
+          "version_id": "b4041ef5-e59f-4d54-b353-cf3ad7d465e9",
+          "version_label": "2024",
+          "year": 2024
+        },
+        {
+          "asset_sha256": "2da5cc06cf92f45fc515ef87f0f9de490dd8cf072c0e5c316372ec99df8bd63c",
+          "layer_slug": "syn-m024-continuous-2025",
+          "observation_end": "2025-12-31",
+          "observation_precision": "year",
+          "observation_start": "2025-01-01",
+          "publication_date": "2026-03-01",
+          "size_bytes": 37226,
+          "status": "published",
+          "version_id": "0b517684-a169-4440-8374-50ad1e226b72",
+          "version_label": "2025",
+          "year": 2025
+        }
+      ]
+    },
+    "land_cover": {
+      "layers": [
+        {
+          "asset_id": "4c3efcf8-b41a-4d49-ba92-71b3f0f386e7",
+          "display_order": 110,
+          "slug": "syn-m024-land-cover-2021",
+          "status": "published",
+          "title": "SYNTHETIC land cover 2021 (not real geography)",
+          "version_label": "2021"
+        },
+        {
+          "asset_id": "e7778b24-dd4e-41b7-9624-5403b0a043e6",
+          "display_order": 111,
+          "slug": "syn-m024-land-cover-2022",
+          "status": "published",
+          "title": "SYNTHETIC land cover 2022 (not real geography)",
+          "version_label": "2022"
+        },
+        {
+          "asset_id": "23e72f8a-4645-4721-be39-0ee2fad32480",
+          "display_order": 112,
+          "slug": "syn-m024-land-cover-2024",
+          "status": "published",
+          "title": "SYNTHETIC land cover 2024 (not real geography)",
+          "version_label": "2024"
+        },
+        {
+          "asset_id": "9d2ce33d-6008-4ace-bd6b-cdc35f467b5e",
+          "display_order": 113,
+          "slug": "syn-m024-land-cover-2025",
+          "status": "published",
+          "title": "SYNTHETIC land cover 2025 (not real geography)",
+          "version_label": "2025"
+        }
+      ],
+      "slug": "syn-24-land-cover",
+      "versions": [
+        {
+          "asset_sha256": "b4f7080eac427e834a867bca29e7636435124495eacc6a53ab160bb94e5f0b7a",
+          "layer_slug": "syn-m024-land-cover-2021",
+          "observation_end": "2021-12-31",
+          "observation_precision": "year",
+          "observation_start": "2021-01-01",
+          "publication_date": "2022-03-01",
+          "size_bytes": 9576,
+          "status": "published",
+          "version_id": "eadfe98d-3403-4e85-b14c-a1e32e7e596b",
+          "version_label": "2021",
+          "year": 2021
+        },
+        {
+          "asset_sha256": "553f4a5d9e852d99dde5b80dfe8c1ae8081e406b48b020c40fef22fa0581eb85",
+          "layer_slug": "syn-m024-land-cover-2022",
+          "observation_end": "2022-12-31",
+          "observation_precision": "year",
+          "observation_start": "2022-01-01",
+          "publication_date": "2023-03-01",
+          "size_bytes": 9576,
+          "status": "published",
+          "version_id": "4134b522-e8fc-45f6-ab11-6b65fd0a9f22",
+          "version_label": "2022",
+          "year": 2022
+        },
+        {
+          "asset_sha256": "97d3229ffab43e1ec3ffbd754169575eff1a8a35af981919c443211bacae4a82",
+          "layer_slug": "syn-m024-land-cover-2024",
+          "observation_end": "2024-12-31",
+          "observation_precision": "year",
+          "observation_start": "2024-01-01",
+          "publication_date": "2025-03-01",
+          "size_bytes": 9576,
+          "status": "published",
+          "version_id": "00d55f45-b639-4e7a-960b-9595cfde90c1",
+          "version_label": "2024",
+          "year": 2024
+        },
+        {
+          "asset_sha256": "bf520c307f7be0d52800034d9de5ea296de1210ce69173b3323b0fdb9b14d732",
+          "layer_slug": "syn-m024-land-cover-2025",
+          "observation_end": "2025-12-31",
+          "observation_precision": "year",
+          "observation_start": "2025-01-01",
+          "publication_date": "2026-03-01",
+          "size_bytes": 9576,
+          "status": "published",
+          "version_id": "f450c650-eb7b-4142-a06a-a0e309c29599",
+          "version_label": "2025",
+          "year": 2025
+        }
+      ]
+    }
+  },
+  "date": "2026-12-19",
+  "discovery": {
+    "continuous": {
+      "gaps": [
+        {
+          "after": "2022-12-31",
+          "before": "2024-01-01",
+          "days": 366,
+          "missing_months": [],
+          "missing_years": [
+            2023
+          ]
+        }
+      ],
+      "observation_count": 4,
+      "observation_layer_slugs": [
+        [
+          "syn-m024-continuous-2021"
+        ],
+        [
+          "syn-m024-continuous-2022"
+        ],
+        [
+          "syn-m024-continuous-2024"
+        ],
+        [
+          "syn-m024-continuous-2025"
+        ]
+      ],
+      "observation_starts": [
+        "2021-01-01",
+        "2022-01-01",
+        "2024-01-01",
+        "2025-01-01"
+      ],
+      "observation_versions": [
+        "2021",
+        "2022",
+        "2024",
+        "2025"
+      ],
+      "period_labels": [
+        "2021-01-01 to 2021-12-31",
+        "2022-01-01 to 2022-12-31",
+        "2024-01-01 to 2024-12-31",
+        "2025-01-01 to 2025-12-31"
+      ],
+      "slug": "syn-24-continuous",
+      "synthetic": true
+    },
+    "land_cover": {
+      "gaps": [
+        {
+          "after": "2022-12-31",
+          "before": "2024-01-01",
+          "days": 366,
+          "missing_months": [],
+          "missing_years": [
+            2023
+          ]
+        }
+      ],
+      "observation_count": 4,
+      "observation_layer_slugs": [
+        [
+          "syn-m024-land-cover-2021"
+        ],
+        [
+          "syn-m024-land-cover-2022"
+        ],
+        [
+          "syn-m024-land-cover-2024"
+        ],
+        [
+          "syn-m024-land-cover-2025"
+        ]
+      ],
+      "observation_starts": [
+        "2021-01-01",
+        "2022-01-01",
+        "2024-01-01",
+        "2025-01-01"
+      ],
+      "observation_versions": [
+        "2021",
+        "2022",
+        "2024",
+        "2025"
+      ],
+      "period_labels": [
+        "2021-01-01 to 2021-12-31",
+        "2022-01-01 to 2022-12-31",
+        "2024-01-01 to 2024-12-31",
+        "2025-01-01 to 2025-12-31"
+      ],
+      "slug": "syn-24-land-cover",
+      "synthetic": true
+    }
+  },
+  "fixtures": {
+    "continuous": {
+      "2021": {
+        "class_pixels": null,
+        "sha256": "55105f8a375ac29dbc6dd1f997c6d392014ff4b79d2a2da2217990c09d65b7cd",
+        "size_bytes": 37226,
+        "srid": 4326
+      },
+      "2022": {
+        "class_pixels": null,
+        "sha256": "77af98df5aaf52e7a4f24327bac04d81e0bea48092697f745c50da51542ec066",
+        "size_bytes": 37226,
+        "srid": 4326
+      },
+      "2024": {
+        "class_pixels": null,
+        "sha256": "0e33353c346e50ce5788cd04d901fd02620535e4f1a07144e09a65c04ef54c50",
+        "size_bytes": 37226,
+        "srid": 4326
+      },
+      "2025": {
+        "class_pixels": null,
+        "sha256": "2da5cc06cf92f45fc515ef87f0f9de490dd8cf072c0e5c316372ec99df8bd63c",
+        "size_bytes": 37226,
+        "srid": 4326
+      }
+    },
+    "land_cover": {
+      "2021": {
+        "class_pixels": {
+          "1": 294,
+          "2": 5529,
+          "3": 1930,
+          "4": 400,
+          "5": 836
+        },
+        "sha256": "b4f7080eac427e834a867bca29e7636435124495eacc6a53ab160bb94e5f0b7a",
+        "size_bytes": 9576,
+        "srid": 4326
+      },
+      "2022": {
+        "class_pixels": {
+          "1": 294,
+          "2": 5439,
+          "3": 2029,
+          "4": 481,
+          "5": 746
+        },
+        "sha256": "553f4a5d9e852d99dde5b80dfe8c1ae8081e406b48b020c40fef22fa0581eb85",
+        "size_bytes": 9576,
+        "srid": 4326
+      },
+      "2024": {
+        "class_pixels": {
+          "1": 343,
+          "2": 5122,
+          "3": 1885,
+          "4": 749,
+          "5": 890
+        },
+        "sha256": "97d3229ffab43e1ec3ffbd754169575eff1a8a35af981919c443211bacae4a82",
+        "size_bytes": 9576,
+        "srid": 4326
+      },
+      "2025": {
+        "class_pixels": {
+          "1": 343,
+          "2": 5130,
+          "3": 1765,
+          "4": 925,
+          "5": 826
+        },
+        "sha256": "bf520c307f7be0d52800034d9de5ea296de1210ce69173b3323b0fdb9b14d732",
+        "size_bytes": 9576,
+        "srid": 4326
+      }
+    }
+  },
+  "layers": [
+    {
+      "asset_id": "4c3efcf8-b41a-4d49-ba92-71b3f0f386e7",
+      "display_order": 110,
+      "slug": "syn-m024-land-cover-2021",
+      "status": "published",
+      "title": "SYNTHETIC land cover 2021 (not real geography)",
+      "version_label": "2021"
+    },
+    {
+      "asset_id": "e7778b24-dd4e-41b7-9624-5403b0a043e6",
+      "display_order": 111,
+      "slug": "syn-m024-land-cover-2022",
+      "status": "published",
+      "title": "SYNTHETIC land cover 2022 (not real geography)",
+      "version_label": "2022"
+    },
+    {
+      "asset_id": "23e72f8a-4645-4721-be39-0ee2fad32480",
+      "display_order": 112,
+      "slug": "syn-m024-land-cover-2024",
+      "status": "published",
+      "title": "SYNTHETIC land cover 2024 (not real geography)",
+      "version_label": "2024"
+    },
+    {
+      "asset_id": "9d2ce33d-6008-4ace-bd6b-cdc35f467b5e",
+      "display_order": 113,
+      "slug": "syn-m024-land-cover-2025",
+      "status": "published",
+      "title": "SYNTHETIC land cover 2025 (not real geography)",
+      "version_label": "2025"
+    },
+    {
+      "asset_id": "cad04e36-9b6e-4699-87dd-1f6dd1cb666d",
+      "display_order": 130,
+      "slug": "syn-m024-continuous-2021",
+      "status": "published",
+      "title": "SYNTHETIC continuous 2021 (not real geography)",
+      "version_label": "2021"
+    },
+    {
+      "asset_id": "43eb6a85-d906-4424-95ce-85adbc5968f7",
+      "display_order": 131,
+      "slug": "syn-m024-continuous-2022",
+      "status": "published",
+      "title": "SYNTHETIC continuous 2022 (not real geography)",
+      "version_label": "2022"
+    },
+    {
+      "asset_id": "9d388ef7-c37a-4f8d-9f70-b4f8aededcf0",
+      "display_order": 132,
+      "slug": "syn-m024-continuous-2024",
+      "status": "published",
+      "title": "SYNTHETIC continuous 2024 (not real geography)",
+      "version_label": "2024"
+    },
+    {
+      "asset_id": "8355d95c-e36e-40fa-876d-f5e60c015b0f",
+      "display_order": 133,
+      "slug": "syn-m024-continuous-2025",
+      "status": "published",
+      "title": "SYNTHETIC continuous 2025 (not real geography)",
+      "version_label": "2025"
+    }
+  ],
+  "licence": {
+    "code": "SYNTH-M024-DEMO",
+    "name": "TERRAMAP Mission 024 synthetic temporal demonstration licence (not a real licence)"
+  },
+  "mission": "024",
+  "removed_objects": 8,
+  "synthetic_only": true
+}

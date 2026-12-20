@@ -1,0 +1,272 @@
+{
+  "access_date": "2026-12-19",
+  "access_date_is_not_observation_date": true,
+  "admission_request": {
+    "approval_requirements": [
+      "Human curator reviews the ODbL terms and records the licence decision",
+      "Licence ODbL-1.0 review_status = approved with internal_view and internal_analysis permission rows",
+      "Curator creates the admission from this exact payload (matching checksum, size, bbox, source, version, allowed actions)",
+      "Only after approval may run_ingestion reference the admission id with a source file whose SHA-256 equals expected_sha256"
+    ],
+    "decision_endpoint": "POST /api/v1/temporal/pilot-admissions/{id}/decision",
+    "endpoint": "POST /api/v1/temporal/pilot-admissions",
+    "payload": {
+      "allowed_actions": [
+        "internal_view",
+        "internal_analysis"
+      ],
+      "bbox_east": 89.5638559,
+      "bbox_north": 22.8173958,
+      "bbox_south": 22.8112312,
+      "bbox_west": 89.550509,
+      "dataset_slug": "khulna-osm-water-parks-snapshot",
+      "expected_sha256": "ce41a02a91af77b3f5d76b4e8acce21fcdb5ff8d571a6ee3f34b8b704df33d04",
+      "file_size_bytes": 3395,
+      "licence_code": "ODbL-1.0",
+      "observation_end": null,
+      "observation_precision": "unknown",
+      "observation_start": null,
+      "provider": "OpenStreetMap contributors (OpenStreetMap API 0.6 map snapshot)",
+      "qualification_evidence": "docs/quality/mission-024-khulna-pilot-qualification.json; snapshot sha256 e7ef1f182c4ab6f38bd6b811f39b35814ac419b52b54cbd7542b510a385dd7c1; candidate sha256 ce41a02a91af77b3f5d76b4e8acce21fcdb5ff8d571a6ee3f34b8b704df33d04",
+      "source_id": "PILOT-24-OSM-WATER-PARK",
+      "source_url": "https://api.openstreetmap.org/api/0.6/map?bbox=89.550,22.810,89.565,22.820",
+      "version_label": "snapshot-2026-12-19"
+    },
+    "requires_actor_role": "curator or admin",
+    "submitted": false
+  },
+  "blocked_reasons": [
+    "No explicit curator approval exists.",
+    "Licence ODbL-1.0 remains unreviewed with all permissions false.",
+    "INGEST_SYNTHETIC_ONLY stays active and real source permissions remain false.",
+    "ODbL share-alike compatibility for adapted databases/derived products needs a human licence decision.",
+    "OpenStreetMap has no fixed observation date or completeness guarantee; no temporal comparison is claimed from this single snapshot."
+  ],
+  "candidate": {
+    "bbox": [
+      89.550509,
+      22.8112312,
+      89.5638559,
+      22.8173958
+    ],
+    "bbox_west_south_east_north": [
+      89.550509,
+      22.8112312,
+      89.5638559,
+      22.8173958
+    ],
+    "committed_to_repository": false,
+    "coordinate_order": "longitude, latitude",
+    "crs": "EPSG:4326",
+    "feature_count": 5,
+    "filename": "terramap-m024-khulna-osm-water-parks.geojson",
+    "format": "GeoJSON FeatureCollection",
+    "geometry_type": "Polygon",
+    "park_features": 2,
+    "regenerate_note": "Run backend/scripts/mission024_khulna_pilot.py with the same OSM XML snapshot and --candidate-out to reproduce this exact SHA-256.",
+    "sha256": "ce41a02a91af77b3f5d76b4e8acce21fcdb5ff8d571a6ee3f34b8b704df33d04",
+    "size_bytes": 3395,
+    "source_snapshot_sha256": "e7ef1f182c4ab6f38bd6b811f39b35814ac419b52b54cbd7542b510a385dd7c1",
+    "vertices": 41,
+    "water_features": 3,
+    "written_outside_repository_at": "C:\\Users\\Kitsune\\AppData\\Local\\Temp\\terramap-m024-khulna-osm-water-parks.geojson"
+  },
+  "date": "2026-12-19",
+  "decision_state": "not_reviewed_not_submitted_not_approved",
+  "decisions": {
+    "blocked": "Real ingestion/publication and multi-period comparison pending curator/licence approval",
+    "implemented": "Offline extraction, checksums, qualification checks and pending admission payload",
+    "operation_verified": false,
+    "real_world_verified": false,
+    "tested": "Deterministic script rerun produces identical candidate SHA-256"
+  },
+  "governance": {
+    "approval_record_created": false,
+    "curator_approval_granted": false,
+    "ingest_synthetic_only_active": true,
+    "licence_review_approved": false,
+    "note": "This is a prepared qualification and approval package only. No real OSM row, asset, dataset version, layer or permission was created. No curator approval was impersonated. The candidate GeoJSON is kept outside the repository until a human curator reviews the exact checksum and ODbL terms.",
+    "real_data_ingestion_authorized": false,
+    "source_permissions_granted": false
+  },
+  "licence": {
+    "attribution": "© OpenStreetMap contributors",
+    "code": "ODbL-1.0",
+    "copyright_url": "https://www.openstreetmap.org/copyright",
+    "name": "Open Database License 1.0 (ODbL)",
+    "proposed_action_assessment": {
+      "internal_analysis": {
+        "allowed": true,
+        "condition": "show '© OpenStreetMap contributors'; derived data must carry ODbL notice"
+      },
+      "internal_view": {
+        "allowed": true,
+        "condition": "show '© OpenStreetMap contributors' and licence link"
+      },
+      "public_download": {
+        "allowed": false,
+        "reason": "not requested; ODbL share-alike and database extraction terms"
+      },
+      "public_view": {
+        "allowed": false,
+        "reason": "not requested; needs licence review and share-alike decision"
+      },
+      "redistribution": {
+        "allowed": false,
+        "reason": "not requested; ODbL share-alike and attribution obligations"
+      }
+    },
+    "required_curator_review": "Seed licence ODbL-1.0 is unreviewed with all permissions false. A curator must review it, record notes, and explicitly allow internal_view/internal_analysis before a pilot admission can be approved. Share-alike scope for derived products must be decided before any public action.",
+    "terms_evidence": [
+      {
+        "attribution": "http://www.openstreetmap.org/copyright",
+        "copyright": "OpenStreetMap and contributors",
+        "license": "http://opendatacommons.org/licenses/odbl/1-0/",
+        "source": "OpenStreetMap XML root attributes"
+      },
+      {
+        "source": "OpenStreetMap copyright page (recorded from Mission 019/020)",
+        "terms": "copy, distribute, transmit and adapt with attribution; adapted databases under ODbL",
+        "url": "https://www.openstreetmap.org/copyright"
+      }
+    ],
+    "url": "https://opendatacommons.org/licenses/odbl/1-0/"
+  },
+  "mission": "024",
+  "qualification_checks": [
+    {
+      "detail": "OSM root <bounds> equals the requested bbox",
+      "name": "snapshot_bounds_match_requested_bbox",
+      "passed": true
+    },
+    {
+      "detail": "XML root license='http://opendatacommons.org/licenses/odbl/1-0/' (canonical https://opendatacommons.org/licenses/odbl/1-0/), copyright='OpenStreetMap and contributors'",
+      "name": "snapshot_license_attribute",
+      "passed": true
+    },
+    {
+      "detail": "OSM XML generator: openstreetmap-cgimap 2.1.1 (942407 spike-06.openstreetmap.org)",
+      "name": "generator_present",
+      "passed": true
+    },
+    {
+      "detail": "5 selected closed ways (all vertices inside requested bbox); 4 matching ways excluded because a vertex is outside the requested bbox; 0 boundary-like ways excluded; 4 boundary relations in the snapshot were not selected",
+      "name": "non_boundary_features_only",
+      "passed": true
+    },
+    {
+      "detail": "invalid=0; []",
+      "name": "all_geometries_valid",
+      "passed": true
+    },
+    {
+      "detail": "candidate bbox=[89.550509, 22.8112312, 89.5638559, 22.8173958]; requested={'west': 89.55, 'south': 22.81, 'east': 89.565, 'north': 22.82}",
+      "name": "candidate_bbox_inside_requested_bbox",
+      "passed": true
+    },
+    {
+      "detail": "OSM API 0.6 lat/lon coordinates are WGS 84 (EPSG:4326) horizontal degrees; no vertical CRS",
+      "name": "crs_epsg4326_from_osm_api",
+      "passed": true
+    },
+    {
+      "detail": "Observation start/end are null and precision is unknown; OSM edit timestamps are provenance metadata, not survey observation dates",
+      "name": "no_observation_date_invented",
+      "passed": true
+    },
+    {
+      "detail": "Public view, public download and redistribution are not requested; ODbL share-alike requires a separate curator/licence review before any wider action",
+      "name": "internal_analysis_only_actions",
+      "passed": true
+    },
+    {
+      "detail": "two extraction runs produced ce41a02a91af77b3f5d76b4e8acce21fcdb5ff8d571a6ee3f34b8b704df33d04",
+      "name": "deterministic_candidate_checksum",
+      "passed": true
+    }
+  ],
+  "reproduction": {
+    "command": "python backend/scripts/mission024_khulna_pilot.py --osm-xml <local osm_small.xml> --candidate-out <local candidate.geojson>",
+    "python": "3.14.5",
+    "script_sha256": "1ca4fee6e5f6a1f10ac660853f4e0f4b88d5d4b2b488bcfbc3aa51b0288f7053"
+  },
+  "requested_bbox": {
+    "east": 89.565,
+    "north": 22.82,
+    "south": 22.81,
+    "west": 89.55
+  },
+  "selection": {
+    "criteria": "closed ways with natural=water or leisure=park inside the snapshot bbox",
+    "excluded_boundary_relations_in_snapshot": 4,
+    "group_geodesic_area_m2": {
+      "park": 4014.447,
+      "water": 2753.91
+    },
+    "group_vertices": {
+      "park": 10,
+      "water": 31
+    },
+    "groups": {
+      "park": 2,
+      "water": 3
+    },
+    "invalid_geometries": [],
+    "non_boundary_only": true,
+    "osm_edit_timestamp_max": "2018-01-09T09:46:33Z",
+    "osm_edit_timestamp_min": "2017-03-13T06:33:46Z",
+    "osm_timestamps_are_edit_metadata_not_observation_dates": true,
+    "osm_way_version_max": 2,
+    "osm_way_version_min": 1,
+    "selected_features": 5,
+    "selected_vertices": 41,
+    "skipped": [
+      {
+        "osm_id": 102025449,
+        "reason": "coordinate outside requested bbox"
+      },
+      {
+        "osm_id": 355383788,
+        "reason": "coordinate outside requested bbox"
+      },
+      {
+        "osm_id": 440894505,
+        "reason": "coordinate outside requested bbox"
+      },
+      {
+        "osm_id": 547460129,
+        "reason": "coordinate outside requested bbox"
+      }
+    ],
+    "total_geodesic_area_m2": 6768.356604
+  },
+  "source_snapshot": {
+    "attribution_url": "http://www.openstreetmap.org/copyright",
+    "bounds": {
+      "maxlat": "22.8200000",
+      "maxlon": "89.5650000",
+      "minlat": "22.8100000",
+      "minlon": "89.5500000"
+    },
+    "copyright": "OpenStreetMap and contributors",
+    "element_counts": {
+      "nodes": 30802,
+      "relations": 7,
+      "ways": 6848
+    },
+    "generator": "openstreetmap-cgimap 2.1.1 (942407 spike-06.openstreetmap.org)",
+    "license_url": "http://opendatacommons.org/licenses/odbl/1-0/",
+    "osm_version": "0.6",
+    "raw_snapshot": {
+      "filename_at_retrieval": "osm_small.xml",
+      "sha256": "e7ef1f182c4ab6f38bd6b811f39b35814ac419b52b54cbd7542b510a385dd7c1",
+      "size_bytes": 7830995
+    },
+    "root": "osm"
+  },
+  "source_url": "https://api.openstreetmap.org/api/0.6/map?bbox=89.550,22.810,89.565,22.820",
+  "status": "pending_curator_approval",
+  "synthetic": false,
+  "technical_qualification_passed": true,
+  "title": "Khulna OSM water/park non-boundary real-data pilot qualification package"
+}
