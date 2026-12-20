@@ -583,6 +583,147 @@ export type AdoptResult = {
   verdict: string;
 };
 
+export type TemporalAsset = {
+  asset_id: string;
+  role: string;
+  format: string;
+  filename: string;
+  sha256: string;
+  crs: string | null;
+  band_count: number | null;
+  width: number | null;
+  height: number | null;
+  dtype: string | null;
+  nodata: number | null;
+  origin: number[] | null;
+  pixel_size: number[] | null;
+};
+
+export type TemporalLayer = {
+  slug: string;
+  title: string;
+  renderable: boolean;
+  source_type: string;
+  kind: string;
+};
+
+export type TemporalObservation = {
+  version_id: string;
+  version_label: string;
+  status: string;
+  observation_start: string | null;
+  observation_end: string | null;
+  observation_precision: string;
+  temporal_kind: string;
+  publication_date: string | null;
+  publication_precision: string;
+  acquired_at: string | null;
+  ingested_at: string | null;
+  processed_at: string | null;
+  revised_at: string | null;
+  created_at: string;
+  updated_at: string;
+  supersedes: string | null;
+  crs: string | null;
+  assets: TemporalAsset[];
+  layers: TemporalLayer[];
+  quality_summary: Record<string, unknown> | null;
+};
+
+export type TemporalDatasetSummary = {
+  slug: string;
+  title: string;
+  domain: string;
+  synthetic: boolean;
+  licence: {
+    code: string;
+    name: string;
+    attribution_required: boolean;
+    share_alike: boolean;
+  } | null;
+  publisher: string | null;
+  temporal: boolean;
+  observation_count: number;
+  matched_observation_count: number;
+  first_observation: string | null;
+  last_observation: string | null;
+  period_labels: string[];
+  attribution: string | null;
+};
+
+export type TemporalGap = {
+  after: string;
+  before: string;
+  days: number;
+  missing_years: number[];
+  missing_months: string[];
+  note: string;
+};
+
+export type TemporalDatasetDetail = TemporalDatasetSummary & {
+  description: string | null;
+  observations: TemporalObservation[];
+  coverage: {
+    observation_count: number;
+    unknown_date_count: number;
+    first_observation: string | null;
+    last_observation: string | null;
+    precisions: string[];
+    complete_span_without_gaps: boolean;
+    caveat: string;
+  };
+  gaps: TemporalGap[];
+  note: string;
+};
+
+export type TemporalJob = {
+  id: string;
+  status: "queued" | "running" | "cancelling" | "succeeded" | "failed" | "cancelled";
+  operation: string | null;
+  asset_id: string | null;
+  parameters: Record<string, unknown>;
+  inputs: Record<string, unknown>[];
+  backend: string;
+  progress: number;
+  attempts: number;
+  max_attempts: number;
+  created_at: string;
+  started_at: string | null;
+  finished_at: string | null;
+  cancel_requested_at: string | null;
+  error: { code: string | null; detail: string | null } | null;
+  result: Record<string, unknown> | null;
+  derived: {
+    id: string;
+    kind: string;
+    format: string;
+    sha256: string;
+    size_bytes: number;
+    validation_passed: boolean;
+    unpublished: boolean;
+  } | null;
+  can_cancel: boolean;
+};
+
+export type TemporalJobList = { items: TemporalJob[]; count: number };
+
+export type TemporalJobCreate = {
+  operation: "continuous_difference" | "categorical_transition" | "land_cover_transition" | "temporal_statistics";
+  inputs: { version_id: string; asset_id?: string | null; band?: number }[];
+  parameters: Record<string, unknown>;
+  idempotency_key?: string;
+};
+
+export type TemporalResultPayload = {
+  job_id: string;
+  operation: string;
+  result: Record<string, unknown>;
+  derived: TemporalJob["derived"];
+  result_sha256: string;
+  result_size_bytes: number;
+  note: string;
+};
+
 export const api = {
   health: () => request<Health>("/health"),
   ready: () => request<Readiness>("/ready"),
@@ -618,6 +759,21 @@ export const api = {
       method: "PUT",
       body: JSON.stringify({ config }),
     }),
+
+  temporalDatasets: (params: Record<string, string | number | undefined> = {}) =>
+    request<TemporalDatasetSummary[]>(`/temporal/datasets?${toQuery(params)}`),
+  temporalDataset: (slug: string) => request<TemporalDatasetDetail>(`/temporal/datasets/${slug}`),
+  temporalJobs: (status?: string) =>
+    request<TemporalJobList>(`/temporal/jobs?${toQuery({ status })}`),
+  temporalJob: (id: string) => request<TemporalJob>(`/temporal/jobs/${id}`),
+  createTemporalJob: (payload: TemporalJobCreate) =>
+    request<TemporalJob>("/temporal/jobs", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  cancelTemporalJob: (id: string) =>
+    request<TemporalJob>(`/temporal/jobs/${id}/cancel`, { method: "POST" }),
+  temporalResult: (id: string) => request<TemporalResultPayload>(`/temporal/jobs/${id}/result`),
 
   processingOperations: () => request<ProcessingOperation[]>("/processing/operations"),
   processingJobs: (status?: string) =>

@@ -25,6 +25,7 @@ import {
 } from "../../lib/map/style";
 import { FeatureExplorer } from "./FeatureExplorer";
 import { LayerPanel } from "./LayerPanel";
+import { TemporalPanel } from "./TemporalPanel";
 
 type EngineState = "loading" | "ready" | "failed";
 
@@ -714,6 +715,32 @@ export function MapWorkspace({
     });
   }, []);
 
+  const activateTemporalObservation = useCallback(
+    (datasetSlug: string, layerSlugs: string[]) => {
+      const allowed = new Set(layerSlugs);
+      const currentLayers = layersRef.current ?? [];
+      setRuntime((current) => {
+        const next = { ...current };
+        for (const layer of currentLayers) {
+          if (layer.dataset.slug !== datasetSlug) continue;
+          const existing = next[layer.slug];
+          next[layer.slug] = {
+            opacity: existing?.opacity ?? 100,
+            visible: allowed.has(layer.slug),
+          };
+        }
+        return next;
+      });
+      setRemoved((current) => {
+        if (layerSlugs.every((slug) => !current[slug])) return current;
+        const next = { ...current };
+        for (const slug of layerSlugs) delete next[slug];
+        return next;
+      });
+    },
+    [],
+  );
+
   const pickFromList = useCallback(
     (item: LayerFeatureItem) => {
       if (!vectorSelectedLayer) return;
@@ -855,6 +882,14 @@ export function MapWorkspace({
             onRemove={removeFromWorkspace}
             onRestore={restoreToWorkspace}
             onReset={resetWorkspace}
+            onLayerUpdated={layerUpdated}
+          />
+
+          <TemporalPanel
+            layers={layers ?? []}
+            canCreateJobs={canEditRender}
+            canEditRender={canEditRender}
+            onActivateObservation={activateTemporalObservation}
             onLayerUpdated={layerUpdated}
           />
 

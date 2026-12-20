@@ -251,6 +251,14 @@ function mockFetch(
       const url = String(input);
       calls.push(url);
       requestCalls.push({ url, init });
+      if (url.split("?")[0]?.endsWith("/temporal/datasets")) {
+        return Promise.resolve(
+          new Response(JSON.stringify([]), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          }),
+        );
+      }
       if (init?.method === "PUT" && url.endsWith("/render") && options.renderUpdate) {
         return Promise.resolve(
           new Response(JSON.stringify(options.renderUpdate(url, init)), {
