@@ -62,8 +62,12 @@ class VersionSpec:
     crs_srid: int
     checksum_manifest: str
     spatial_extent: tuple[float, float, float, float] | None
-    observation_start: None = None
-    observation_end: None = None
+    observation_start: Any = None
+    observation_end: Any = None
+    observation_precision: str = "unknown"
+    publication_date: Any = None
+    publication_precision: str = "unknown"
+    temporal_kind: str = "unknown"
 
     def describe(self) -> dict[str, Any]:
         return {
@@ -73,6 +77,11 @@ class VersionSpec:
             "crs_srid": self.crs_srid,
             "checksum_manifest": self.checksum_manifest,
             "spatial_extent": list(self.spatial_extent) if self.spatial_extent else None,
+            "observation_start": self.observation_start.isoformat() if self.observation_start else None,
+            "observation_end": self.observation_end.isoformat() if self.observation_end else None,
+            "observation_precision": self.observation_precision,
+            "publication_date": self.publication_date.isoformat() if self.publication_date else None,
+            "temporal_kind": self.temporal_kind,
         }
 
 
@@ -274,6 +283,12 @@ def plan_registration(run: IngestionRun) -> RegistrationPlan:
             crs_srid=srid,
             checksum_manifest=run.sha256 or "",
             spatial_extent=run.bbox_4326,
+            observation_start=descriptor.observation_start,
+            observation_end=descriptor.observation_end,
+            observation_precision=descriptor.observation_precision,
+            publication_date=descriptor.publication_date,
+            publication_precision=descriptor.publication_precision,
+            temporal_kind=descriptor.temporal_kind,
         ),
         assets=[asset],
         reports=reports,
@@ -410,7 +425,14 @@ def register(session: Any, plan: RegistrationPlan, *, run: IngestionRun) -> Regi
         crs_srid=plan.version.crs_srid,
         spatial_extent=extent,
         checksum_manifest=plan.version.checksum_manifest,
+        observation_start=plan.version.observation_start,
+        observation_end=plan.version.observation_end,
+        observation_precision=plan.version.observation_precision,
+        publication_date=plan.version.publication_date,
+        publication_precision=plan.version.publication_precision,
+        temporal_kind=plan.version.temporal_kind,
         acquired_at=datetime.now(UTC),
+        ingested_at=datetime.now(UTC),
     )
     session.add(version)
     session.flush()

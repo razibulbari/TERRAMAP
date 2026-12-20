@@ -33,6 +33,7 @@ JOB_TYPES = (
     "export",
     "raster_process",
     "vector_process",
+    "temporal_process",
 )
 JOB_STATUSES = ("queued", "running", "cancelling", "succeeded", "failed", "cancelled")
 TERMINAL_STATUSES = frozenset({"succeeded", "failed", "cancelled"})
@@ -85,7 +86,7 @@ class Job(Base):
     __table_args__ = (
         CheckConstraint(
             "type IN ('register','fetch','validate','transform','tile','publish',"
-            "'analysis','export','raster_process','vector_process')",
+            "'analysis','export','raster_process','vector_process','temporal_process')",
             name="job_type_valid",
         ),
         CheckConstraint(
@@ -170,6 +171,9 @@ class DerivedProduct(Base):
     pixel_size_x: Mapped[float | None] = mapped_column()
     pixel_size_y: Mapped[float | None] = mapped_column()
     compression: Mapped[str] = mapped_column(String(16), nullable=False, server_default=text("'NONE'"))
+    result_storage_key: Mapped[str | None] = mapped_column(String(600))
+    result_sha256: Mapped[str | None] = mapped_column(String(64))
+    result_size_bytes: Mapped[int | None] = mapped_column()
     validation: Mapped[dict[str, Any]] = mapped_column(
         JSONB, nullable=False, server_default=text("'{}'::jsonb")
     )

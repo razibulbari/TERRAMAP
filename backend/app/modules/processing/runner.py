@@ -398,13 +398,13 @@ def _validate_output(
             and reader.height == expected.height,
             "bands_match": reader.bands == expected.bands,
             "dtype_match": str(reader.dtype) == expected.dtype,
-            "nodata_match": (
+            "nodata_match": bool(
                 reader.nodata == expected.nodata
                 or (
                     reader.nodata is not None
                     and expected.nodata is not None
-                    and np.isnan(reader.nodata)
-                    and np.isnan(expected.nodata)
+                    and bool(np.isnan(reader.nodata))
+                    and bool(np.isnan(expected.nodata))
                 )
             ),
         }

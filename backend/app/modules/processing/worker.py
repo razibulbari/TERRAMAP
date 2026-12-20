@@ -34,6 +34,19 @@ from app.modules.processing.runner import execute_job
 from app.modules.storage.base import StorageBackend
 from app.modules.storage.factory import get_storage
 
+# Register every ORM table before a worker query configures mappers. The worker
+# runs in its own process; without these imports, ForeignKey targets such as
+# crs.srid and asset.id are missing from SQLAlchemy metadata when a derived
+# product is queried (for example a temporal table product).
+from app.modules.audit import models as _audit_models  # noqa: E402,F401
+from app.modules.catalog import models as _catalog_models  # noqa: E402,F401
+from app.modules.iam import models as _iam_models  # noqa: E402,F401
+from app.modules.publication import models as _publication_models  # noqa: E402,F401
+from app.modules.reference import models as _reference_models  # noqa: E402,F401
+from app.modules.regions import models as _regions_models  # noqa: E402,F401
+from app.modules.temporal import models as _temporal_models  # noqa: E402,F401
+from app.modules.vector import models as _vector_models  # noqa: E402,F401
+
 TEMP_PREFIX = "terramap-processing-"
 
 
@@ -49,7 +62,7 @@ def claim_next(session: Session, *, worker: str, lock_seconds: int) -> uuid.UUID
     """Claim one queued job and start its next attempt."""
     job_id = session.execute(
         select(Job.id)
-        .where(Job.type.in_(("raster_process", "vector_process")), Job.status == "queued")
+        .where(Job.type.in_(("raster_process", "vector_process", "temporal_process")), Job.status == "queued")
         .order_by(Job.priority.asc(), Job.created_at.asc())
         .with_for_update(skip_locked=True)
         .limit(1)
@@ -96,7 +109,7 @@ def recover_stale(session: Session, *, lock_seconds: int) -> dict[str, int]:
     now = _now()
     stale = session.execute(
         select(Job.id, Job.attempts, Job.max_attempts, Job.status).where(
-            Job.type.in_(("raster_process", "vector_process")),
+            Job.type.in_(("raster_process", "vector_process", "temporal_process")),
             Job.status.in_(("running", "cancelling")),
             Job.lock_expires_at.is_not(None),
             Job.lock_expires_at < now,
@@ -200,6 +213,12 @@ def process_one(
             return execute_vector_job(
                 session, job_id, storage=storage, settings=settings, worker_id=worker
             )
+        if job is not None and job.type == "temporal_process":
+            from app.modules.temporal.runner import execute_temporal_job
+
+            return execute_temporal_job(
+                session, job_id, storage=storage, settings=settings, worker_id=worker
+            )
         return execute_job(session, job_id, storage=storage, settings=settings, worker_id=worker)
     except Exception:
         session.rollback()
@@ -224,14 +243,14 @@ def health(session: Session) -> dict[str, Any]:
     counts = dict(
         session.execute(
             text(
-                "SELECT status, count(*)::int FROM job WHERE type IN ('raster_process','vector_process') "
+                "SELECT status, count(*)::int FROM job WHERE type IN ('raster_process','vector_process','temporal_process') "
                 "GROUP BY status"
             )
         ).all()
     )
     stale = session.execute(
         text(
-                            "SELECT count(*)::int FROM job WHERE type IN ('raster_process','vector_process') "
+                            "SELECT count(*)::int FROM job WHERE type IN ('raster_process','vector_process','temporal_process') "
                 "AND status IN ('running','cancelling') AND lock_expires_at < now()"
         )
     ).scalar_one()
@@ -291,6 +310,12 @@ def _execute_claimed(
             from app.modules.vector.runner import execute_vector_job
 
             return execute_vector_job(
+                session, job_id, storage=storage, settings=settings, worker_id=name
+            )
+        if job is not None and job.type == "temporal_process":
+            from app.modules.temporal.runner import execute_temporal_job
+
+            return execute_temporal_job(
                 session, job_id, storage=storage, settings=settings, worker_id=name
             )
         return execute_job(session, job_id, storage=storage, settings=settings, worker_id=name)

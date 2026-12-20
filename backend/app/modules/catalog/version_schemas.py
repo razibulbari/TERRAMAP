@@ -19,6 +19,10 @@ class VersionCreateIn(BaseModel):
     resolution_text: str | None = Field(default=None, max_length=120)
     observation_start: date | None = None
     observation_end: date | None = None
+    observation_precision: str = Field(default="unknown", max_length=8)
+    publication_date: date | None = None
+    publication_precision: str = Field(default="unknown", max_length=8)
+    temporal_kind: str = Field(default="unknown", max_length=16)
     supersedes: str | None = Field(
         default=None, max_length=40, description="label of the version this one supersedes"
     )

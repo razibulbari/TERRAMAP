@@ -88,6 +88,11 @@ class Settings(BaseSettings):
     raster_tile_memory_budget_mb: int = Field(default=64, ge=4, le=1024)
     raster_tile_max_zoom: int = Field(default=22, ge=0, le=24)
 
+    # Temporal GIS (Mission 024)
+    temporal_max_observations: int = Field(default=24, ge=2, le=120)
+    temporal_max_median_samples: int = Field(default=1_000_000, ge=1, le=50_000_000)
+    temporal_trend_min_observations: int = Field(default=3, ge=3, le=12)
+
     # Security (ADR-004)
     session_secret: str = PLACEHOLDER_SECRET
     session_ttl_minutes: int = Field(default=720, gt=0)
@@ -162,6 +167,9 @@ class Settings(BaseSettings):
             "raster_tile_cache_mb": self.raster_tile_cache_mb,
             "raster_tile_memory_budget_mb": self.raster_tile_memory_budget_mb,
             "raster_tile_max_zoom": self.raster_tile_max_zoom,
+            "temporal_max_observations": self.temporal_max_observations,
+            "temporal_max_median_samples": self.temporal_max_median_samples,
+            "temporal_trend_min_observations": self.temporal_trend_min_observations,
             "ingestion_upload_max_bytes": self.ingestion_upload_max_bytes,
             "bootstrap_enabled": self.bootstrap_enabled,
             "session_ttl_minutes": self.session_ttl_minutes,

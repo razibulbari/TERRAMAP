@@ -185,6 +185,11 @@ def create_version(
         resolution_text=payload.resolution_text,
         observation_start=payload.observation_start,
         observation_end=payload.observation_end,
+        observation_precision=payload.observation_precision,
+        publication_date=payload.publication_date,
+        publication_precision=payload.publication_precision,
+        temporal_kind=payload.temporal_kind,
+        ingested_at=_now(),
         supersedes_id=supersedes_id,
     )
     session.add(version)

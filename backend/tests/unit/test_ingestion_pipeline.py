@@ -228,7 +228,7 @@ def _migration_rule_codes() -> tuple[set[str], set[str], str]:
         Path(__file__).resolve().parents[2]
         / "migrations"
         / "versions"
-        / "0019_multi_asset_manifest.py"
+        / "0020_temporal_gis.py"
     )
     spec = importlib.util.spec_from_file_location("migration_0013", path)
     module = importlib.util.module_from_spec(spec)
@@ -237,7 +237,7 @@ def _migration_rule_codes() -> tuple[set[str], set[str], str]:
     return set(module.RULE_CODES), set(module.LEGACY_RULE_CODES), module.NAMESPACE_PATTERN
 
 
-def test_every_emitted_rule_code_is_registered(tmp_path):
+def test_every_emitted_rule_code_is_registered(tmp_path):  # noqa: C901
     from app.modules.ingestion.checks import RULE_CODES
 
     vector_path = write_geojson(

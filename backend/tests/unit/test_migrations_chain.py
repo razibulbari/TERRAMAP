@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 
 VERSIONS = Path(__file__).resolve().parents[2] / "migrations" / "versions"
-EXPECTED = [f"{index:04d}" for index in range(1, 20)]
+EXPECTED = [f"{index:04d}" for index in range(1, 21)]
 
 
 def _module(node: ast.Module, name: str):
@@ -32,7 +32,7 @@ def _modules() -> list[tuple[Path, ast.Module]]:
     return [(path, ast.parse(path.read_text(encoding="utf-8"))) for path in files]
 
 
-def test_all_nineteen_revisions_exist():
+def test_all_revisions_exist():
     names = [path.name[:4] for path, _ in _modules()]
     assert names == EXPECTED
 

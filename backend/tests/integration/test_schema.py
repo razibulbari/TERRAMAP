@@ -47,6 +47,7 @@ EXPECTED_TABLES = {
     "job_run",
     "derived_product",
     "derived_adoption",
+    "pilot_admission",
     "vector_source",
     "vector_source_feature",
     "vector_profile",
@@ -91,7 +92,7 @@ def test_postgis_is_installed(connection):
 def test_migration_head_is_applied(connection):
     row = connection.execute("SELECT version_num FROM alembic_version").fetchone()
     assert row is not None
-    assert row[0] == "0019"
+    assert row[0] == "0020"
 
 
 def test_vector_indexes_and_constraints_exist(connection):

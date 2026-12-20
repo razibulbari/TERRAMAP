@@ -104,6 +104,12 @@ class DatasetVersion(Base, UuidPk, Timestamps):
     publication_precision: Mapped[str] = mapped_column(
         String(8), nullable=False, server_default=text("'unknown'")
     )
+    temporal_kind: Mapped[str] = mapped_column(
+        String(16), nullable=False, server_default=text("'unknown'")
+    )
+    ingested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    processed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revised_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     acquired_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     source_url: Mapped[str | None] = mapped_column(String(1000))
     access_route: Mapped[str] = mapped_column(String(16), nullable=False)
@@ -138,6 +144,14 @@ class DatasetVersion(Base, UuidPk, Timestamps):
         CheckConstraint(
             "vertical_datum IN ('EGM96','EGM2008','MSL','BTM','PWD_GAUGE','ELLIPSOIDAL','UNKNOWN')",
             name="dataset_version_vertical_datum_valid",
+        ),
+        CheckConstraint(
+            "temporal_kind IN ('instant','interval','unknown')",
+            name="dataset_version_temporal_kind_valid",
+        ),
+        CheckConstraint(
+            "observation_end IS NULL OR observation_start IS NULL OR observation_end >= observation_start",
+            name="dataset_version_observation_order",
         ),
         Index("uq_dataset_version_label", "dataset_id", "version_label", unique=True),
         Index("ix_dataset_version_status", "status"),

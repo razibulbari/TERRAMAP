@@ -26,6 +26,7 @@ from __future__ import annotations
 import hashlib
 import re
 import time
+import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -96,6 +97,13 @@ class SourceDescriptor:
     max_bytes: int = MAX_SOURCE_BYTES
     tile_id: str | None = None
     source_reference: str | None = None
+    pilot_admission_id: uuid.UUID | None = None
+    observation_start: Any = None
+    observation_end: Any = None
+    observation_precision: str = "unknown"
+    publication_date: Any = None
+    publication_precision: str = "unknown"
+    temporal_kind: str = "unknown"
 
 
 @dataclass(slots=True)
@@ -132,6 +140,7 @@ class IngestionRun:
     bbox_4326: tuple[float, float, float, float] | None = None
     registration_plan: Any = None
     registration_result: Any = None
+    pilot_admission: Any = None
 
     @property
     def blocked(self) -> bool:
@@ -189,19 +198,138 @@ def _suffix(name: str) -> str:
     return Path(name).suffix.lower()
 
 
-def _discovery(run: IngestionRun, descriptor: SourceDescriptor) -> CheckList:
+def _pilot_checks(
+    run: IngestionRun,
+    descriptor: SourceDescriptor,
+    checks: CheckList,
+    session: Any,
+) -> bool:
+    """Default-deny admission for one exact real dataset version.
+
+    A non-synthetic source passes only when an approved `pilot_admission` row
+    matches its slug, version, licence, checksum, size and allowed actions.
+    """
+    if descriptor.synthetic:
+        return False
+    if session is None or descriptor.pilot_admission_id is None:
+        checks.add(
+            "PILOT_ADMISSION_REQUIRED",
+            BLOCKING,
+            False,
+            "a real dataset needs an approved pilot admission; none was supplied",
+            {"pilot_admission_id": str(descriptor.pilot_admission_id) if descriptor.pilot_admission_id else None},
+        )
+        return False
+    from app.modules.temporal.models import PilotAdmission
+
+    admission = session.get(PilotAdmission, descriptor.pilot_admission_id)
+    if admission is None:
+        checks.add(
+            "PILOT_ADMISSION_REQUIRED", BLOCKING, False,
+            "the supplied pilot admission does not exist",
+            {"pilot_admission_id": str(descriptor.pilot_admission_id)},
+        )
+        return False
+    run.pilot_admission = admission
+    target_ok = (
+        admission.dataset_slug == descriptor.slug
+        and admission.version_label == descriptor.version_label
+        and admission.licence_code == descriptor.licence_code
+    )
+    checks.add(
+        "PILOT_ADMISSION_MATCH",
+        BLOCKING,
+        target_ok,
+        "the source target matches the admitted dataset, version and licence"
+        if target_ok
+        else "the source target does not match the admitted dataset, version or licence",
+        {
+            "admitted": {
+                "dataset_slug": admission.dataset_slug,
+                "version_label": admission.version_label,
+                "licence_code": admission.licence_code,
+            },
+            "requested": {
+                "dataset_slug": descriptor.slug,
+                "version_label": descriptor.version_label,
+                "licence_code": descriptor.licence_code,
+            },
+        },
+    )
+    actions = set(admission.allowed_actions or [])
+    actions_ok = {"internal_view", "internal_analysis"}.issubset(actions)
+    approved = admission.status == "approved" and actions_ok
+    checks.add(
+        "PILOT_ADMISSION_APPROVED",
+        BLOCKING,
+        approved,
+        "the pilot admission is approved for internal view and analysis"
+        if approved
+        else f"the pilot admission status is {admission.status} and must allow internal view and analysis",
+        {"status": admission.status, "allowed_actions": sorted(actions)},
+    )
+    checksum_ok = False
+    size_ok = False
+    if descriptor.local_path.is_file():
+        payload = descriptor.local_path.read_bytes()
+        digest = hashlib.sha256(payload).hexdigest()
+        checksum_ok = digest == admission.expected_sha256
+        size_ok = len(payload) == int(admission.file_size_bytes)
+    match_ok = checksum_ok and size_ok
+    checks.add(
+        "PILOT_ADMISSION_MATCH",
+        BLOCKING,
+        match_ok,
+        "the source bytes match the admitted SHA-256 and size"
+        if match_ok
+        else "the source bytes do not match the admitted SHA-256 or size",
+        {
+            "expected_sha256": admission.expected_sha256,
+            "expected_size_bytes": int(admission.file_size_bytes),
+            "checksum_matches": checksum_ok,
+            "size_matches": size_ok,
+        },
+    )
+    return bool(target_ok and approved and match_ok)
+
+
+def _subset_approved(run: IngestionRun) -> bool:
+    admission = run.pilot_admission
+    if run.descriptor.synthetic:
+        return True
+    if admission is None or run.bbox_4326 is None:
+        return False
+    west, south, east, north = run.bbox_4326
+    tolerance = 1e-9
+    return bool(
+        west >= admission.bbox_west - tolerance
+        and south >= admission.bbox_south - tolerance
+        and east <= admission.bbox_east + tolerance
+        and north <= admission.bbox_north + tolerance
+    )
+
+
+def _discovery(
+    run: IngestionRun, descriptor: SourceDescriptor, session: Any = None
+) -> CheckList:
     checks = CheckList()
+    pilot_ok = _pilot_checks(run, descriptor, checks, session)
+    synthetic_ok = bool(descriptor.synthetic)
     checks.add(
         "INGEST_SYNTHETIC_ONLY",
         BLOCKING,
-        bool(descriptor.synthetic),
+        synthetic_ok or pilot_ok,
         "the source is a synthetic fixture"
-        if descriptor.synthetic
+        if synthetic_ok
         else (
-            "Mission 009 authorises synthetic ingestion only; a real dataset needs "
-            "approval first (see docs/source-qualification.md)"
+            "the source is admitted by an approved pilot admission"
+            if pilot_ok
+            else (
+                "real-data ingestion is default-deny; it needs synthetic=true or an "
+                "approved pilot admission matching the exact bytes and target"
+            )
         ),
-        {"synthetic": descriptor.synthetic},
+        {"synthetic": synthetic_ok, "pilot_admission": pilot_ok},
     )
     checks.add(
         "INGEST_SLUG_FORMAT",
@@ -559,7 +687,7 @@ def run_ingestion(
     run = IngestionRun(descriptor=descriptor)
 
     started = time.perf_counter()
-    discovery = _discovery(run, descriptor)
+    discovery = _discovery(run, descriptor, session)
     run.checks.items.extend(discovery.items)
     _stage(
         run,
@@ -675,6 +803,21 @@ def run_ingestion(
             started,
             reason="rasters are stored in their native CRS and are not reprojected",
         )
+
+    if not descriptor.synthetic:
+        subset_ok = _subset_approved(run)
+        run.checks.add(
+            "PILOT_SUBSET_APPROVED",
+            BLOCKING,
+            subset_ok,
+            "the dataset extent lies inside the approved pilot subset"
+            if subset_ok
+            else "the dataset extent is outside the approved pilot subset or could not be determined",
+            {"bbox_4326": list(run.bbox_4326) if run.bbox_4326 else None},
+        )
+        if not subset_ok:
+            _stage(run, "pilot_subset", STAGE_FAILED, started, bbox_4326=list(run.bbox_4326) if run.bbox_4326 else None)
+            return run
 
     started = time.perf_counter()
     from app.modules.ingestion.registration import plan_registration, register
