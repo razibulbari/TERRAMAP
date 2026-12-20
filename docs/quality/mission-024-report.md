@@ -435,8 +435,10 @@ Local results on 2026-12-19:
 Targeted new tests include `backend/tests/unit/test_temporal_analysis.py`,
 `backend/tests/integration/test_temporal_api.py`,
 `frontend/src/features/map/TemporalPanel.test.tsx`, plus updated ingestion
-pipeline, migration-chain, schema and workspace tests. Remote CI results are
-recorded in §21/§22 and `docs/quality/mission-024-ci.json` after push.
+pipeline, migration-chain, schema and workspace tests. Remote CI run
+`50649458586` passed all five jobs (`writer-interop`, `frontend`, `backend`,
+`rust`, `migrations`) on pushed commit
+`0d8dc7dd02e9bb528f0fb17a561d15cf397cfe36`; see `docs/quality/mission-024-ci.json`.
 
 ## 19. Bugs found and fixed during verification
 
@@ -509,7 +511,7 @@ recorded in §21/§22 and `docs/quality/mission-024-ci.json` after push.
 | Khulna ingestion readiness/blocked report | `docs/quality/mission-024-khulna-ingestion-report.md` |
 | Change methodology | `docs/quality/mission-024-change-methodology.md` |
 | ADR | `docs/adr/ADR-024-temporal-gis.md` |
-| CI record | `docs/quality/mission-024-ci.json` (added after remote CI run) |
+| CI record | `docs/quality/mission-024-ci.json` |
 | Verification register | `docs/verification-tasks.md` (V-285 … V-301) |
 
 ## 22. Acceptance matrix A–T
@@ -534,13 +536,13 @@ recorded in §21/§22 and `docs/quality/mission-024-ci.json` after push.
 | P | Real Khulna ingestion/publication and real-world multi-period comparison respect governance and Khulna boundary limits | **Blocked, not claimed** | `INGEST_SYNTHETIC_ONLY` active; single OSM snapshot not a time series; Khulna boundary 9+1 vs 9+5 unresolved; V-02/V-284 open; no real data |
 | Q | Synthetic multi-year demo and Docker operational verification cover demo lifecycle, discovery, private delivery, rendering, jobs, permissions and governance | **Operationally verified (Docker)** | Host + Docker demo reruns/reset (`removed_objects: 8`); disposable smoke `mission-024-docker-smoke.json` passed |
 | R | Migration `0020` upgrade→downgrade→re-upgrade verified on fresh disposable DB and migration/schema tests updated | **Passed** | `terramap_m024_migrate` cycle exit 0 (`0020`→`0019`→`0020`); migration-chain/schema tests pass |
-| S | Full local regression (backend compile/unit/integration, frontend tests/typecheck/build) and required report/ADR/methodology/docs updates pass | **Local regression passed; documentation completed; remote CI record pending** | Unit 371 passed/13 skipped; integration 240 passed; frontend 45 passed; typecheck/build exit 0; 23-section report, ADR-024, methodology, Khulna reports, README/capability/register/API/operations docs |
-| T | Governance and non-fabrication constraints hold; no unapproved real data, licence weakening, history rewrite or blanket permission; remote CI green on pushed main | **Governance verified; remote CI result recorded after push** | No real ingestion; `INGEST_SYNTHETIC_ONLY`; raw/candidate files outside repo; no force push; CI record `docs/quality/mission-024-ci.json` |
+| S | Full local regression (backend compile/unit/integration, frontend tests/typecheck/build) and required report/ADR/methodology/docs updates pass | **Passed local + remote CI** | Unit 371 passed/13 skipped; integration 240 passed; frontend 45 passed; typecheck/build exit 0; 23-section report, ADR-024, methodology, Khulna reports, README/capability/register/API/operations docs; CI run 50649458586 all five jobs success on 0d8dc7dd |
+| T | Governance and non-fabrication constraints hold; no unapproved real data, licence weakening, history rewrite or blanket permission; remote CI green on pushed main | **Passed governance verification + remote CI** | No real ingestion; `INGEST_SYNTHETIC_ONLY`; raw/candidate files outside repo; no force push; CI run 50649458586 success (backend, migrations, rust, writer-interop, frontend); `docs/quality/mission-024-ci.json` |
 
 Blocked/deferred rows are not failures hidden as passes: P is blocked by missing
 human approval/licence decisions and by the absence of a real multi-period data
-source; N/O are completed preparation work only. Rows S/T remote-CI wording is
-updated with the observed run result after push.
+source; N/O are completed preparation work only. Rows S/T record the observed
+remote CI result for pushed commit `0d8dc7dd02e9bb528f0fb17a561d15cf397cfe36`.
 
 ## 23. Verdict, open gates and next actions
 
@@ -564,5 +566,9 @@ Open gates and next actions:
    real-world temporal validation;
 5. Keep `INGEST_SYNTHETIC_ONLY` active until a human changes governance.
 
-Remote CI and final commit hashes are recorded after push in
-`docs/quality/mission-024-ci.json` and the delivery response.
+Commits pushed to `origin/main` for this mission: `ba69e95ab0c7706a2d98b6d45b6c116cf943ed6c`
+(backend, migration, pilot gate, scripts/tests), `0ab40c9` (temporal comparison
+UI and browser check) and `0d8dc7dd02e9bb528f0fb17a561d15cf397cfe36` (docs and
+evidence). Remote CI run `50649458586` passed all five jobs on
+`0d8dc7dd02e9bb528f0fb17a561d15cf397cfe36`; the follow-up CI-record commit and
+its CI confirmation are reported in the delivery response.
