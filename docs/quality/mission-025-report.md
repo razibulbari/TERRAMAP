@@ -426,7 +426,7 @@ Integration coverage specifically added:
 | Q | Full local regression passes: compile, backend unit/integration, frontend typecheck/build/tests and new tests | **Passed local** | Compile exit 0; unit 379 passed/13 skipped; integration 242 passed (fresh seeded DB); frontend 45 passed; typecheck/build exit 0 |
 | R | Migration `0021` upgrade/downgrade/re-upgrade and migration/schema tests pass | **Passed** | Local `0021→0020→0021` exit 0; `test_migrations_chain.py` 1..21; `test_schema.py` head `0021` |
 | S | README, ADR-025, API/architecture/ingestion/capability/verification/operations/licence-review docs and report (22 items + A–T) are complete | **Passed local** | Docs in §19; `docs/README.md` index and ADR index updated; verification register V-302–V-317 |
-| T | Changes committed and pushed to `origin/main` without history rewrite; remote CI verified and recorded; Docker/browser limitation disclosed rather than hidden | **See §22** | CI outcome and commit hashes recorded in §22 after push; Docker unavailable → V-317 open; no force push/history rewrite |
+| T | Changes committed and pushed to `origin/main` without history rewrite; remote CI verified and recorded; Docker/browser limitation disclosed rather than hidden | **Passed remote CI** | Commit `54fb297` pushed to `origin/main`; CI run 50661873097 all five jobs success; `mission-025-ci.json`; Docker unavailable → V-317 open, not hidden; no force push/history rewrite |
 
 ## 21. Verdict
 
@@ -441,6 +441,17 @@ temporal claims still blocked. No real data was ingested or published.
 
 ## 22. Commit, push and remote CI result
 
-Commit hashes, push confirmation and GitHub Actions run/job results are
-recorded here after the push; this section is updated with the observed run
-result before the final delivery response.
+- Delivery commit: `54fb29746f363d97cd99fcaeb2613d2bd4541a0f`
+  (`Mission 025: controlled real-data pilot workflow and Khulna readiness`),
+  pushed to `origin/main` without force or history rewrite
+  (`1ffd28f..54fb297  main -> main`).
+- Remote GitHub Actions CI run **50661873097** on `54fb2974`: **completed,
+  success**. Jobs: migrations, backend, rust, frontend, writer-interop — all
+  five `success`. Record: `docs/quality/mission-025-ci.json`; URL:
+  `https://github.com/razibulbari/TERRAMAP/actions/runs/50661873097`.
+- A docs-only follow-up commit adds the CI record and this report update; its
+  CI confirmation is reported in the final delivery response.
+- Local host test DB for final integration was a fresh seeded
+  `terramap_m025_test` database (portable PostgreSQL 16.10 / PostGIS 3.7.0 /
+  PROJ 9.8.1); the existing local `terramap_m023` database was not rewritten
+  and `.env` was restored after testing.
