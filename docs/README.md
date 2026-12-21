@@ -43,6 +43,9 @@
 | `quality/mission-024-khulna-ingestion-report.md` | Default-deny pilot admission readiness and blocked real-ingestion status; no approval or ingestion |
 | `adr/ADR-024-temporal-gis.md` | Temporal metadata, reproducible analysis jobs, shared comparison UI and default-deny pilot admission decisions |
 | `quality/mission-025-report.md` | Mission 025 controlled pilot workflow, Khulna qualification/ODbL/boundary/acquisition evidence, synthetic vector analysis/benchmark, tests, CI and A–T matrix |
+| `quality/mission-026-report.md` | Mission 026 real-world acquisition, licence-gated downloads, SVG map export, attribution, catalogue availability, tests, Docker/browser and A–T matrix |
+| `exports-and-attribution.md` | Download formats/permissions, map export contract and structured attribution sources |
+| `adr/ADR-026-real-world-acquisition-licensed-exports.md` | No-migration attribution builder, licence-gated downloads and vector SVG map export; acquired candidates stay unapproved |
 | `quality/mission-025-khulna-qualification.md` | Khulna OSM pilot technical qualification (21/21 checks), preserve/don't-modify statement, deficiencies K25-D1–D3 and gates |
 | `quality/mission-025-odbl-licence-review.md` | ODbL 1.0 source review, action-by-action assessment and conservative default-deny recommendation; prepared evidence not posted |
 | `quality/mission-025-odbl-evidence.json` | Prepared structured evidence payloads for the curator (never auto-approves) |
@@ -89,6 +92,7 @@
 | ADR-023 | Secure on-demand XYZ PNG raster delivery for MapLibre: immutable asset/version resolution, versioned rendering style, version-aware cache, default-deny permissions and horizontal-only EPSG:3857 display |
 | ADR-024 | Temporal GIS metadata, exact-grid reproducible change/statistics/trend jobs, shared MapLibre A/B comparison and default-deny pilot admission; synthetic-only governance preserved |
 | ADR-025 | Controlled real-data pilot workflow: structured licence evidence without auto-review, candidate technical qualification/readiness, candidate-bound admission/ingestion provenance, curator layer creation and offline default-deny acquisition manifest |
+| ADR-026 | Metadata-derived attribution, `public_download`-gated original/GeoJSON/CSV asset downloads and licensed vector SVG map export; no migration, acquired candidates stay unapproved |
 
 ## Reading order for a new development agent
 

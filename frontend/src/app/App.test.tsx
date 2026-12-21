@@ -148,7 +148,7 @@ describe("catalogue", () => {
     render(<App />);
     expect(await screen.findByText("ESA WorldCover 10 m land cover")).toBeInTheDocument();
     expect(screen.getByText("CC-BY-4.0")).toBeInTheDocument();
-    expect(screen.getAllByText("Open download").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Open access").length).toBeGreaterThan(0);
   });
 
   it("opens a detail view with versions, CRS, licence and provenance", async () => {

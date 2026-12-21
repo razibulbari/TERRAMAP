@@ -247,3 +247,20 @@ provenance and curator vector-layer creation.
 - **Governance** remains default-deny: real Khulna is not registered,
   approved, ingested or analysed; `INGEST_SYNTHETIC_ONLY` stays active;
   synthetic tests are not real-world validation. See ADR-025.
+
+---
+
+## 13. Mission 026 downloads, map export and attribution (additive)
+
+No migration is added; head stays `0021`. `catalog/attribution.py` builds
+structured/text attribution from publisher, licence, version source URL,
+snapshot date and `quality_summary`. `catalog/downloads.py` serves
+`GET /assets/{id}/download` (`original`, `geojson`, `csv`) only with effective
+`public_download`, verifies original checksums, bounds generated exports and
+returns licence/attribution/provenance headers. `mapping/export.py` composes a
+server-side SVG map from published EPSG:4326 vector layers and refuses the
+whole export when any requested layer lacks download permission; no basemap is
+contacted. Catalogue summaries expose separate `availability` and structured
+`attribution`. Real Mission 026 candidates are downloaded outside Git and
+prepared as payloads only; none is registered, approved, ingested, published
+or exportable. See ADR-026 and `docs/exports-and-attribution.md`.

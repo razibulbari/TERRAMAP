@@ -93,6 +93,11 @@ class Settings(BaseSettings):
     temporal_max_median_samples: int = Field(default=1_000_000, ge=1, le=50_000_000)
     temporal_trend_min_observations: int = Field(default=3, ge=3, le=12)
 
+    # Licence-gated downloads and exports (Mission 026)
+    export_max_bytes: int = Field(default=100 * 1024**2, ge=1, le=2 * 1024**3)
+    export_max_features: int = Field(default=50_000, ge=1, le=1_000_000)
+    map_export_max_features: int = Field(default=20_000, ge=1, le=200_000)
+
     # Security (ADR-004)
     session_secret: str = PLACEHOLDER_SECRET
     session_ttl_minutes: int = Field(default=720, gt=0)
@@ -170,6 +175,9 @@ class Settings(BaseSettings):
             "temporal_max_observations": self.temporal_max_observations,
             "temporal_max_median_samples": self.temporal_max_median_samples,
             "temporal_trend_min_observations": self.temporal_trend_min_observations,
+            "export_max_bytes": self.export_max_bytes,
+            "export_max_features": self.export_max_features,
+            "map_export_max_features": self.map_export_max_features,
             "ingestion_upload_max_bytes": self.ingestion_upload_max_bytes,
             "bootstrap_enabled": self.bootstrap_enabled,
             "session_ttl_minutes": self.session_ttl_minutes,

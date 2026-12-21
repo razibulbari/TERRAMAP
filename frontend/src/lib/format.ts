@@ -39,11 +39,16 @@ export function domainLabel(domain: string): string {
 export function accessLabel(route: string | null): string {
   if (!route) return NOT_RECORDED;
   const labels: Record<string, string> = {
-    open: "Open download",
+    open: "Open access",
     registration: "Registration",
     request: "On request",
     paid: "Paid",
     view_only: "View only",
   };
   return labels[route] ?? titleCase(route);
+}
+
+export function availabilityLabel(downloadable: boolean | undefined): string {
+  if (downloadable === undefined) return NOT_RECORDED;
+  return downloadable ? "Download available" : "Download not permitted";
 }

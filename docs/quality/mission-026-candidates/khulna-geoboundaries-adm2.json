@@ -1,0 +1,50 @@
+{
+  "source_id": "M026-GEOBOUNDARIES-BGD-ADM2",
+  "provider": "geoBoundaries (Bangladesh Bureau of Statistics (BBS), OCHA ROAP)",
+  "dataset_slug": "khulna-geoboundaries-adm2",
+  "version_label": "gbOpen-BGD-ADM2-2026-12-21",
+  "licence_code": "CC-BY-3.0-IGO",
+  "expected_sha256": "a396ac7c813af7ba3f59561540fa255d2e3524d86be5118835bf0228302b922f",
+  "file_size_bytes": 925459,
+  "source_url": "https://www.geoboundaries.org/api/current/gbOpen/BGD/ADM2/",
+  "observation_start": null,
+  "observation_end": null,
+  "observation_precision": "unknown",
+  "bbox_west": 89.23417499900006,
+  "bbox_south": 21.696032901000024,
+  "bbox_east": 89.75244155100006,
+  "bbox_north": 23.010176329000046,
+  "allowed_actions": [
+    "internal_view",
+    "internal_analysis"
+  ],
+  "qualification_evidence": "docs/quality/mission-026-acquisition-record.json",
+  "description": "Khulna ADM2 boundary candidate from geoBoundaries gbOpen BGD. Boundary stays blocked pending hierarchy/licence qualification; not a mask or published boundary.",
+  "note": "Prepared candidate payload only. No admission requested; no licence or permission approved.",
+  "evidence": {
+    "artifact": {
+      "sha256": "a396ac7c813af7ba3f59561540fa255d2e3524d86be5118835bf0228302b922f",
+      "size_bytes": 925459,
+      "feature_count": 1,
+      "geometry_valid": true,
+      "invalid_geometry_count": 0,
+      "crs": "EPSG:4326",
+      "bbox": [
+        89.23417499900006,
+        21.696032901000024,
+        89.75244155100006,
+        23.010176329000046
+      ],
+      "attribution": "© Bangladesh Bureau of Statistics (BBS), OCHA ROAP; geoBoundaries; CC BY 3.0 IGO"
+    },
+    "source": {
+      "source_url": "https://www.geoboundaries.org/api/current/gbOpen/BGD/ADM2/",
+      "acquisition_timestamp": "2026-12-21T03:24:44.739893+00:00",
+      "access_date": "2026-12-21",
+      "snapshot_date": null,
+      "acquisition_method": "Mission 026 acquisition script; raw bytes preserved outside the repository"
+    },
+    "legal_review_status": "pending_human_curator",
+    "technical_qualification": "candidate geometry and provenance recorded; curator must register and request admission"
+  }
+}

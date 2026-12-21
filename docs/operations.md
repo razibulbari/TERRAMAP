@@ -330,3 +330,34 @@ returns so immediate authenticated reads see it (Mission 023 fix).
 - **Verification scripts:** `mission025_khulna_verify.py`,
   `mission025_vector_analysis.py` (synthetic only), `mission025_benchmark.py`
   (dry run, no DB writes). Outputs: `docs/quality/mission-025-*.json`.
+
+## 11. Mission 026 acquisition, downloads and map export operations
+
+- **Acquisition:** `python backend/scripts/mission026_acquire.py` (run with
+  backend Python; network access required, raw data stored at
+  `D:/Development/terramap-m026-data` outside Git) regenerates
+  `docs/quality/mission-026-acquisition-record.json` and prepared payloads in
+  `docs/quality/mission-026-candidates/`. It never registers, approves,
+  ingests or publishes. Raw files remain unchanged outside the repository.
+- **Downloads:** `GET /api/v1/assets/{id}/download?format=original|geojson|csv`.
+  Requires effective `public_download` for a published version; do not grant
+  it without the licence review process. Limits: `TERRAMAP_EXPORT_MAX_BYTES`
+  (100 MB), `TERRAMAP_EXPORT_MAX_FEATURES` (50,000). Generated GeoTIFF is
+  refused; original stored GeoTIFF bytes are downloadable with
+  `format=original` when licensed.
+- **Map export:** `POST /api/v1/map-exports/` with JSON title, layer slugs and
+  bbox. Requires `public_download` on every requested published EPSG:4326
+  vector layer; restricted layers return `403` with reasons. Limit
+  `TERRAMAP_MAP_EXPORT_MAX_FEATURES` (20,000). Output is SVG; no basemap is
+  contacted. Raster map export is not implemented.
+- **Attribution:** generated from metadata; check catalogue/layer/feature
+  responses and download/map-export headers. No hardcoded per-screen text.
+- **Curator actions for a real dataset:** review licence and permissions,
+  decide ODbL-1.0/CC-BY-3.0-IGO/Natural Earth rows explicitly, register the
+  prepared candidate via `/temporal/pilot-candidates`, request and approve an
+  exact-binding admission, ingest with `pilot_admission_id` and optional
+  `source_url`, validate/publish, then create a layer. Until then all real
+  candidates stay pending and non-downloadable.
+- **Verification:** new integration tests
+  `backend/tests/integration/test_mission026_exports.py`; full regression
+  commands in `docs/quality/mission-026-report.md`.

@@ -98,6 +98,7 @@ class SourceDescriptor:
     max_bytes: int = MAX_SOURCE_BYTES
     tile_id: str | None = None
     source_reference: str | None = None
+    source_url: str | None = None
     pilot_admission_id: uuid.UUID | None = None
     observation_start: Any = None
     observation_end: Any = None

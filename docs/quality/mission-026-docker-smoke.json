@@ -1,0 +1,37 @@
+{
+  "mission": "026",
+  "date": "2026-12-21",
+  "compose_build": {
+    "command": "docker compose up -d --build",
+    "exit_code": 0,
+    "images_rebuilt": ["terramap-backend", "terramap-migrate", "terramap-worker", "terramap-frontend"]
+  },
+  "containers": {
+    "terramap-db": "Up (healthy), 127.0.0.1:5432",
+    "terramap-backend": "Up (healthy), 127.0.0.1:8000",
+    "terramap-worker": "Up",
+    "terramap-frontend": "Up (healthy), 127.0.0.1:5173"
+  },
+  "checks": {
+    "backend_health": {"url": "http://127.0.0.1:8000/api/v1/health", "status": 200, "body": {"status": "ok"}},
+    "frontend_index": {"url": "http://127.0.0.1:5173/", "status": 200},
+    "download_route_registered": {"request": "GET /api/v1/assets/00000000-0000-0000-0000-000000000000/download", "status": 404, "code": "NOT_FOUND", "detail": "asset not found"},
+    "map_export_route_registered": {"request": "POST /api/v1/map-exports/ missing-layer", "status": 404, "code": "NOT_FOUND", "detail": "map layer not found"},
+    "runtime_settings": {"export_max_bytes": 104857600, "export_max_features": 50000, "map_export_max_features": 20000}
+  },
+  "synthetic_demo_seed": {
+    "command": "docker compose exec -T backend python -m scripts.mission024_demo --report /tmp/m026-demo.json",
+    "exit_code": 0,
+    "note": "Synthetic Mission 024 demonstration data only; no real data was seeded."
+  },
+  "browser": {
+    "report": "docs/quality/mission-026-browser.json",
+    "screenshots": ["docs/quality/mission-026-catalogue.png", "docs/quality/mission-026-map.png"],
+    "engine": "Playwright Chromium 160.0.8195.19",
+    "result": "all checks passed"
+  },
+  "limits": [
+    "Browser check used synthetic demo datasets; no real Khulna layer exists or was viewed.",
+    "Download/map export permission and content tests were run in the backend integration suite against a synthetic fixture."
+  ]
+}

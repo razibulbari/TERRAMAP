@@ -10,7 +10,7 @@ import {
   Pagination,
   Panel,
 } from "../../components/ui";
-import { api, ApiError, type DatasetDetail, type DatasetSummary } from "../../lib/api";
+import { api, ApiError, type AssetSummary, type DatasetDetail, type DatasetSummary } from "../../lib/api";
 import { accessLabel, dateWithPrecision, domainLabel, text } from "../../lib/format";
 
 const PAGE_SIZE = 20;
@@ -139,6 +139,7 @@ export function CataloguePage() {
                   <th scope="col">Publisher</th>
                   <th scope="col">Licence</th>
                   <th scope="col">Access</th>
+                  <th scope="col">Download</th>
                   <th scope="col">Version</th>
                 </tr>
               </thead>
@@ -159,6 +160,13 @@ export function CataloguePage() {
                     <td>{text(item.publisher?.name)}</td>
                     <td>{text(item.license?.code)}</td>
                     <td>{accessLabel(item.access_route)}</td>
+                    <td>
+                      {item.availability?.downloadable ? (
+                        <Badge tone="ok">available</Badge>
+                      ) : (
+                        <Badge tone="neutral">not permitted</Badge>
+                      )}
+                    </td>
                     <td>{text(item.current_version)}</td>
                   </tr>
                 ))}
@@ -187,16 +195,30 @@ export function CataloguePage() {
 
 function DatasetDetailPanel({ slug, onClose }: { slug: string; onClose: () => void }) {
   const [detail, setDetail] = useState<DatasetDetail | null>(null);
+  const [assets, setAssets] = useState<AssetSummary[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     setDetail(null);
+    setAssets([]);
     setError(null);
     api
       .dataset(slug)
       .then((value) => {
-        if (!cancelled) setDetail(value);
+        if (cancelled) return;
+        setDetail(value);
+        const label = value.versions[0]?.label;
+        if (label) {
+          api
+            .assets(value.slug, label)
+            .then((items) => {
+              if (!cancelled) setAssets(items);
+            })
+            .catch(() => {
+              if (!cancelled) setAssets([]);
+            });
+        }
       })
       .catch((caught: unknown) => {
         if (!cancelled) setError(caught instanceof ApiError ? caught.message : "Unknown error");
@@ -246,7 +268,10 @@ function DatasetDetailPanel({ slug, onClose }: { slug: string; onClose: () => vo
               <span className="muted">Draft versions are never listed to readers.</span>
             </dd>
             <dt>Access route</dt>
-            <dd>{accessLabel(detail.access_route)}</dd>
+            <dd>
+              {accessLabel(detail.access_route)}{" "}
+              <span className="muted">Access route metadata does not grant download rights.</span>
+            </dd>
             <dt>Licence</dt>
             <dd>
               {detail.license ? (
@@ -254,12 +279,92 @@ function DatasetDetailPanel({ slug, onClose }: { slug: string; onClose: () => vo
                   {detail.license.code} · <Badge tone={detail.license.review_status === "approved" ? "ok" : "warn"}>
                     {detail.license.review_status}
                   </Badge>
+                  {detail.license.url ? (
+                    <>
+                      {" "}
+                      <a href={detail.license.url} target="_blank" rel="noreferrer">
+                        licence text
+                      </a>
+                    </>
+                  ) : null}
                 </>
               ) : (
                 "Not recorded"
               )}
             </dd>
+            <dt>Download</dt>
+            <dd>
+              {detail.availability?.downloadable ? (
+                <Badge tone="ok">available</Badge>
+              ) : (
+                <Badge tone="neutral">not permitted</Badge>
+              )}{" "}
+              {!detail.availability?.downloadable ? (
+                <span className="muted">
+                  {detail.availability?.download_reason ??
+                    "No licence permission grants public_download for this version."}
+                </span>
+              ) : null}
+            </dd>
+            <dt>Source</dt>
+            <dd>
+              {detail.attribution?.source_url ? (
+                <a href={detail.attribution.source_url} target="_blank" rel="noreferrer">
+                  {detail.attribution.source_url}
+                </a>
+              ) : (
+                text(detail.versions[0]?.source_url ?? null)
+              )}
+            </dd>
+            <dt>Snapshot date</dt>
+            <dd>{text(detail.attribution?.snapshot_date ?? null)}</dd>
+            <dt>Attribution</dt>
+            <dd>{text(detail.attribution?.text ?? null)}</dd>
+            <dt>Modification notice</dt>
+            <dd>{text(detail.attribution?.modification_notice ?? null)}</dd>
           </dl>
+
+          {detail.availability?.downloadable && assets.length > 0 ? (
+            <>
+              <h4>Assets</h4>
+              <div className="table-wrap">
+                <table className="table table--dense">
+                  <caption className="visually-hidden">Assets of {detail.title}</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">File</th>
+                      <th scope="col">Format</th>
+                      <th scope="col">Size</th>
+                      <th scope="col">Download</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {assets.map((asset) => (
+                      <tr key={asset.id}>
+                        <td>{asset.filename}</td>
+                        <td>{asset.format}</td>
+                        <td>{asset.size_bytes}</td>
+                        <td>
+                          <a
+                            href={api.assetDownloadUrl(asset.id, "original")}
+                            download={asset.filename}
+                          >
+                            original
+                          </a>{" "}
+                          {asset.format === "GEOJSON" ? (
+                            <>
+                              · <a href={api.assetDownloadUrl(asset.id, "geojson")}>GeoJSON</a>
+                              {" "}· <a href={api.assetDownloadUrl(asset.id, "csv")}>CSV</a>
+                            </>
+                          ) : null}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          ) : null}
 
           <h4>Versions</h4>
           {detail.versions.length === 0 ? (

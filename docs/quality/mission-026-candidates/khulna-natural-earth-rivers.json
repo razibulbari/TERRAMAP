@@ -1,0 +1,50 @@
+{
+  "source_id": "M026-NATURAL-EARTH-RIVERS",
+  "provider": "Natural Earth (public domain)",
+  "dataset_slug": "khulna-natural-earth-rivers",
+  "version_label": "natural-earth-10m-rivers-2026-12-21",
+  "licence_code": "PUBLIC-DOMAIN-NATURAL-EARTH",
+  "expected_sha256": "bef7de861d1882556943794a1c652a3e10650b562165f5c9761b324512f425cf",
+  "file_size_bytes": 42779,
+  "source_url": "https://www.naturalearthdata.com/",
+  "observation_start": null,
+  "observation_end": null,
+  "observation_precision": "unknown",
+  "bbox_west": 88.0,
+  "bbox_south": 20.707404531387606,
+  "bbox_east": 93.0,
+  "bbox_north": 27.0,
+  "allowed_actions": [
+    "internal_view",
+    "internal_analysis"
+  ],
+  "qualification_evidence": "docs/quality/mission-026-acquisition-record.json",
+  "description": "Natural Earth 10m rivers and lake centerlines (Khulna bbox subset). Public-domain national reference layer clipped to the Bangladesh bbox; not an authoritative boundary.",
+  "note": "Prepared candidate payload only. No admission requested; no licence or permission approved.",
+  "evidence": {
+    "artifact": {
+      "sha256": "bef7de861d1882556943794a1c652a3e10650b562165f5c9761b324512f425cf",
+      "size_bytes": 42779,
+      "feature_count": 9,
+      "geometry_valid": true,
+      "invalid_geometry_count": 0,
+      "crs": "EPSG:4326",
+      "bbox": [
+        88.0,
+        20.707404531387606,
+        93.0,
+        27.0
+      ],
+      "attribution": "Natural Earth (public domain); no attribution required, credit is customary"
+    },
+    "source": {
+      "source_url": "https://www.naturalearthdata.com/",
+      "acquisition_timestamp": "2026-12-21T03:24:44.739893+00:00",
+      "access_date": "2026-12-21",
+      "snapshot_date": null,
+      "acquisition_method": "Mission 026 acquisition script; raw bytes preserved outside the repository"
+    },
+    "legal_review_status": "pending_human_curator",
+    "technical_qualification": "candidate geometry and provenance recorded; curator must register and request admission"
+  }
+}

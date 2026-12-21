@@ -44,6 +44,17 @@ Statuses reflect recorded evidence, not implementation intent. See
 | 500 000-feature profile | Mission 019 re-run passed ceilings: staging 242.3 s / 753 MB peak, bbox p95 101 ms, attribute p95 55 ms, join p95 82 ms, tile p95 1 034 ms; 0 failures. Staging time/memory and tile latency remain limits (Mission 016 reference; V-203/V-234/V-251) |
 | Mission 021 Docker build/health/backup-restore verification | Mission 022 re-ran the stack: backend/worker/migrate images built, migrations at `0019`, backend/worker/frontend/db healthy, proxy `/api/v1/health` and `/ready` 200 after frontend restart, synthetic ingestion/guard/processing smoke passed. Docker frontend image rebuild stalled at `npm ci`; existing healthy frontend image was kept. No backup/restore was needed because no schema or storage structure changed (V-260 closed for stack check; full clean frontend rebuild remains a note) |
 
+## Mission 026 real-world acquisition and licensed exports
+
+| Capability | State | Note |
+|---|---|---|
+| Free-source candidate acquisition (OSM, geoBoundaries, Natural Earth) with raw bytes outside Git, SHA-256, bbox, extraction parameters and prepared candidate payloads | Implemented (downloaded/prepared only) | `mission026_acquire.py`: 7 acquired, 0 failed; `docs/quality/mission-026-acquisition-record.json`; no candidate registered, approved, ingested, published or exportable |
+| Metadata-derived structured attribution across catalogue, layers, feature inspection, download headers and map export | Implemented and synthetic-tested | `catalog/attribution.py`; OSM/ODbL contributor text, licence/source/snapshot fields, multi-source list, synthetic notice; missing metadata stays null |
+| Licence-gated asset download (`original`, GeoJSON, CSV) with checksum/limits/provenance headers | Implemented and synthetic-tested | `GET /assets/{id}/download`; effective `public_download` only, override can narrow; generated GeoTIFF refused, original GeoTIFF bytes allowed when licensed; synchronous export limits 100 MB / 50,000 features |
+| Print-ready SVG map export of permitted vector layers | Implemented and synthetic-tested | `POST /map-exports/`; published EPSG:4326 vector layers only, no basemap; refuses whole export if any layer lacks `public_download`; raster map export not implemented |
+| Catalogue download availability and attribution display | Implemented; frontend tests pass; Docker/browser result in Mission 026 report | "Open access" access label, separate Download column/status/reason, licence/source links, attribution text, asset links only when downloadable |
+| Real Khulna ingestion, publication, map visualization and analysis | Blocked | No human licence/permission approval; ODbL-1.0/CC-BY-3.0-IGO/Natural Earth `unreviewed`; boundary discrepancy unresolved; V-02 vertical limitation open |
+
 ## Experimental
 
 | Capability | Note |

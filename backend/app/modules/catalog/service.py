@@ -12,12 +12,14 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
+from typing import Any
 
 from sqlalchemy import Select, and_, exists, false, func, or_, select, true
 from sqlalchemy.orm import Session, aliased
 
 from app.core.errors import AppError, ErrorCode, NotFoundError, ValidationError
 from app.core.pagination import decode_cursor, encode_cursor
+from app.modules.catalog.attribution import build_attribution
 from app.modules.catalog.models import (
     ASSET_ROLES,
     DATASET_DOMAINS,
@@ -30,6 +32,8 @@ from app.modules.catalog.models import (
 )
 from app.modules.catalog.schemas import (
     AssetOut,
+    AttributionOut,
+    AvailabilityOut,
     DatasetDetailOut,
     DatasetListOut,
     DatasetSummaryOut,
@@ -243,6 +247,7 @@ def _version_out(version: DatasetVersion) -> VersionOut:
         access_route=version.access_route,
         delta_terrain_caution=version.delta_terrain_caution,
         quality_summary=version.quality_summary,
+        source_url=version.source_url,
     )
 
 
@@ -270,7 +275,54 @@ def _publisher_out(session: Session, publisher_id: uuid.UUID | None) -> Publishe
     return PublisherOut(name=publisher.name, acronym=publisher.acronym, url=publisher.url)
 
 
+def _effective_for(session: Session, dataset: Dataset, version: DatasetVersion):
+    overrides = {
+        row.action: row.allowed
+        for row in session.scalars(
+            select(VersionPermission).where(
+                VersionPermission.dataset_version_id == version.id
+            )
+        ).all()
+    }
+    defaults = (
+        {
+            row.action: row.allowed
+            for row in session.scalars(
+                select(LicensePermission).where(
+                    LicensePermission.license_id == dataset.license_id
+                )
+            ).all()
+        }
+        if dataset.license_id
+        else {}
+    )
+    return effective_permissions(version_overrides=overrides, licence_defaults=defaults)
+
+
+def _availability(resolved: dict[str, Any]) -> AvailabilityOut:
+    download = resolved[DataAction.PUBLIC_DOWNLOAD.value]
+    reason = None
+    if not download.allowed:
+        reason = download.condition or download.source
+    return AvailabilityOut(
+        viewable=True,
+        public=bool(resolved[DataAction.PUBLIC_VIEW.value].allowed),
+        analyzable=bool(resolved[DataAction.INTERNAL_ANALYSIS.value].allowed),
+        downloadable=bool(download.allowed),
+        redistributable=bool(resolved[DataAction.REDISTRIBUTION.value].allowed),
+        download_reason=reason,
+        note=(
+            "Download availability is a separate licence permission from viewing "
+            "or analysis; the access route label does not grant download rights."
+        ),
+    )
+
+
 def _summary(session: Session, dataset: Dataset, version: DatasetVersion | None) -> DatasetSummaryOut:
+    attribution = build_attribution(session, dataset, version)
+    availability = None
+    if version is not None:
+        availability = _availability(_effective_for(session, dataset, version))
     return DatasetSummaryOut(
         slug=dataset.slug,
         title=dataset.title,
@@ -281,6 +333,8 @@ def _summary(session: Session, dataset: Dataset, version: DatasetVersion | None)
         current_version=version.version_label if version else None,
         access_route=version.access_route if version else None,
         updated_at=dataset.updated_at,
+        availability=availability,
+        attribution=AttributionOut(**attribution),
     )
 
 
@@ -437,6 +491,7 @@ def list_assets(session: Session, slug: str, label: str, actor: Actor | None) ->
     )
     return [
         AssetOut(
+            id=item.id,
             role=item.role,
             filename=item.filename,
             format=item.format,

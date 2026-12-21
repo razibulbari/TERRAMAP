@@ -1,0 +1,833 @@
+{
+  "mission": "026",
+  "generated_at": "2026-12-21T03:25:11.551750+00:00",
+  "access_date": "2026-12-21",
+  "data_root": "D:\\Development\\terramap-m026-data",
+  "policy": "Raw downloads and candidates are kept outside Git. Nothing was approved, ingested or published.",
+  "licence_summary": {
+    "ODbL-1.0": {
+      "name": "Open Database License 1.0",
+      "url": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "attribution": "© OpenStreetMap contributors",
+      "review_status": "unreviewed",
+      "redistribution": "Share-alike and attribution obligations apply to adapted databases; a human curator must decide. TERRAMAP keeps public_download/redistribution denied."
+    },
+    "CC-BY-3.0-IGO": {
+      "name": "Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+      "url": "https://creativecommons.org/licenses/by/3.0/igo/",
+      "attribution": "© Bangladesh Bureau of Statistics (BBS), OCHA ROAP; geoBoundaries; CC BY 3.0 IGO",
+      "review_status": "unreviewed",
+      "redistribution": "Attribution required; check the provider's current terms. TERRAMAP keeps download permissions denied until curator review."
+    },
+    "PUBLIC-DOMAIN-NATURAL-EARTH": {
+      "name": "Natural Earth public domain",
+      "url": "https://www.naturalearthdata.com/about/terms-of-use/",
+      "attribution": "Natural Earth (public domain); no attribution required, credit is customary",
+      "review_status": "unreviewed",
+      "redistribution": "Public domain; TERRAMAP still keeps permissions denied until curator review."
+    }
+  },
+  "sources": [
+    {
+      "source_id": "M026-OSM-WATER-PARK-PILOT",
+      "dataset_name": "OpenStreetMap water bodies and parks in Khulna pilot bbox",
+      "publisher": "OpenStreetMap contributors",
+      "source_url": "https://api.openstreetmap.org/api/0.6/map?bbox=89.550,22.810,89.565,22.820",
+      "download_url": "https://api.openstreetmap.org/api/0.6/map?bbox=89.550,22.810,89.565,22.820",
+      "acquisition_timestamp": "2026-12-21T03:24:44.739893+00:00",
+      "access_date": "2026-12-21",
+      "dataset_version_or_snapshot_date": null,
+      "geographic_extent": "requested bbox recorded in extraction; candidate bbox below",
+      "licence_identifier": "ODbL-1.0",
+      "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "licence_name": "Open Database License 1.0",
+      "licence_review_status": "unreviewed",
+      "attribution_requirements": "© OpenStreetMap contributors",
+      "redistribution_restrictions": "Share-alike and attribution obligations apply to adapted databases; a human curator must decide. TERRAMAP keeps public_download/redistribution denied.",
+      "original_file_format": "OSM API 0.6 XML",
+      "raw_file": "D:\\Development\\terramap-m026-data\\raw\\M026-OSM-WATER-PARK-PILOT\\osm-pilot-2026-12-21.osm.xml",
+      "raw_relative_path": "outside-repo:raw/M026-OSM-WATER-PARK-PILOT/osm-pilot-2026-12-21.osm.xml",
+      "raw_size_bytes": 7830996,
+      "raw_sha256": "dbec3cc1b6f5c579d52db679a29e1cdeae8d9db6a54fd241de50accd72663fac",
+      "crs": "EPSG:4326",
+      "extraction_parameters": "closed ways natural=water or leisure=park wholly inside bbox (89.55, 22.81, 89.565, 22.82); boundary ways excluded; 4 skipped",
+      "required_human_approvals": [
+        "licence ODbL-1.0 / CC-BY-3.0-IGO / public domain review by a human curator",
+        "permission selection for internal_view, internal_analysis, public_view, public_download, redistribution",
+        "candidate registration, admission approval and publication (not done by the acquisition script)"
+      ],
+      "raw_note": "OSM XML root carries copyright, attribution URL and ODbL URL; edit timestamps are not survey observation dates.",
+      "ingested": false,
+      "approved": false,
+      "published": false,
+      "source_bounds": {
+        "minlat": "22.8100000",
+        "minlon": "89.5500000",
+        "maxlat": "22.8200000",
+        "maxlon": "89.5650000"
+      },
+      "root_metadata": {
+        "version": "0.6",
+        "generator": "openstreetmap-cgimap 2.1.1 (2573353 spike-06.openstreetmap.org)",
+        "copyright": "OpenStreetMap and contributors",
+        "attribution": "http://www.openstreetmap.org/copyright",
+        "license": "http://opendatacommons.org/licenses/odbl/1-0/"
+      },
+      "candidate": {
+        "feature_count": 5,
+        "invalid_geometry_count": 0,
+        "invalid_geometries": [],
+        "geometry_valid": true,
+        "bbox": [
+          89.550509,
+          22.8112312,
+          89.5638559,
+          22.8173958
+        ],
+        "dataset_slug": "khulna-osm-water-parks-snapshot",
+        "version_label": "snapshot-2026-12-21",
+        "candidate_path": "D:\\Development\\terramap-m026-data\\candidates\\khulna-osm-water-parks-snapshot\\snapshot-2026-12-21\\khulna-osm-water-parks-snapshot-snapshot-2026-12-21.geojson",
+        "candidate_relative_path": "outside-repo:candidates/khulna-osm-water-parks-snapshot/snapshot-2026-12-21/khulna-osm-water-parks-snapshot-snapshot-2026-12-21.geojson",
+        "candidate_sha256": "746815f087f521f9f9b9ae0888d3e7eb87161ce265fddb1f7aa85d6a2ad52f56",
+        "candidate_size_bytes": 2761,
+        "crs": "EPSG:4326"
+      },
+      "feature_groups": {
+        "park": 2,
+        "water": 3
+      }
+    },
+    {
+      "source_id": "M026-OSM-KHULNA-CITY",
+      "dataset_name": "OpenStreetMap Khulna city water, parks, roads, waterways, land use and settlements",
+      "publisher": "OpenStreetMap contributors",
+      "source_url": "https://overpass.kumi.systems/api/interpreter (preserved raw response)",
+      "download_url": "https://overpass.kumi.systems/api/interpreter (preserved raw response)",
+      "acquisition_timestamp": "2026-12-21T03:24:44.739893+00:00",
+      "access_date": "2026-12-21",
+      "dataset_version_or_snapshot_date": "2026-12-21T03:19:57Z",
+      "geographic_extent": "requested bbox recorded in extraction; candidate bbox below",
+      "licence_identifier": "ODbL-1.0",
+      "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "licence_name": "Open Database License 1.0",
+      "licence_review_status": "unreviewed",
+      "attribution_requirements": "© OpenStreetMap contributors",
+      "redistribution_restrictions": "Share-alike and attribution obligations apply to adapted databases; a human curator must decide. TERRAMAP keeps public_download/redistribution denied.",
+      "original_file_format": "Overpass API JSON (out geom)",
+      "raw_file": "D:\\Development\\terramap-m026-data\\raw\\M026-OSM-KHULNA-CITY\\overpass-khulna-city-2026-12-21.json",
+      "raw_relative_path": "outside-repo:raw/M026-OSM-KHULNA-CITY/overpass-khulna-city-2026-12-21.json",
+      "raw_size_bytes": 1815151,
+      "raw_sha256": "6a3432d2d1dc7f8989a65e44c15f593c475b08fff2c0b0063ca234b7acec23ff",
+      "crs": "EPSG:4326",
+      "extraction_parameters": "bbox (89.53, 22.8, 89.58, 22.85); ways natural=water, leisure=park, landuse in forest/grass/meadow/recreation_ground, waterway, highway; nodes place; relations excluded; 1 elements skipped; Overpass data timestamp 2026-12-21T03:19:57Z",
+      "required_human_approvals": [
+        "licence ODbL-1.0 / CC-BY-3.0-IGO / public domain review by a human curator",
+        "permission selection for internal_view, internal_analysis, public_view, public_download, redistribution",
+        "candidate registration, admission approval and publication (not done by the acquisition script)"
+      ],
+      "raw_note": "Overpass response copyright/attribution/license fields preserved in raw JSON; OSM timestamps are data vintage, not surveys.",
+      "ingested": false,
+      "approved": false,
+      "published": false,
+      "overpass_generator": "Overpass API 0.7.62.11 87bfad18",
+      "overpass_osm3s": {
+        "timestamp_osm_base": "2026-12-21T03:19:57Z",
+        "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+      },
+      "candidate": {
+        "feature_count": 1920,
+        "invalid_geometry_count": 0,
+        "invalid_geometries": [],
+        "geometry_valid": true,
+        "bbox": [
+          89.53,
+          22.8,
+          89.58,
+          22.85
+        ],
+        "dataset_slug": "khulna-osm-city-water-parks-roads",
+        "version_label": "snapshot-2026-12-21",
+        "candidate_path": "D:\\Development\\terramap-m026-data\\candidates\\khulna-osm-city-water-parks-roads\\snapshot-2026-12-21\\khulna-osm-city-water-parks-roads-snapshot-2026-12-21.geojson",
+        "candidate_relative_path": "outside-repo:candidates/khulna-osm-city-water-parks-roads/snapshot-2026-12-21/khulna-osm-city-water-parks-roads-snapshot-2026-12-21.geojson",
+        "candidate_sha256": "74aed5f3fb1e1995b2fedbe257c739f1066f2cf0b847386bd97412b67660df3a",
+        "candidate_size_bytes": 810166,
+        "crs": "EPSG:4326"
+      },
+      "feature_groups": {
+        "settlement": 29,
+        "road": 1549,
+        "water": 315,
+        "waterway": 13,
+        "landuse": 7,
+        "park": 7
+      }
+    },
+    {
+      "source_id": "M026-GEOBOUNDARIES-BGD-ADM2",
+      "dataset_name": "geoBoundaries gbOpen Bangladesh ADM2 (Khulna subset)",
+      "publisher": "geoBoundaries; source: Bangladesh Bureau of Statistics (BBS), OCHA ROAP",
+      "source_url": "https://www.geoboundaries.org/api/current/gbOpen/BGD/ADM2/",
+      "download_url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/BGD/ADM2/geoBoundaries-BGD-ADM2.geojson",
+      "acquisition_timestamp": "2026-12-21T03:24:44.739893+00:00",
+      "access_date": "2026-12-21",
+      "dataset_version_or_snapshot_date": "2020",
+      "geographic_extent": "requested bbox recorded in extraction; candidate bbox below",
+      "licence_identifier": "CC-BY-3.0-IGO",
+      "licence_url": "https://creativecommons.org/licenses/by/3.0/igo/",
+      "licence_name": "Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+      "licence_review_status": "unreviewed",
+      "attribution_requirements": "© Bangladesh Bureau of Statistics (BBS), OCHA ROAP; geoBoundaries; CC BY 3.0 IGO",
+      "redistribution_restrictions": "Attribution required; check the provider's current terms. TERRAMAP keeps download permissions denied until curator review.",
+      "original_file_format": "GeoJSON",
+      "raw_file": "D:\\Development\\terramap-m026-data\\raw\\M026-GEOBOUNDARIES-BGD-ADM2\\geoBoundaries-BGD-ADM2.geojson",
+      "raw_relative_path": "outside-repo:raw/M026-GEOBOUNDARIES-BGD-ADM2/geoBoundaries-BGD-ADM2.geojson",
+      "raw_size_bytes": 46553859,
+      "raw_sha256": "793fc0b2afcc3310d85777a7cc71ec6e9c0ca4cd24fd9c1695956257f46086e5",
+      "crs": "EPSG:4326",
+      "extraction_parameters": "Selected features whose shapeName contains 'Khulna' from 64 national ADM2 features; national file preserved raw; no boundary qualification claimed",
+      "required_human_approvals": [
+        "licence ODbL-1.0 / CC-BY-3.0-IGO / public domain review by a human curator",
+        "permission selection for internal_view, internal_analysis, public_view, public_download, redistribution",
+        "candidate registration, admission approval and publication (not done by the acquisition script)"
+      ],
+      "raw_note": "The geoBoundaries API reports boundaryLicense as CC BY 3.0 IGO. The Khulna boundary remains unqualified; 9+1 vs 9+5 is not resolved by this download.",
+      "ingested": false,
+      "approved": false,
+      "published": false,
+      "api_metadata": {
+        "boundaryName": "Bangladesh",
+        "boundaryISO": "BGD",
+        "boundaryType": "ADM2",
+        "boundaryYearRepresented": "2020",
+        "boundaryLicense": "Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+        "boundarySource": "Bangladesh Bureau of Statistics (BBS), OCHA ROAP",
+        "boundarySourceURL": "https://data.humdata.org/dataset/administrative-boundaries-of-bangladesh-as-of-2015",
+        "admUnitCount": "64",
+        "gjDownloadURL": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/BGD/ADM2/geoBoundaries-BGD-ADM2.geojson"
+      },
+      "national_feature_count": 64,
+      "selected_features": [
+        {
+          "shapeName": "Khulna",
+          "shapeID": "16705992B21968895988188",
+          "shapeISO": "",
+          "shapeType": "ADM2"
+        }
+      ],
+      "candidate": {
+        "feature_count": 1,
+        "invalid_geometry_count": 0,
+        "invalid_geometries": [],
+        "geometry_valid": true,
+        "bbox": [
+          89.23417499900006,
+          21.696032901000024,
+          89.75244155100006,
+          23.010176329000046
+        ],
+        "dataset_slug": "khulna-geoboundaries-adm2",
+        "version_label": "gbOpen-BGD-ADM2-2026-12-21",
+        "candidate_path": "D:\\Development\\terramap-m026-data\\candidates\\khulna-geoboundaries-adm2\\gbOpen-BGD-ADM2-2026-12-21\\khulna-geoboundaries-adm2-gbOpen-BGD-ADM2-2026-12-21.geojson",
+        "candidate_relative_path": "outside-repo:candidates/khulna-geoboundaries-adm2/gbOpen-BGD-ADM2-2026-12-21/khulna-geoboundaries-adm2-gbOpen-BGD-ADM2-2026-12-21.geojson",
+        "candidate_sha256": "a396ac7c813af7ba3f59561540fa255d2e3524d86be5118835bf0228302b922f",
+        "candidate_size_bytes": 925459,
+        "crs": "EPSG:4326"
+      }
+    },
+    {
+      "source_id": "M026-GEOBOUNDARIES-BGD-ADM3",
+      "dataset_name": "geoBoundaries gbOpen Bangladesh ADM3 (Khulna subset)",
+      "publisher": "geoBoundaries; source: Bangladesh Bureau of Statistics (BBS), OCHA ROAP",
+      "source_url": "https://www.geoboundaries.org/api/current/gbOpen/BGD/ADM3/",
+      "download_url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/BGD/ADM3/geoBoundaries-BGD-ADM3.geojson",
+      "acquisition_timestamp": "2026-12-21T03:24:44.739893+00:00",
+      "access_date": "2026-12-21",
+      "dataset_version_or_snapshot_date": "2020",
+      "geographic_extent": "requested bbox recorded in extraction; candidate bbox below",
+      "licence_identifier": "CC-BY-3.0-IGO",
+      "licence_url": "https://creativecommons.org/licenses/by/3.0/igo/",
+      "licence_name": "Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+      "licence_review_status": "unreviewed",
+      "attribution_requirements": "© Bangladesh Bureau of Statistics (BBS), OCHA ROAP; geoBoundaries; CC BY 3.0 IGO",
+      "redistribution_restrictions": "Attribution required; check the provider's current terms. TERRAMAP keeps download permissions denied until curator review.",
+      "original_file_format": "GeoJSON",
+      "raw_file": "D:\\Development\\terramap-m026-data\\raw\\M026-GEOBOUNDARIES-BGD-ADM3\\geoBoundaries-BGD-ADM3.geojson",
+      "raw_relative_path": "outside-repo:raw/M026-GEOBOUNDARIES-BGD-ADM3/geoBoundaries-BGD-ADM3.geojson",
+      "raw_size_bytes": 124736352,
+      "raw_sha256": "6938a8a7100ffd19934f34f785c2508b1729c1484f2df61563ed166155006ef2",
+      "crs": "EPSG:4326",
+      "extraction_parameters": "Selected features whose shapeName contains 'Khulna' from 544 national ADM3 features; national file preserved raw; no boundary qualification claimed",
+      "required_human_approvals": [
+        "licence ODbL-1.0 / CC-BY-3.0-IGO / public domain review by a human curator",
+        "permission selection for internal_view, internal_analysis, public_view, public_download, redistribution",
+        "candidate registration, admission approval and publication (not done by the acquisition script)"
+      ],
+      "raw_note": "The geoBoundaries API reports boundaryLicense as CC BY 3.0 IGO. The Khulna boundary remains unqualified; 9+1 vs 9+5 is not resolved by this download.",
+      "ingested": false,
+      "approved": false,
+      "published": false,
+      "api_metadata": {
+        "boundaryName": "Bangladesh",
+        "boundaryISO": "BGD",
+        "boundaryType": "ADM3",
+        "boundaryYearRepresented": "2020",
+        "boundaryLicense": "Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+        "boundarySource": "Bangladesh Bureau of Statistics (BBS), OCHA ROAP",
+        "boundarySourceURL": "https://data.humdata.org/dataset/administrative-boundaries-of-bangladesh-as-of-2015",
+        "admUnitCount": "544",
+        "gjDownloadURL": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/BGD/ADM3/geoBoundaries-BGD-ADM3.geojson"
+      },
+      "national_feature_count": 544,
+      "selected_features": [
+        {
+          "shapeName": "Khulna Sadar",
+          "shapeID": "5055444B15799752378337",
+          "shapeISO": "",
+          "shapeType": "ADM3"
+        }
+      ],
+      "khulna_adm3_names": [
+        "Khulna Sadar"
+      ],
+      "candidate": {
+        "feature_count": 1,
+        "invalid_geometry_count": 0,
+        "invalid_geometries": [],
+        "geometry_valid": true,
+        "bbox": [
+          89.54045776100008,
+          22.769113643000026,
+          89.58493129700008,
+          22.83355072100005
+        ],
+        "dataset_slug": "khulna-geoboundaries-adm3",
+        "version_label": "gbOpen-BGD-ADM3-2026-12-21",
+        "candidate_path": "D:\\Development\\terramap-m026-data\\candidates\\khulna-geoboundaries-adm3\\gbOpen-BGD-ADM3-2026-12-21\\khulna-geoboundaries-adm3-gbOpen-BGD-ADM3-2026-12-21.geojson",
+        "candidate_relative_path": "outside-repo:candidates/khulna-geoboundaries-adm3/gbOpen-BGD-ADM3-2026-12-21/khulna-geoboundaries-adm3-gbOpen-BGD-ADM3-2026-12-21.geojson",
+        "candidate_sha256": "f20397346a2f02a6b8ac6676e16594cf5acd9f67597c8f9e794a508c51f36b9a",
+        "candidate_size_bytes": 33895,
+        "crs": "EPSG:4326"
+      }
+    },
+    {
+      "source_id": "M026-NATURAL-EARTH-RIVERS",
+      "dataset_name": "Natural Earth 10m rivers and lake centerlines (Khulna bbox subset)",
+      "publisher": "Natural Earth (naturalearthdata.com)",
+      "source_url": "https://www.naturalearthdata.com/",
+      "download_url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_rivers_lake_centerlines.geojson",
+      "acquisition_timestamp": "2026-12-21T03:24:44.739893+00:00",
+      "access_date": "2026-12-21",
+      "dataset_version_or_snapshot_date": null,
+      "geographic_extent": "requested bbox recorded in extraction; candidate bbox below",
+      "licence_identifier": "PUBLIC-DOMAIN-NATURAL-EARTH",
+      "licence_url": "https://www.naturalearthdata.com/about/terms-of-use/",
+      "licence_name": "Natural Earth public domain",
+      "licence_review_status": "unreviewed",
+      "attribution_requirements": "Natural Earth (public domain); no attribution required, credit is customary",
+      "redistribution_restrictions": "Public domain; TERRAMAP still keeps permissions denied until curator review.",
+      "original_file_format": "GeoJSON (Natural Earth vector repository)",
+      "raw_file": "D:\\Development\\terramap-m026-data\\raw\\M026-NATURAL-EARTH-RIVERS\\ne_10m_rivers_lake_centerlines.geojson",
+      "raw_relative_path": "outside-repo:raw/M026-NATURAL-EARTH-RIVERS/ne_10m_rivers_lake_centerlines.geojson",
+      "raw_size_bytes": 7307743,
+      "raw_sha256": "bb854a900ecbd3b408df46d5e16e3e0f974ba55993f9d8b5c26e855273c0905a",
+      "crs": "EPSG:4326",
+      "extraction_parameters": "Bangladesh reference bbox (88.0, 20.5, 93.0, 27.0); features filtered and clipped to bbox; 9 of 1455 features selected; national reference subset, not a Khulna boundary",
+      "required_human_approvals": [
+        "licence ODbL-1.0 / CC-BY-3.0-IGO / public domain review by a human curator",
+        "permission selection for internal_view, internal_analysis, public_view, public_download, redistribution",
+        "candidate registration, admission approval and publication (not done by the acquisition script)"
+      ],
+      "raw_note": "Natural Earth terms of use state public domain; no attribution required. Vector GeoJSON from the official nvkelso/natural-earth-vector repository.",
+      "ingested": false,
+      "approved": false,
+      "published": false,
+      "national_feature_count": 1455,
+      "candidate": {
+        "feature_count": 9,
+        "invalid_geometry_count": 0,
+        "invalid_geometries": [],
+        "geometry_valid": true,
+        "bbox": [
+          88.0,
+          20.707404531387606,
+          93.0,
+          27.0
+        ],
+        "dataset_slug": "khulna-natural-earth-rivers",
+        "version_label": "natural-earth-10m-rivers-2026-12-21",
+        "candidate_path": "D:\\Development\\terramap-m026-data\\candidates\\khulna-natural-earth-rivers\\natural-earth-10m-rivers-2026-12-21\\khulna-natural-earth-rivers-natural-earth-10m-rivers-2026-12-21.geojson",
+        "candidate_relative_path": "outside-repo:candidates/khulna-natural-earth-rivers/natural-earth-10m-rivers-2026-12-21/khulna-natural-earth-rivers-natural-earth-10m-rivers-2026-12-21.geojson",
+        "candidate_sha256": "bef7de861d1882556943794a1c652a3e10650b562165f5c9761b324512f425cf",
+        "candidate_size_bytes": 42779,
+        "crs": "EPSG:4326"
+      }
+    },
+    {
+      "source_id": "M026-NATURAL-EARTH-LAKES",
+      "dataset_name": "Natural Earth 10m lakes (Khulna bbox subset)",
+      "publisher": "Natural Earth (naturalearthdata.com)",
+      "source_url": "https://www.naturalearthdata.com/",
+      "download_url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_lakes.geojson",
+      "acquisition_timestamp": "2026-12-21T03:24:44.739893+00:00",
+      "access_date": "2026-12-21",
+      "dataset_version_or_snapshot_date": null,
+      "geographic_extent": "requested bbox recorded in extraction; candidate bbox below",
+      "licence_identifier": "PUBLIC-DOMAIN-NATURAL-EARTH",
+      "licence_url": "https://www.naturalearthdata.com/about/terms-of-use/",
+      "licence_name": "Natural Earth public domain",
+      "licence_review_status": "unreviewed",
+      "attribution_requirements": "Natural Earth (public domain); no attribution required, credit is customary",
+      "redistribution_restrictions": "Public domain; TERRAMAP still keeps permissions denied until curator review.",
+      "original_file_format": "GeoJSON (Natural Earth vector repository)",
+      "raw_file": "D:\\Development\\terramap-m026-data\\raw\\M026-NATURAL-EARTH-LAKES\\ne_10m_lakes.geojson",
+      "raw_relative_path": "outside-repo:raw/M026-NATURAL-EARTH-LAKES/ne_10m_lakes.geojson",
+      "raw_size_bytes": 5043554,
+      "raw_sha256": "2d036f53dedec578001c5c30c2959ee7d4eebc1306900fa4367c49929ec8f2d9",
+      "crs": "EPSG:4326",
+      "extraction_parameters": "Bangladesh reference bbox (88.0, 20.5, 93.0, 27.0); features filtered and clipped to bbox; 2 of 1355 features selected; national reference subset, not a Khulna boundary",
+      "required_human_approvals": [
+        "licence ODbL-1.0 / CC-BY-3.0-IGO / public domain review by a human curator",
+        "permission selection for internal_view, internal_analysis, public_view, public_download, redistribution",
+        "candidate registration, admission approval and publication (not done by the acquisition script)"
+      ],
+      "raw_note": "Natural Earth terms of use state public domain; no attribution required. Vector GeoJSON from the official nvkelso/natural-earth-vector repository.",
+      "ingested": false,
+      "approved": false,
+      "published": false,
+      "national_feature_count": 1355,
+      "candidate": {
+        "feature_count": 2,
+        "invalid_geometry_count": 0,
+        "invalid_geometries": [],
+        "geometry_valid": true,
+        "bbox": [
+          90.937472,
+          22.470399,
+          92.387804,
+          24.37052
+        ],
+        "dataset_slug": "khulna-natural-earth-lakes",
+        "version_label": "natural-earth-10m-lakes-2026-12-21",
+        "candidate_path": "D:\\Development\\terramap-m026-data\\candidates\\khulna-natural-earth-lakes\\natural-earth-10m-lakes-2026-12-21\\khulna-natural-earth-lakes-natural-earth-10m-lakes-2026-12-21.geojson",
+        "candidate_relative_path": "outside-repo:candidates/khulna-natural-earth-lakes/natural-earth-10m-lakes-2026-12-21/khulna-natural-earth-lakes-natural-earth-10m-lakes-2026-12-21.geojson",
+        "candidate_sha256": "bb67156548128b0ba9693ec79eeed2dcd1afeb96620c9e509ac6e8de7e9b6211",
+        "candidate_size_bytes": 12416,
+        "crs": "EPSG:4326"
+      }
+    },
+    {
+      "source_id": "M026-NATURAL-EARTH-PLACES",
+      "dataset_name": "Natural Earth 10m populated places (Khulna bbox subset)",
+      "publisher": "Natural Earth (naturalearthdata.com)",
+      "source_url": "https://www.naturalearthdata.com/",
+      "download_url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_populated_places.geojson",
+      "acquisition_timestamp": "2026-12-21T03:24:44.739893+00:00",
+      "access_date": "2026-12-21",
+      "dataset_version_or_snapshot_date": null,
+      "geographic_extent": "requested bbox recorded in extraction; candidate bbox below",
+      "licence_identifier": "PUBLIC-DOMAIN-NATURAL-EARTH",
+      "licence_url": "https://www.naturalearthdata.com/about/terms-of-use/",
+      "licence_name": "Natural Earth public domain",
+      "licence_review_status": "unreviewed",
+      "attribution_requirements": "Natural Earth (public domain); no attribution required, credit is customary",
+      "redistribution_restrictions": "Public domain; TERRAMAP still keeps permissions denied until curator review.",
+      "original_file_format": "GeoJSON (Natural Earth vector repository)",
+      "raw_file": "D:\\Development\\terramap-m026-data\\raw\\M026-NATURAL-EARTH-PLACES\\ne_10m_populated_places.geojson",
+      "raw_relative_path": "outside-repo:raw/M026-NATURAL-EARTH-PLACES/ne_10m_populated_places.geojson",
+      "raw_size_bytes": 19359003,
+      "raw_sha256": "9b8e3de09048ef00dfc70357dbb9fa324493f214b5e0ae4daf1aa79a8d10116b",
+      "crs": "EPSG:4326",
+      "extraction_parameters": "Bangladesh reference bbox (88.0, 20.5, 93.0, 27.0); features filtered and clipped to bbox; 30 of 7342 features selected; national reference subset, not a Khulna boundary",
+      "required_human_approvals": [
+        "licence ODbL-1.0 / CC-BY-3.0-IGO / public domain review by a human curator",
+        "permission selection for internal_view, internal_analysis, public_view, public_download, redistribution",
+        "candidate registration, admission approval and publication (not done by the acquisition script)"
+      ],
+      "raw_note": "Natural Earth terms of use state public domain; no attribution required. Vector GeoJSON from the official nvkelso/natural-earth-vector repository.",
+      "ingested": false,
+      "approved": false,
+      "published": false,
+      "national_feature_count": 7342,
+      "candidate": {
+        "feature_count": 30,
+        "invalid_geometry_count": 0,
+        "invalid_geometries": [],
+        "geometry_valid": true,
+        "bbox": [
+          88.058335,
+          22.02567,
+          92.80001,
+          26.720422
+        ],
+        "dataset_slug": "khulna-natural-earth-places",
+        "version_label": "natural-earth-10m-places-2026-12-21",
+        "candidate_path": "D:\\Development\\terramap-m026-data\\candidates\\khulna-natural-earth-places\\natural-earth-10m-places-2026-12-21\\khulna-natural-earth-places-natural-earth-10m-places-2026-12-21.geojson",
+        "candidate_relative_path": "outside-repo:candidates/khulna-natural-earth-places/natural-earth-10m-places-2026-12-21/khulna-natural-earth-places-natural-earth-10m-places-2026-12-21.geojson",
+        "candidate_sha256": "9dce447a0ee036f7e7a6dd07d671c473eb4b4ef83e0167d6e6a80c8d361c4265",
+        "candidate_size_bytes": 79264,
+        "crs": "EPSG:4326"
+      }
+    }
+  ],
+  "candidate_payloads": [
+    {
+      "source_id": "M026-OSM-WATER-PARK-PILOT",
+      "provider": "OpenStreetMap contributors (OpenStreetMap API 0.6 map snapshot)",
+      "dataset_slug": "khulna-osm-water-parks-snapshot",
+      "version_label": "snapshot-2026-12-21",
+      "licence_code": "ODbL-1.0",
+      "expected_sha256": "746815f087f521f9f9b9ae0888d3e7eb87161ce265fddb1f7aa85d6a2ad52f56",
+      "file_size_bytes": 2761,
+      "source_url": "https://api.openstreetmap.org/api/0.6/map?bbox=89.550,22.810,89.565,22.820",
+      "observation_start": null,
+      "observation_end": null,
+      "observation_precision": "unknown",
+      "bbox_west": 89.550509,
+      "bbox_south": 22.8112312,
+      "bbox_east": 89.5638559,
+      "bbox_north": 22.8173958,
+      "allowed_actions": [
+        "internal_view",
+        "internal_analysis"
+      ],
+      "qualification_evidence": "docs/quality/mission-026-acquisition-record.json",
+      "description": "OSM water bodies and parks in the Khulna pilot bbox. Single snapshot; edit timestamps are not observation dates.",
+      "note": "Prepared candidate payload only. No admission requested; no licence or permission approved.",
+      "evidence": {
+        "artifact": {
+          "sha256": "746815f087f521f9f9b9ae0888d3e7eb87161ce265fddb1f7aa85d6a2ad52f56",
+          "size_bytes": 2761,
+          "feature_count": 5,
+          "geometry_valid": true,
+          "invalid_geometry_count": 0,
+          "crs": "EPSG:4326",
+          "bbox": [
+            89.550509,
+            22.8112312,
+            89.5638559,
+            22.8173958
+          ],
+          "attribution": "© OpenStreetMap contributors"
+        },
+        "source": {
+          "source_url": "https://api.openstreetmap.org/api/0.6/map?bbox=89.550,22.810,89.565,22.820",
+          "acquisition_timestamp": "2026-12-21T03:24:44.739893+00:00",
+          "access_date": "2026-12-21",
+          "snapshot_date": null,
+          "acquisition_method": "Mission 026 acquisition script; raw bytes preserved outside the repository"
+        },
+        "legal_review_status": "pending_human_curator",
+        "technical_qualification": "candidate geometry and provenance recorded; curator must register and request admission"
+      }
+    },
+    {
+      "source_id": "M026-OSM-KHULNA-CITY",
+      "provider": "OpenStreetMap contributors (Overpass API public extraction)",
+      "dataset_slug": "khulna-osm-city-water-parks-roads",
+      "version_label": "snapshot-2026-12-21",
+      "licence_code": "ODbL-1.0",
+      "expected_sha256": "74aed5f3fb1e1995b2fedbe257c739f1066f2cf0b847386bd97412b67660df3a",
+      "file_size_bytes": 810166,
+      "source_url": "https://overpass.kumi.systems/api/interpreter (preserved raw response)",
+      "observation_start": null,
+      "observation_end": null,
+      "observation_precision": "unknown",
+      "bbox_west": 89.53,
+      "bbox_south": 22.8,
+      "bbox_east": 89.58,
+      "bbox_north": 22.85,
+      "allowed_actions": [
+        "internal_view",
+        "internal_analysis"
+      ],
+      "qualification_evidence": "docs/quality/mission-026-acquisition-record.json",
+      "description": "OSM water bodies, parks, land use, waterways, roads and settlements in the Khulna city bbox. Single snapshot; not a boundary; no observation date.",
+      "note": "Prepared candidate payload only. No admission requested; no licence or permission approved.",
+      "evidence": {
+        "artifact": {
+          "sha256": "74aed5f3fb1e1995b2fedbe257c739f1066f2cf0b847386bd97412b67660df3a",
+          "size_bytes": 810166,
+          "feature_count": 1920,
+          "geometry_valid": true,
+          "invalid_geometry_count": 0,
+          "crs": "EPSG:4326",
+          "bbox": [
+            89.53,
+            22.8,
+            89.58,
+            22.85
+          ],
+          "attribution": "© OpenStreetMap contributors"
+        },
+        "source": {
+          "source_url": "https://overpass.kumi.systems/api/interpreter (preserved raw response)",
+          "acquisition_timestamp": "2026-12-21T03:24:44.739893+00:00",
+          "access_date": "2026-12-21",
+          "snapshot_date": null,
+          "acquisition_method": "Mission 026 acquisition script; raw bytes preserved outside the repository"
+        },
+        "legal_review_status": "pending_human_curator",
+        "technical_qualification": "candidate geometry and provenance recorded; curator must register and request admission"
+      }
+    },
+    {
+      "source_id": "M026-GEOBOUNDARIES-BGD-ADM2",
+      "provider": "geoBoundaries (Bangladesh Bureau of Statistics (BBS), OCHA ROAP)",
+      "dataset_slug": "khulna-geoboundaries-adm2",
+      "version_label": "gbOpen-BGD-ADM2-2026-12-21",
+      "licence_code": "CC-BY-3.0-IGO",
+      "expected_sha256": "a396ac7c813af7ba3f59561540fa255d2e3524d86be5118835bf0228302b922f",
+      "file_size_bytes": 925459,
+      "source_url": "https://www.geoboundaries.org/api/current/gbOpen/BGD/ADM2/",
+      "observation_start": null,
+      "observation_end": null,
+      "observation_precision": "unknown",
+      "bbox_west": 89.23417499900006,
+      "bbox_south": 21.696032901000024,
+      "bbox_east": 89.75244155100006,
+      "bbox_north": 23.010176329000046,
+      "allowed_actions": [
+        "internal_view",
+        "internal_analysis"
+      ],
+      "qualification_evidence": "docs/quality/mission-026-acquisition-record.json",
+      "description": "Khulna ADM2 boundary candidate from geoBoundaries gbOpen BGD. Boundary stays blocked pending hierarchy/licence qualification; not a mask or published boundary.",
+      "note": "Prepared candidate payload only. No admission requested; no licence or permission approved.",
+      "evidence": {
+        "artifact": {
+          "sha256": "a396ac7c813af7ba3f59561540fa255d2e3524d86be5118835bf0228302b922f",
+          "size_bytes": 925459,
+          "feature_count": 1,
+          "geometry_valid": true,
+          "invalid_geometry_count": 0,
+          "crs": "EPSG:4326",
+          "bbox": [
+            89.23417499900006,
+            21.696032901000024,
+            89.75244155100006,
+            23.010176329000046
+          ],
+          "attribution": "© Bangladesh Bureau of Statistics (BBS), OCHA ROAP; geoBoundaries; CC BY 3.0 IGO"
+        },
+        "source": {
+          "source_url": "https://www.geoboundaries.org/api/current/gbOpen/BGD/ADM2/",
+          "acquisition_timestamp": "2026-12-21T03:24:44.739893+00:00",
+          "access_date": "2026-12-21",
+          "snapshot_date": null,
+          "acquisition_method": "Mission 026 acquisition script; raw bytes preserved outside the repository"
+        },
+        "legal_review_status": "pending_human_curator",
+        "technical_qualification": "candidate geometry and provenance recorded; curator must register and request admission"
+      }
+    },
+    {
+      "source_id": "M026-GEOBOUNDARIES-BGD-ADM3",
+      "provider": "geoBoundaries (Bangladesh Bureau of Statistics (BBS), OCHA ROAP)",
+      "dataset_slug": "khulna-geoboundaries-adm3",
+      "version_label": "gbOpen-BGD-ADM3-2026-12-21",
+      "licence_code": "CC-BY-3.0-IGO",
+      "expected_sha256": "f20397346a2f02a6b8ac6676e16594cf5acd9f67597c8f9e794a508c51f36b9a",
+      "file_size_bytes": 33895,
+      "source_url": "https://www.geoboundaries.org/api/current/gbOpen/BGD/ADM3/",
+      "observation_start": null,
+      "observation_end": null,
+      "observation_precision": "unknown",
+      "bbox_west": 89.54045776100008,
+      "bbox_south": 22.769113643000026,
+      "bbox_east": 89.58493129700008,
+      "bbox_north": 22.83355072100005,
+      "allowed_actions": [
+        "internal_view",
+        "internal_analysis"
+      ],
+      "qualification_evidence": "docs/quality/mission-026-acquisition-record.json",
+      "description": "Khulna ADM3 boundary candidate from geoBoundaries gbOpen BGD. Boundary stays blocked pending hierarchy/licence qualification; not a mask or published boundary.",
+      "note": "Prepared candidate payload only. No admission requested; no licence or permission approved.",
+      "evidence": {
+        "artifact": {
+          "sha256": "f20397346a2f02a6b8ac6676e16594cf5acd9f67597c8f9e794a508c51f36b9a",
+          "size_bytes": 33895,
+          "feature_count": 1,
+          "geometry_valid": true,
+          "invalid_geometry_count": 0,
+          "crs": "EPSG:4326",
+          "bbox": [
+            89.54045776100008,
+            22.769113643000026,
+            89.58493129700008,
+            22.83355072100005
+          ],
+          "attribution": "© Bangladesh Bureau of Statistics (BBS), OCHA ROAP; geoBoundaries; CC BY 3.0 IGO"
+        },
+        "source": {
+          "source_url": "https://www.geoboundaries.org/api/current/gbOpen/BGD/ADM3/",
+          "acquisition_timestamp": "2026-12-21T03:24:44.739893+00:00",
+          "access_date": "2026-12-21",
+          "snapshot_date": null,
+          "acquisition_method": "Mission 026 acquisition script; raw bytes preserved outside the repository"
+        },
+        "legal_review_status": "pending_human_curator",
+        "technical_qualification": "candidate geometry and provenance recorded; curator must register and request admission"
+      }
+    },
+    {
+      "source_id": "M026-NATURAL-EARTH-RIVERS",
+      "provider": "Natural Earth (public domain)",
+      "dataset_slug": "khulna-natural-earth-rivers",
+      "version_label": "natural-earth-10m-rivers-2026-12-21",
+      "licence_code": "PUBLIC-DOMAIN-NATURAL-EARTH",
+      "expected_sha256": "bef7de861d1882556943794a1c652a3e10650b562165f5c9761b324512f425cf",
+      "file_size_bytes": 42779,
+      "source_url": "https://www.naturalearthdata.com/",
+      "observation_start": null,
+      "observation_end": null,
+      "observation_precision": "unknown",
+      "bbox_west": 88.0,
+      "bbox_south": 20.707404531387606,
+      "bbox_east": 93.0,
+      "bbox_north": 27.0,
+      "allowed_actions": [
+        "internal_view",
+        "internal_analysis"
+      ],
+      "qualification_evidence": "docs/quality/mission-026-acquisition-record.json",
+      "description": "Natural Earth 10m rivers and lake centerlines (Khulna bbox subset). Public-domain national reference layer clipped to the Bangladesh bbox; not an authoritative boundary.",
+      "note": "Prepared candidate payload only. No admission requested; no licence or permission approved.",
+      "evidence": {
+        "artifact": {
+          "sha256": "bef7de861d1882556943794a1c652a3e10650b562165f5c9761b324512f425cf",
+          "size_bytes": 42779,
+          "feature_count": 9,
+          "geometry_valid": true,
+          "invalid_geometry_count": 0,
+          "crs": "EPSG:4326",
+          "bbox": [
+            88.0,
+            20.707404531387606,
+            93.0,
+            27.0
+          ],
+          "attribution": "Natural Earth (public domain); no attribution required, credit is customary"
+        },
+        "source": {
+          "source_url": "https://www.naturalearthdata.com/",
+          "acquisition_timestamp": "2026-12-21T03:24:44.739893+00:00",
+          "access_date": "2026-12-21",
+          "snapshot_date": null,
+          "acquisition_method": "Mission 026 acquisition script; raw bytes preserved outside the repository"
+        },
+        "legal_review_status": "pending_human_curator",
+        "technical_qualification": "candidate geometry and provenance recorded; curator must register and request admission"
+      }
+    },
+    {
+      "source_id": "M026-NATURAL-EARTH-LAKES",
+      "provider": "Natural Earth (public domain)",
+      "dataset_slug": "khulna-natural-earth-lakes",
+      "version_label": "natural-earth-10m-lakes-2026-12-21",
+      "licence_code": "PUBLIC-DOMAIN-NATURAL-EARTH",
+      "expected_sha256": "bb67156548128b0ba9693ec79eeed2dcd1afeb96620c9e509ac6e8de7e9b6211",
+      "file_size_bytes": 12416,
+      "source_url": "https://www.naturalearthdata.com/",
+      "observation_start": null,
+      "observation_end": null,
+      "observation_precision": "unknown",
+      "bbox_west": 90.937472,
+      "bbox_south": 22.470399,
+      "bbox_east": 92.387804,
+      "bbox_north": 24.37052,
+      "allowed_actions": [
+        "internal_view",
+        "internal_analysis"
+      ],
+      "qualification_evidence": "docs/quality/mission-026-acquisition-record.json",
+      "description": "Natural Earth 10m lakes (Khulna bbox subset). Public-domain national reference layer clipped to the Bangladesh bbox; not an authoritative boundary.",
+      "note": "Prepared candidate payload only. No admission requested; no licence or permission approved.",
+      "evidence": {
+        "artifact": {
+          "sha256": "bb67156548128b0ba9693ec79eeed2dcd1afeb96620c9e509ac6e8de7e9b6211",
+          "size_bytes": 12416,
+          "feature_count": 2,
+          "geometry_valid": true,
+          "invalid_geometry_count": 0,
+          "crs": "EPSG:4326",
+          "bbox": [
+            90.937472,
+            22.470399,
+            92.387804,
+            24.37052
+          ],
+          "attribution": "Natural Earth (public domain); no attribution required, credit is customary"
+        },
+        "source": {
+          "source_url": "https://www.naturalearthdata.com/",
+          "acquisition_timestamp": "2026-12-21T03:24:44.739893+00:00",
+          "access_date": "2026-12-21",
+          "snapshot_date": null,
+          "acquisition_method": "Mission 026 acquisition script; raw bytes preserved outside the repository"
+        },
+        "legal_review_status": "pending_human_curator",
+        "technical_qualification": "candidate geometry and provenance recorded; curator must register and request admission"
+      }
+    },
+    {
+      "source_id": "M026-NATURAL-EARTH-PLACES",
+      "provider": "Natural Earth (public domain)",
+      "dataset_slug": "khulna-natural-earth-places",
+      "version_label": "natural-earth-10m-places-2026-12-21",
+      "licence_code": "PUBLIC-DOMAIN-NATURAL-EARTH",
+      "expected_sha256": "9dce447a0ee036f7e7a6dd07d671c473eb4b4ef83e0167d6e6a80c8d361c4265",
+      "file_size_bytes": 79264,
+      "source_url": "https://www.naturalearthdata.com/",
+      "observation_start": null,
+      "observation_end": null,
+      "observation_precision": "unknown",
+      "bbox_west": 88.058335,
+      "bbox_south": 22.02567,
+      "bbox_east": 92.80001,
+      "bbox_north": 26.720422,
+      "allowed_actions": [
+        "internal_view",
+        "internal_analysis"
+      ],
+      "qualification_evidence": "docs/quality/mission-026-acquisition-record.json",
+      "description": "Natural Earth 10m populated places (Khulna bbox subset). Public-domain national reference layer clipped to the Bangladesh bbox; not an authoritative boundary.",
+      "note": "Prepared candidate payload only. No admission requested; no licence or permission approved.",
+      "evidence": {
+        "artifact": {
+          "sha256": "9dce447a0ee036f7e7a6dd07d671c473eb4b4ef83e0167d6e6a80c8d361c4265",
+          "size_bytes": 79264,
+          "feature_count": 30,
+          "geometry_valid": true,
+          "invalid_geometry_count": 0,
+          "crs": "EPSG:4326",
+          "bbox": [
+            88.058335,
+            22.02567,
+            92.80001,
+            26.720422
+          ],
+          "attribution": "Natural Earth (public domain); no attribution required, credit is customary"
+        },
+        "source": {
+          "source_url": "https://www.naturalearthdata.com/",
+          "acquisition_timestamp": "2026-12-21T03:24:44.739893+00:00",
+          "access_date": "2026-12-21",
+          "snapshot_date": null,
+          "acquisition_method": "Mission 026 acquisition script; raw bytes preserved outside the repository"
+        },
+        "legal_review_status": "pending_human_curator",
+        "technical_qualification": "candidate geometry and provenance recorded; curator must register and request admission"
+      }
+    }
+  ],
+  "prepared_candidate_payload_paths": [
+    "docs/quality/mission-026-candidates/khulna-osm-water-parks-snapshot.json",
+    "docs/quality/mission-026-candidates/khulna-osm-city-water-parks-roads.json",
+    "docs/quality/mission-026-candidates/khulna-geoboundaries-adm2.json",
+    "docs/quality/mission-026-candidates/khulna-geoboundaries-adm3.json",
+    "docs/quality/mission-026-candidates/khulna-natural-earth-rivers.json",
+    "docs/quality/mission-026-candidates/khulna-natural-earth-lakes.json",
+    "docs/quality/mission-026-candidates/khulna-natural-earth-places.json"
+  ]
+}

@@ -75,6 +75,52 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
+export type BinaryDownload = {
+  blob: Blob;
+  filename: string;
+  sha256: string | null;
+  attribution: string | null;
+};
+
+async function requestBinary(path: string, init?: RequestInit): Promise<BinaryDownload> {
+  const method = (init?.method ?? "GET").toUpperCase();
+  const token = method === "GET" ? null : csrfToken();
+  let response: Response;
+  try {
+    response = await fetch(`${BASE}${path}`, {
+      credentials: "include",
+      headers: {
+        ...(init?.body ? { "Content-Type": "application/json" } : {}),
+        ...(token ? { "X-CSRF-Token": token } : {}),
+      },
+      ...init,
+    });
+  } catch {
+    throw new ApiError(0, "NETWORK_ERROR", "The API is not reachable.");
+  }
+  if (!response.ok) {
+    let problem: Problem = {};
+    try {
+      problem = (await response.json()) as Problem;
+    } catch {
+      problem = {};
+    }
+    throw new ApiError(
+      response.status,
+      problem.code ?? "UNKNOWN_ERROR",
+      problem.detail ?? problem.title ?? `Request failed with status ${response.status}.`,
+    );
+  }
+  const disposition = response.headers.get("content-disposition") ?? "";
+  const match = /filename="([^"]+)"/.exec(disposition);
+  return {
+    blob: await response.blob(),
+    filename: match?.[1] ?? "terramap-export",
+    sha256: response.headers.get("x-terramap-export-sha256"),
+    attribution: response.headers.get("x-terramap-attribution"),
+  };
+}
+
 export type Actor = { id: string; email: string; roles: string[]; is_service: boolean };
 export type Session = { actor: Actor; expires_at: string };
 
@@ -124,6 +170,56 @@ export type License = {
   review_status: string;
 };
 
+export type AttributionSource = {
+  source_title: string | null;
+  publisher: string | null;
+  licence_code: string | null;
+  licence_name: string | null;
+  licence_url: string | null;
+  source_url: string | null;
+  snapshot_date: string | null;
+  required_text: string | null;
+  modification_notice: string | null;
+};
+
+export type AttributionInfo = {
+  required: boolean;
+  text: string;
+  source_title: string | null;
+  publisher: string | null;
+  licence_code: string | null;
+  licence_name: string | null;
+  licence_url: string | null;
+  source_url: string | null;
+  snapshot_date: string | null;
+  modification_notice: string | null;
+  share_alike: boolean;
+  synthetic: boolean;
+  sources: AttributionSource[];
+};
+
+export type DatasetAvailability = {
+  viewable: boolean;
+  public: boolean;
+  analyzable: boolean;
+  downloadable: boolean;
+  redistributable: boolean;
+  download_reason: string | null;
+  note: string | null;
+};
+
+export type AssetSummary = {
+  id: string;
+  role: string;
+  filename: string;
+  format: string;
+  size_bytes: number;
+  sha256: string;
+  crs: string | null;
+  tile_id: string | null;
+  qualification_status: string;
+};
+
 export type DatasetSummary = {
   slug: string;
   title: string;
@@ -134,6 +230,8 @@ export type DatasetSummary = {
   current_version: string | null;
   access_route: string | null;
   updated_at: string;
+  availability?: DatasetAvailability | null;
+  attribution?: AttributionInfo | null;
 };
 
 export type DatasetVersion = {
@@ -152,6 +250,7 @@ export type DatasetVersion = {
   access_route: string;
   delta_terrain_caution: boolean;
   quality_summary: Record<string, unknown> | null;
+  source_url?: string | null;
 };
 
 export type DatasetDetail = DatasetSummary & {
@@ -225,6 +324,7 @@ export type MapLayer = {
     entries?: { label: string; color: string; value?: number }[];
   } | null;
   attribution: string | null;
+  attribution_info?: AttributionInfo | null;
   origin?: "source" | "derived" | null;
   operation?: string | null;
   feature_count?: number | null;
@@ -851,6 +951,15 @@ export const api = {
   datasets: (params: Record<string, string | number | undefined>) =>
     request<DatasetList>(`/datasets?${toQuery(params)}`),
   dataset: (slug: string) => request<DatasetDetail>(`/datasets/${slug}`),
+  assets: (slug: string, label: string) =>
+    request<AssetSummary[]>(`/datasets/${slug}/versions/${label}/assets`),
+  assetDownloadUrl: (assetId: string, format: "original" | "geojson" | "csv" = "original") =>
+    `${BASE}/assets/${assetId}/download?format=${format}`,
+  exportMap: (payload: { title: string; layers: string[]; bbox: number[] }) =>
+    requestBinary("/map-exports/", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
 
   layers: () => request<MapLayer[]>("/layers"),
   layerData: (slug: string) => request<MapLayerData>(`/layers/${slug}/data`),

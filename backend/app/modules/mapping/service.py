@@ -135,17 +135,16 @@ def _is_synthetic(licence: License | None) -> bool:
     return bool(licence and licence.code.upper().startswith("SYNTH"))
 
 
-def _attribution(session: Session, dataset: Dataset, licence: License | None) -> str | None:
-    parts: list[str] = []
-    if dataset.publisher_id is not None:
-        publisher = session.get(Publisher, dataset.publisher_id)
-        if publisher is not None:
-            parts.append(publisher.name)
-    if not parts:
-        parts.append(dataset.title)
-    if licence is not None:
-        parts.append(f"{licence.name} ({licence.code})")
-    return " — ".join(parts) if parts else None
+def _attribution(
+    session: Session,
+    dataset: Dataset,
+    licence: License | None,
+    version: DatasetVersion | None = None,
+) -> tuple[str | None, dict[str, Any]]:
+    from app.modules.catalog.attribution import attribution_text, build_attribution
+
+    info = build_attribution(session, dataset, version)
+    return attribution_text(info) or None, info
 
 
 def _resolve_source(
@@ -391,6 +390,7 @@ def _describe(
             legend = style.legend
 
     facts = _asset_facts(session, layer)
+    attribution_text_value, attribution_info = _attribution(session, dataset, licence, version)
     return MapLayerOut(
         slug=layer.slug,
         title=layer.title,
@@ -434,7 +434,8 @@ def _describe(
         extent=extent,
         extent_source=extent_source,
         legend=legend,
-        attribution=_attribution(session, dataset, licence),
+        attribution=attribution_text_value,
+        attribution_info=attribution_info,
         **facts,
         raster=raster_out,
         render=render_out,
@@ -876,6 +877,9 @@ def list_layer_features(
             for feature in matching[:limit]
         ]
         truncated = len(matching) > len(items)
+    dataset = session.get(Dataset, _layer_row(session, slug).dataset_id)
+    licence = _licence(session, dataset) if dataset is not None else None
+    attribution_value, _info = _attribution(session, dataset, licence, None) if dataset else (None, {})
     return {
         "layer": layer.slug,
         "title": layer.title,
@@ -884,6 +888,7 @@ def list_layer_features(
         "feature_count": layer.feature_count,
         "count": len(items),
         "truncated": truncated,
+        "attribution": attribution_value,
         "items": items,
     }
 
@@ -903,6 +908,9 @@ def get_layer_feature(
     """
     layer = _single_layer(session, slug, actor)
     row = _layer_row(session, slug)
+    dataset = session.get(Dataset, row.dataset_id)
+    licence = _licence(session, dataset) if dataset is not None else None
+    attribution_value, _info = _attribution(session, dataset, licence, None) if dataset else (None, {})
     source = _staged_source(session, row.asset_id)
     if source is not None:
         record = session.execute(
@@ -925,6 +933,7 @@ def get_layer_feature(
             "crs": f"EPSG:{record[4]}",
             "authoritative": True,
             "origin": "staged",
+            "attribution": attribution_value,
             "note": (
                 "This is the staged geometry in its source CRS. A vector tile shows a "
                 "clipped and quantised copy in Web Mercator and must not be used as "
@@ -943,6 +952,7 @@ def get_layer_feature(
                 "crs": crs,
                 "authoritative": True,
                 "origin": "derived_artifact",
+                "attribution": attribution_value,
                 "note": (
                     "This is the adopted derived artifact. Its provenance is recorded on "
                     "the version, not on the map layer."

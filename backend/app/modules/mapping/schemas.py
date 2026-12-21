@@ -114,6 +114,7 @@ class MapLayerOut(BaseModel):
     extent_source: str | None
     legend: dict[str, Any] | None
     attribution: str | None
+    attribution_info: dict[str, Any] | None = None
     origin: Literal["source", "derived"] | None = None
     operation: str | None = None
     feature_count: int | None = None
@@ -138,6 +139,7 @@ class LayerFeatureListOut(BaseModel):
     feature_count: int | None = None
     count: int
     truncated: bool = False
+    attribution: str | None = None
     items: list[LayerFeatureItem]
 
 
@@ -151,6 +153,7 @@ class LayerFeatureOut(BaseModel):
     authoritative: bool
     origin: Literal["staged", "derived_artifact"]
     note: str
+    attribution: str | None = None
 
 
 class LayerDataOut(BaseModel):

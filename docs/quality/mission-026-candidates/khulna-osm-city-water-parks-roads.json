@@ -1,0 +1,50 @@
+{
+  "source_id": "M026-OSM-KHULNA-CITY",
+  "provider": "OpenStreetMap contributors (Overpass API public extraction)",
+  "dataset_slug": "khulna-osm-city-water-parks-roads",
+  "version_label": "snapshot-2026-12-21",
+  "licence_code": "ODbL-1.0",
+  "expected_sha256": "74aed5f3fb1e1995b2fedbe257c739f1066f2cf0b847386bd97412b67660df3a",
+  "file_size_bytes": 810166,
+  "source_url": "https://overpass.kumi.systems/api/interpreter (preserved raw response)",
+  "observation_start": null,
+  "observation_end": null,
+  "observation_precision": "unknown",
+  "bbox_west": 89.53,
+  "bbox_south": 22.8,
+  "bbox_east": 89.58,
+  "bbox_north": 22.85,
+  "allowed_actions": [
+    "internal_view",
+    "internal_analysis"
+  ],
+  "qualification_evidence": "docs/quality/mission-026-acquisition-record.json",
+  "description": "OSM water bodies, parks, land use, waterways, roads and settlements in the Khulna city bbox. Single snapshot; not a boundary; no observation date.",
+  "note": "Prepared candidate payload only. No admission requested; no licence or permission approved.",
+  "evidence": {
+    "artifact": {
+      "sha256": "74aed5f3fb1e1995b2fedbe257c739f1066f2cf0b847386bd97412b67660df3a",
+      "size_bytes": 810166,
+      "feature_count": 1920,
+      "geometry_valid": true,
+      "invalid_geometry_count": 0,
+      "crs": "EPSG:4326",
+      "bbox": [
+        89.53,
+        22.8,
+        89.58,
+        22.85
+      ],
+      "attribution": "© OpenStreetMap contributors"
+    },
+    "source": {
+      "source_url": "https://overpass.kumi.systems/api/interpreter (preserved raw response)",
+      "acquisition_timestamp": "2026-12-21T03:24:44.739893+00:00",
+      "access_date": "2026-12-21",
+      "snapshot_date": null,
+      "acquisition_method": "Mission 026 acquisition script; raw bytes preserved outside the repository"
+    },
+    "legal_review_status": "pending_human_curator",
+    "technical_qualification": "candidate geometry and provenance recorded; curator must register and request admission"
+  }
+}

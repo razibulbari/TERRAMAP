@@ -1,0 +1,50 @@
+{
+  "source_id": "M026-OSM-WATER-PARK-PILOT",
+  "provider": "OpenStreetMap contributors (OpenStreetMap API 0.6 map snapshot)",
+  "dataset_slug": "khulna-osm-water-parks-snapshot",
+  "version_label": "snapshot-2026-12-21",
+  "licence_code": "ODbL-1.0",
+  "expected_sha256": "746815f087f521f9f9b9ae0888d3e7eb87161ce265fddb1f7aa85d6a2ad52f56",
+  "file_size_bytes": 2761,
+  "source_url": "https://api.openstreetmap.org/api/0.6/map?bbox=89.550,22.810,89.565,22.820",
+  "observation_start": null,
+  "observation_end": null,
+  "observation_precision": "unknown",
+  "bbox_west": 89.550509,
+  "bbox_south": 22.8112312,
+  "bbox_east": 89.5638559,
+  "bbox_north": 22.8173958,
+  "allowed_actions": [
+    "internal_view",
+    "internal_analysis"
+  ],
+  "qualification_evidence": "docs/quality/mission-026-acquisition-record.json",
+  "description": "OSM water bodies and parks in the Khulna pilot bbox. Single snapshot; edit timestamps are not observation dates.",
+  "note": "Prepared candidate payload only. No admission requested; no licence or permission approved.",
+  "evidence": {
+    "artifact": {
+      "sha256": "746815f087f521f9f9b9ae0888d3e7eb87161ce265fddb1f7aa85d6a2ad52f56",
+      "size_bytes": 2761,
+      "feature_count": 5,
+      "geometry_valid": true,
+      "invalid_geometry_count": 0,
+      "crs": "EPSG:4326",
+      "bbox": [
+        89.550509,
+        22.8112312,
+        89.5638559,
+        22.8173958
+      ],
+      "attribution": "© OpenStreetMap contributors"
+    },
+    "source": {
+      "source_url": "https://api.openstreetmap.org/api/0.6/map?bbox=89.550,22.810,89.565,22.820",
+      "acquisition_timestamp": "2026-12-21T03:24:44.739893+00:00",
+      "access_date": "2026-12-21",
+      "snapshot_date": null,
+      "acquisition_method": "Mission 026 acquisition script; raw bytes preserved outside the repository"
+    },
+    "legal_review_status": "pending_human_curator",
+    "technical_qualification": "candidate geometry and provenance recorded; curator must register and request admission"
+  }
+}

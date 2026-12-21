@@ -28,6 +28,44 @@ class LicenseOut(BaseModel):
     review_status: str
 
 
+class AttributionSourceOut(BaseModel):
+    source_title: str | None = None
+    publisher: str | None = None
+    licence_code: str | None = None
+    licence_name: str | None = None
+    licence_url: str | None = None
+    source_url: str | None = None
+    snapshot_date: str | None = None
+    required_text: str | None = None
+    modification_notice: str | None = None
+
+
+class AttributionOut(BaseModel):
+    required: bool
+    text: str
+    source_title: str | None = None
+    publisher: str | None = None
+    licence_code: str | None = None
+    licence_name: str | None = None
+    licence_url: str | None = None
+    source_url: str | None = None
+    snapshot_date: str | None = None
+    modification_notice: str | None = None
+    share_alike: bool = False
+    synthetic: bool = False
+    sources: list[AttributionSourceOut] = Field(default_factory=list)
+
+
+class AvailabilityOut(BaseModel):
+    viewable: bool = True
+    public: bool = False
+    analyzable: bool = False
+    downloadable: bool = False
+    redistributable: bool = False
+    download_reason: str | None = None
+    note: str | None = None
+
+
 class DatasetSummaryOut(BaseModel):
     slug: str
     title: str
@@ -38,6 +76,8 @@ class DatasetSummaryOut(BaseModel):
     current_version: str | None
     access_route: str | None
     updated_at: datetime
+    availability: AvailabilityOut | None = None
+    attribution: AttributionOut | None = None
 
 
 class DatasetListOut(BaseModel):
@@ -62,9 +102,11 @@ class VersionOut(BaseModel):
     access_route: str
     delta_terrain_caution: bool
     quality_summary: dict[str, Any] | None
+    source_url: str | None = None
 
 
 class AssetOut(BaseModel):
+    id: uuid.UUID
     role: str
     filename: str
     format: str

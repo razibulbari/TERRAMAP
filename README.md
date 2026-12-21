@@ -9,6 +9,14 @@ and suitable only for broad internal land-cover context, Copernicus DEM tiles
 are horizontally valid only, and no Khulna boundary is qualified. All use
 permissions remain denied. See `docs/quality/mission-020-report.md`.
 
+Mission 026 acquired seven freely reusable Khulna/Bangladesh candidate
+sources (OpenStreetMap, geoBoundaries, Natural Earth) into storage outside
+Git, implemented metadata-derived attribution, licence-gated asset downloads
+and SVG map export, and made catalogue download availability explicit. No
+real dataset was approved, ingested, published or made exportable; ODbL-1.0,
+CC-BY-3.0-IGO and the Natural Earth licence rows stay `unreviewed`. See
+`docs/quality/mission-026-report.md` and `docs/exports-and-attribution.md`.
+
 ## Architecture
 
 TERRAMAP is a modular monolith:
@@ -46,7 +54,10 @@ See `docs/capability-matrix.md` for the full matrix. In short:
   map-layer creation and an offline acquisition manifest). Mission 025
   synthetic workflow tests and Khulna technical qualification pass; real
   Khulna remains unregistered, unapproved and un-ingested
-  (`docs/quality/mission-025-report.md`).
+  (`docs/quality/mission-025-report.md`). Mission 026 adds licence-gated
+  original/GeoJSON/CSV downloads, SVG map export of permitted vector layers,
+  metadata-derived attribution across catalogue/layers/features/exports and
+  explicit availability states (`docs/quality/mission-026-report.md`).
 - Deferred: PMTiles archive delivery (ADR-018), S3/MinIO storage adapters,
   STAC generation, rasterio/GDAL adoption.
 - Blocked: real datasets and licence approval (V-01 to V-08). Mission 020
@@ -120,7 +131,7 @@ Desktop on 2026-12-15. See `docs/quality/mission-017-report.md`.
 ## Database configuration
 
 - `TERRAMAP_DATABASE_URL` points at PostgreSQL 16 + PostGIS 3.4.
-- Migrations live in `backend/migrations/versions/` (head `0018`).
+- Migrations live in `backend/migrations/versions/` (head `0021`; Mission 026 adds no migration).
 - `alembic upgrade head` applies all migrations; `alembic upgrade head --sql`
   emits the SQL without applying it.
 - The migrations expect the `postgis`, `pgcrypto`, `ltree` and `pg_trgm`
@@ -152,7 +163,9 @@ extension, a writer interoperability check and the frontend checks. The workflow
   intended-use approval. Mission 025 prepared ODbL 1.0 licence evidence and
   the Khulna candidate/readiness/acquisition plan for a human curator, but
   ODbL-1.0 stays `unreviewed` with all permissions false, all acquisition
-  gates deny downloads, and the Khulna boundary remains blocked.
+  gates deny downloads, and the Khulna boundary remains blocked. Mission 026
+  downloaded candidates and prepared provenance/candidate payloads only: no
+  candidate is registered, approved, ingested, published or exportable.
 - Synthetic data only (Aster Vale). It is not Khulna, not Bangladesh and not
   a real place.
 - PMTiles archive delivery is deferred (ADR-018).
@@ -185,6 +198,7 @@ extension, a writer interoperability check and the frontend checks. The workflow
 ## Documentation
 
 - `docs/README.md` — architecture package index and ADR index.
+- `docs/exports-and-attribution.md` — download, map export and attribution contracts.
 - `docs/quality/` — per-mission reports and benchmark evidence.
 - `docs/verification-tasks.md` — verification register (V-01 …).
 - `docs/capability-matrix.md` — implemented / partial / deferred / blocked.

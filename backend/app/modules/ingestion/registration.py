@@ -68,6 +68,7 @@ class VersionSpec:
     publication_date: Any = None
     publication_precision: str = "unknown"
     temporal_kind: str = "unknown"
+    source_url: str | None = None
     pilot_admission_id: Any = None
     quality_summary: dict[str, Any] | None = None
 
@@ -84,6 +85,7 @@ class VersionSpec:
             "observation_precision": self.observation_precision,
             "publication_date": self.publication_date.isoformat() if self.publication_date else None,
             "temporal_kind": self.temporal_kind,
+            "source_url": self.source_url,
             "pilot_admission_id": str(self.pilot_admission_id) if self.pilot_admission_id else None,
             "quality_summary": self.quality_summary,
         }
@@ -333,6 +335,7 @@ def plan_registration(run: IngestionRun) -> RegistrationPlan:
             publication_date=descriptor.publication_date,
             publication_precision=descriptor.publication_precision,
             temporal_kind=descriptor.temporal_kind,
+            source_url=descriptor.source_url,
             pilot_admission_id=pilot_admission_id,
             quality_summary=quality_summary,
         ),
@@ -477,6 +480,7 @@ def register(session: Any, plan: RegistrationPlan, *, run: IngestionRun) -> Regi
         publication_date=plan.version.publication_date,
         publication_precision=plan.version.publication_precision,
         temporal_kind=plan.version.temporal_kind,
+        source_url=plan.version.source_url,
         pilot_admission_id=plan.version.pilot_admission_id,
         quality_summary=plan.version.quality_summary,
         acquired_at=datetime.now(UTC),

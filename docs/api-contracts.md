@@ -218,3 +218,22 @@ Publication of a version linked to a pilot admission refuses when the linked
 admission is missing or not `approved`. Readiness `publication_readiness`
 becomes complete only after ingestion, validation/publication and layer
 creation. No new error codes were added in Mission 025.
+
+## 16. Mission 026 downloads, map export, attribution and availability
+
+Additive changes only; migration head stays `0021` (no new migration).
+
+| Method | Path | Auth | Notes |
+|---|---|---|---|
+| GET | `/assets/{asset_id}/download?format=original|geojson|csv` | none (effective permission gate) | Requires effective `public_download` and `public_view` coherence on the asset's published version; override may narrow, never widen. `original` returns immutable stored bytes for any stored asset format after SHA-256 verification; `geojson`/`csv` only for stored `GEOJSON` assets. Unknown/unsupported format → `422 UNSUPPORTED_FORMAT`; feature/byte limit → `413 EXPORT_TOO_LARGE`; permission denied → `403 EXPORT_NOT_PERMITTED`; missing/draft/deleted → `404`. Headers: `Content-Disposition`, `Cache-Control: private, no-store`, `ETag`, `X-Terramap-Asset-Sha256`, `X-Terramap-Export-Sha256`, `X-Terramap-Export-Bytes`, `X-Terramap-Export-Format`, `X-Terramap-Export-Timestamp`, `X-Terramap-Dataset`, `X-Terramap-Version`, `X-Terramap-Licence-Code`, `X-Terramap-Licence-Url`, `X-Terramap-Attribution`, `X-Terramap-Provenance`. |
+| POST | `/map-exports/` | none (effective permission gate) | Body `{title, layers: [slug], bbox: [minx,miny,maxx,maxy]}`. Server-generated print-ready SVG of published EPSG:4326 **vector** layers only, no external basemap. Every layer must be renderable and allow effective `public_download`; any restricted layer refuses the whole request (`403 EXPORT_NOT_PERMITTED`, per-layer `errors`). Composition includes title, extent, legend, scale bar, north indicator, attribution/licence, timestamp, layer list and synthetic notice. Feature limit `TERRAMAP_MAP_EXPORT_MAX_FEATURES` default 20,000 (`413 EXPORT_TOO_LARGE`); invalid bbox/empty layers `422`. Headers include `X-Terramap-Export-Timestamp`, `X-Terramap-Export-Format`, `X-Terramap-Layers`, `X-Terramap-Attribution`. |
+
+Schema additions:
+
+- `AttributionOut` (`required`, `text`, `source_title`, `publisher`, `licence_code`, `licence_name`, `licence_url`, `source_url`, `snapshot_date`, `modification_notice`, `share_alike`, `synthetic`, `sources[]`) on dataset summaries, version metadata, layer metadata (`attribution_info`), feature list/detail (`attribution`).
+- `AvailabilityOut` (`viewable`, `public`, `analyzable`, `downloadable`, `redistributable`, `download_reason`, `note`) on dataset summaries.
+- `VersionOut.source_url`, `AssetOut.id`.
+- `POST /curation/ingestions` accepts optional `source_url` query parameter and preserves it on `dataset_version.source_url`.
+- New error codes: `EXPORT_NOT_PERMITTED` (403), `EXPORT_TOO_LARGE` (413). Reused: `UNSUPPORTED_FORMAT` (422).
+
+See `docs/exports-and-attribution.md` for the full export/attribution contract.

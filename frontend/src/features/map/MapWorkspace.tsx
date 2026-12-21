@@ -141,6 +141,8 @@ export function MapWorkspace({
   const [explorerError, setExplorerError] = useState<string | null>(null);
   const [explorerTruncated, setExplorerTruncated] = useState(false);
   const [moveEpoch, setMoveEpoch] = useState(0);
+  const [exportBusy, setExportBusy] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
 
   layersRef.current = layers;
 
@@ -699,6 +701,60 @@ export function MapWorkspace({
     });
   }, []);
 
+  const visibleLayers = useMemo(
+    () => activeLayers.filter((layer) => runtime[layer.slug]?.visible !== false && isDrawable(layer)),
+    [activeLayers, runtime],
+  );
+
+  function exportBounds(): number[] | null {
+    if (boundsRef.current) return boundsRef.current;
+    const extents = visibleLayers
+      .map((layer) => layer.extent)
+      .filter((extent): extent is number[] => Array.isArray(extent) && extent.length === 4);
+    if (!extents.length) return null;
+    return [
+      Math.min(...extents.map((item) => Number(item[0]))),
+      Math.min(...extents.map((item) => Number(item[1]))),
+      Math.max(...extents.map((item) => Number(item[2]))),
+      Math.max(...extents.map((item) => Number(item[3]))),
+    ];
+  }
+
+  async function exportMap() {
+    setExportError(null);
+    if (!visibleLayers.length) {
+      setExportError("No visible layer is available for export.");
+      return;
+    }
+    const bbox = exportBounds();
+    if (!bbox) {
+      setExportError("Move the map or select a layer with a recorded extent before exporting.");
+      return;
+    }
+    setExportBusy(true);
+    try {
+      const result = await api.exportMap({
+        title: heading,
+        layers: visibleLayers.map((layer) => layer.slug),
+        bbox,
+      });
+      const url = URL.createObjectURL(result.blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = result.filename;
+      anchor.click();
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      setExportError(
+        error instanceof ApiError
+          ? `${error.code}: ${error.message}`
+          : "The map export could not be generated.",
+      );
+    } finally {
+      setExportBusy(false);
+    }
+  }
+
   const layerUpdated = useCallback((updated: MapLayer) => {
     setLayers((current) =>
       current ? current.map((layer) => (layer.slug === updated.slug ? updated : layer)) : current,
@@ -775,6 +831,9 @@ export function MapWorkspace({
         <Button variant="ghost" onClick={resetView} ariaLabel="Reset view to the whole world">
           Reset view
         </Button>
+        <Button variant="ghost" onClick={() => void exportMap()} ariaLabel="Export visible map as SVG">
+          {exportBusy ? "Exporting…" : "Export map (SVG)"}
+        </Button>
         <span className="map-toolbar__spacer" />
         <span className="map-toolbar__status">
           {engine === "ready" ? (
@@ -787,6 +846,12 @@ export function MapWorkspace({
           <Badge tone="info">basemap: none</Badge>
         </span>
       </div>
+
+      {exportError ? (
+        <p className="note note--error" role="alert">
+          {exportError}
+        </p>
+      ) : null}
 
       <div className="map-layout">
         <div className="map-main">
@@ -913,6 +978,11 @@ export function MapWorkspace({
                 <p className="cell-sub">
                   {inspection.title} · {inspection.slug} · {inspection.featureRef}
                 </p>
+                {layers?.find((layer) => layer.slug === inspection.slug)?.attribution ? (
+                  <p className="cell-sub">
+                    {layers.find((layer) => layer.slug === inspection.slug)?.attribution}
+                  </p>
+                ) : null}
                 {inspection.loading ? (
                   <p className="state__detail" role="status">
                     Reading the authoritative record…

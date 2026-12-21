@@ -1,0 +1,14 @@
+{
+  "catalogueHasOpenAccess": true,
+  "catalogueHasDownloadColumn": true,
+  "catalogueHasDownloadState": true,
+  "catalogueHasNoOldOpenDownload": true,
+  "detailHasAttribution": true,
+  "detailShowsDownloadDenial": true,
+  "detailHasNoAssetDownloadLinks": true,
+  "mapExportButtonVisible": true,
+  "consoleErrors": [],
+  "failures": [],
+  "browserVersion": "160.0.8195.19",
+  "checkedAt": "2026-12-21T03:38:22.583Z"
+}

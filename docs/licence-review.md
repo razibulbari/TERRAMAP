@@ -88,3 +88,24 @@ an approved exact-binding pilot admission and a curator decision; see
 
 Until these steps happen for a real licence, the catalogue stays empty for real
 datasets. That is the designed default, not a fault.
+
+## 6. Mission 026 download, export and attribution rules
+
+- Attribution is generated from structured metadata by
+  `app/modules/catalog/attribution.py`; it never invents a source or licence.
+  ODbL/OSM data carries `© OpenStreetMap contributors` and the licence URL.
+- Attribution does not grant permission. Download and map export both require
+  the effective `public_download` permission; view or analysis rights never
+  imply download or redistribution rights. Version overrides can only narrow
+  the licence ceiling.
+- Original asset bytes are checksum-verified and immutable; generated GeoJSON
+  and CSV are limited to stored GeoJSON assets; generated GeoTIFF is refused.
+  Map export is SVG for published EPSG:4326 vector layers only and refuses the
+  whole composition if any requested layer is restricted.
+- Mission 026 acquired OSM (ODbL-1.0), geoBoundaries (CC-BY-3.0-IGO) and
+  Natural Earth (public domain) candidates with recorded URLs, snapshots,
+  checksums and attribution requirements. The licence rows stay `unreviewed`
+  with all permissions false; natural Earth public-domain status still requires
+  a curator decision in TERRAMAP. No candidate is approved, ingested,
+  published or exportable. See `docs/exports-and-attribution.md` and
+  `docs/quality/mission-026-report.md`.
