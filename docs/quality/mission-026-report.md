@@ -46,15 +46,18 @@ real-data **ingestion/export-ready** platform without bypassing governance:
 ## 2. Initial and final commit hashes
 
 - Initial baseline: `1d961e31ffa598eadc38f311f47d7332f12ed724` (`main == origin/main`).
-- Mission 026 implementation commit: recorded in `docs/quality/mission-026-ci.json`
-  and the Mission 026 final response after push.
-- Final documentation/CI-record commit: recorded in
-  `docs/quality/mission-026-ci.json` after the docs-only follow-up push.
+- Mission 026 delivery commit: `e14ca7ce5e2c473a010cadac59f9b1079833a889`
+  (`Mission 026: real-world acquisition, licensed downloads and map export`),
+  pushed to `origin/main` (`1d961e3..e14ca7c  main -> main`) without force or
+  history rewrite.
+- A docs-only follow-up commit adds `mission-026-ci.json` and this report
+  update; its commit hash and CI confirmation are reported in the final
+  response (the follow-up does not change tested code).
 
 ## 3. Working tree status
 
-Clean after the implementation commit; a docs-only follow-up records the remote
-CI run identifier and final hash. No history rewrite or force push was used.
+Clean after the delivery commit; the docs-only follow-up adds the CI record
+and report update. No history rewrite or force push was used.
 
 ## 4. Files changed
 
@@ -331,9 +334,14 @@ apply to their respective features, not to Mission 026 downloads.
 
 ## 20. CI run identifiers
 
-Recorded after push in `docs/quality/mission-026-ci.json` (workflow run id,
-per-job conclusions and commits); a docs-only follow-up records the final
-remote CI result.
+- Delivery commit `e14ca7c` (`e14ca7ce5e2c473a010cadac59f9b1079833a889`):
+  GitHub Actions CI run **50722672686**, status **completed**, conclusion
+  **success**; all five jobs (`rust`, `migrations`, `backend`,
+  `writer-interop`, `frontend`) `success`.
+- URL: `https://github.com/razibulbari/TERRAMAP/actions/runs/50722672686`.
+- Record: `docs/quality/mission-026-ci.json`.
+- A docs-only follow-up commit adds this record; its CI confirmation is
+  reported in the final response.
 
 ## 21. Remaining blockers
 
@@ -423,4 +431,4 @@ remote CI result.
 | Q. Regression tests passed | **Met** | Unit 379 passed/13 skipped; integration 251 passed; frontend 45 passed; typecheck/build exit 0; migration head unchanged `0021` |
 | R. Documentation updated | **Met** | README, docs index, API contracts, exports/attribution doc, licence review, architecture, operations, capability matrix, verification register, ADR-026 and this report |
 | S. No fabricated approvals or licensing claims | **Met** | All real licence rows remain unreviewed/permissions false; no curator identity, date, CRS or boundary invented; downloaded separated from ingested/published |
-| T. Verified changes committed and pushed with CI results | **See §20 / `mission-026-ci.json`** | Committed and pushed to `origin/main` without history rewrite; remote CI run recorded in `mission-026-ci.json` after push |
+| T. Verified changes committed and pushed with CI results | **Met** | Delivery commit `e14ca7c` pushed to `origin/main` without history rewrite; GitHub Actions run 50722672686 completed success with all five jobs success; docs-only follow-up adds `mission-026-ci.json`; its CI is reported in the final response |
